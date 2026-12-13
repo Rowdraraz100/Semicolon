@@ -11,7 +11,7 @@
     </style>
   </defs>
 
-  <g class="c1" transform="translate(10 20)">
+  <g transform="translate(10 20)"><g class="c1">
     <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
     <rect width="292" height="256" rx="24" fill="#f9a912" stroke="#23232b" stroke-width="2.5"/>
     <text x="24" y="64" font-size="44">💻</text>
@@ -20,9 +20,9 @@
     <text x="24" y="180" font-size="24">🐍 ⚙️ 🌐 🤖 📊</text>
     <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
     <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">7 programs</text>
-  </g>
+  </g></g>
 
-  <g class="c2" transform="translate(328 20)">
+  <g transform="translate(328 20)"><g class="c2">
     <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
     <rect width="292" height="256" rx="24" fill="#ff9bb3" stroke="#23232b" stroke-width="2.5"/>
     <text x="24" y="64" font-size="44">💬</text>
@@ -31,9 +31,9 @@
     <text x="24" y="180" font-size="24">🗣️ 🦁 🎤 🤝 ⏰</text>
     <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
     <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">6 programs</text>
-  </g>
+  </g></g>
 
-  <g class="c3" transform="translate(646 20)">
+  <g transform="translate(646 20)"><g class="c3">
     <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
     <rect width="292" height="256" rx="24" fill="#b9a3ff" stroke="#23232b" stroke-width="2.5"/>
     <text x="24" y="64" font-size="44">🧰</text>
@@ -42,9 +42,9 @@
     <text x="24" y="180" font-size="24">📝 🎨 📈 📽️ ⌨️</text>
     <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
     <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">6 programs</text>
-  </g>
+  </g></g>
 
-  <g class="c4" transform="translate(964 20)">
+  <g transform="translate(964 20)"><g class="c4">
     <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
     <rect width="292" height="256" rx="24" fill="#7fe3dc" stroke="#23232b" stroke-width="2.5"/>
     <text x="24" y="64" font-size="44">📚</text>
@@ -53,5 +53,5 @@
     <text x="24" y="180" font-size="24">⚛️ 🧪 ➗ 🧬 📖</text>
     <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
     <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">5 programs</text>
-  </g>
+  </g></g>
 </svg>

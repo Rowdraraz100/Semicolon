@@ -1,1 +1,291 @@
-# Semicolon
+<div align="center">
+
+<img src="assets/readme-banner.svg" alt="Semicolon: Learn anything, one fun step at a time" width="100%">
+
+<br>
+
+**A playful learning platform where you can learn anything: coding and AI, communication and leadership, everyday tools like Word and Canva, and school subjects like Physics and Math. Everything comes in bite-sized, game-style lessons.**
+
+<br>
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![No build step](https://img.shields.io/badge/Build-none-f9a912?style=for-the-badge)
+![Dark mode](https://img.shields.io/badge/Dark%20mode-ready-23232b?style=for-the-badge)
+
+[**✨ Features**](#-features) · [**🗺️ Programs**](#️-learning-programs) · [**🐍 Lessons**](#-how-a-lesson-works) · [**🚀 Run it**](#-getting-started) · [**📁 Structure**](#-project-structure)
+
+</div>
+
+---
+
+## 🎯 The idea
+
+> **Learning should be fun, not a chore.**
+> Grab a coffee. Learn something new. Have fun. That's **Semicolon**, where learning never stops.
+
+Each day comes down to four simple steps:
+
+```mermaid
+flowchart LR
+    A["📖 <b>Learn</b><br/>bite-sized lessons"] --> B["⌨️ <b>Practice</b><br/>puzzles & tasks"]
+    B --> C["🎮 <b>Play</b><br/>quizzes & games"]
+    C --> D["🚀 <b>Create</b><br/>real projects"]
+    D -. next day .-> A
+
+    style A fill:#f9a912,stroke:#23232b,stroke-width:2px,color:#23232b
+    style B fill:#ff9bb3,stroke:#23232b,stroke-width:2px,color:#23232b
+    style C fill:#b9a3ff,stroke:#23232b,stroke-width:2px,color:#23232b
+    style D fill:#7fe3dc,stroke:#23232b,stroke-width:2px,color:#23232b
+```
+
+---
+
+## ✨ Features
+
+<table>
+<tr>
+<td align="center" width="25%"><h1>🍬</h1><b>Bite-sized lessons</b><br><sub>3–10 minutes, one idea at a time</sub></td>
+<td align="center" width="25%"><h1>💻</h1><b>Hands-on practice</b><br><sub>Code, write, design and solve in the browser</sub></td>
+<td align="center" width="25%"><h1>🤖</h1><b>AI personal tutor</b><br><sub>Hints and nudges, not just answers</sub></td>
+<td align="center" width="25%"><h1>🕹️</h1><b>Learning games</b><br><sub>Quizzes and challenges that feel like play</sub></td>
+</tr>
+<tr>
+<td align="center"><h1>🔥</h1><b>Daily streaks</b><br><sub>Small habits that add up fast</sub></td>
+<td align="center"><h1>🏅</h1><b>Achievement badges</b><br><sub>Celebrate every milestone</sub></td>
+<td align="center"><h1>🗺️</h1><b>Organized roadmaps</b><br><sub>Always know what comes next</sub></td>
+<td align="center"><h1>🛠️</h1><b>Real-world projects</b><br><sub>Finish with things to show off</sub></td>
+</tr>
+</table>
+
+---
+
+## 🗺️ Learning programs
+
+Every program sits in one of **four worlds**: **24 programs** in all.
+
+<div align="center">
+<img src="assets/readme-worlds.svg" alt="Four worlds: Technology & Software, Soft Skills, Basic Skills, Science & Subjects" width="100%">
+</div>
+
+<br>
+
+```mermaid
+pie showData title Planned lessons per world
+    "💻 Technology & Software" : 208
+    "📚 Science & Subjects" : 148
+    "💬 Soft Skills" : 102
+    "🧰 Basic Skills" : 85
+```
+
+<details open>
+<summary><b>💻 Technology & Software</b>: code, build and understand the tech that shapes the world</summary>
+<br>
+
+| | Program | What you'll learn | Level | Lessons | Status |
+|:-:|---|---|---|:-:|:-:|
+| 🐍 | **Python Beginner** | Learn Python from absolute zero | Beginner | 24 | 🟢 **Live** |
+| ⚙️ | **Python Advanced** | Functions, OOP, libraries, real-world Python | Intermediate | 32 | 🟢 **Live** |
+| 🌐 | Web Development | Build beautiful websites and web apps | Beginner | 30 | 🟡 Soon |
+| 🤖 | AI Explorer | Discover how artificial intelligence works | Beginner | 18 | 🟡 Soon |
+| 📊 | Machine Learning | Teach computers to learn from data | Beginner → Advanced | 40 | 🟡 Soon |
+| 🧠 | Deep Learning | Neural networks and deep learning | Advanced | 36 | 🟡 Soon |
+| ✨ | Generative AI | LLMs, AI tools and intelligent apps | Intermediate | 28 | 🟡 Soon |
+
+</details>
+
+<details>
+<summary><b>💬 Soft Skills</b>: speak up, work together and lead with confidence</summary>
+<br>
+
+| | Program | What you'll learn | Level | Lessons |
+|:-:|---|---|---|:-:|
+| 🗣️ | Communication | Say what you mean, listen well, connect with anyone | Beginner | 20 |
+| 🦁 | Leadership | Guide a team and inspire people around you | Intermediate | 22 |
+| 🎤 | Public Speaking | Beat stage fright, give memorable talks | Beginner | 16 |
+| 🤝 | Teamwork | Collaborate and solve problems together | Beginner | 14 |
+| ⏰ | Time Management | Plan your day, beat procrastination | Beginner | 12 |
+| 🧩 | Critical Thinking | Ask better questions, make smarter decisions | Intermediate | 18 |
+
+</details>
+
+<details>
+<summary><b>🧰 Basic Skills</b>: everyday digital tools for school, work and creative projects</summary>
+<br>
+
+| | Program | What you'll learn | Level | Lessons |
+|:-:|---|---|---|:-:|
+| 📝 | MS Word | Write, format and polish documents | Beginner | 15 |
+| 🎨 | Canva | Posters, slides and social posts in minutes | Beginner | 14 |
+| 📈 | MS Excel | Tables, formulas and charts made friendly | Beginner → Intermediate | 24 |
+| 📽️ | PowerPoint | Slides that tell a clear story | Beginner | 12 |
+| ⌨️ | Typing | Type faster with fun drills | Beginner | 10 |
+| 📧 | Email & Internet | Search smart, email well, stay safe online | Beginner | 10 |
+
+</details>
+
+<details>
+<summary><b>📚 Science & Subjects</b>: explained with games, visuals and bite-sized practice</summary>
+<br>
+
+| | Program | What you'll learn | Level | Lessons |
+|:-:|---|---|---|:-:|
+| ⚛️ | Physics | Motion, forces, energy and light | Beginner | 30 |
+| 🧪 | Chemistry | Atoms, reactions and everyday science | Beginner | 28 |
+| ➗ | Math | Numbers to algebra and geometry | Beginner → Advanced | 40 |
+| 🧬 | Biology | Cells, the human body, living things | Beginner | 26 |
+| 📖 | English | Grammar, vocabulary and writing | Beginner | 24 |
+
+</details>
+
+---
+
+## 🐍 How a lesson works
+
+The two Python courses on [`learn.html`](learn.html) work today. Each one is a game-style path guided by **Bit**, the yellow robot 🤖.
+
+<table>
+<tr>
+<th>🐍 Python Beginner</th>
+<th>⚙️ Python Advanced</th>
+</tr>
+<tr>
+<td>
+
+1. 👋 Say Hello
+2. 📦 Magic Boxes *(variables)*
+3. 🔤 Words & Numbers
+4. 🚦 Decisions *(if)*
+5. 🔁 Repeat Robot *(loops)*
+
+</td>
+<td>
+
+1. ⚙️ Function Machines
+2. 📚 Super Lists *(comprehensions, dicts)*
+3. 🏗️ Robot Blueprints *(classes)*
+4. 🧰 Toolboxes *(import)*
+5. 🛟 Oops Catcher *(try / except)*
+
+</td>
+</tr>
+</table>
+
+```mermaid
+flowchart TD
+    S(["🗺️ Pick a stop on the path"]) --> T["🤖 Bit teaches the idea<br/>+ a code example"]
+    T --> Q{"❓ Question"}
+    Q -->|multiple choice| A["Pick an answer"]
+    Q -->|build the code| B["Tap pieces in order"]
+    A --> C{"Correct?"}
+    B --> C
+    C -->|"✅ Yes"| N["🎉 Nice! Continue"]
+    C -->|"❌ No"| H["💔 Lose a heart"]
+    H -->|hearts left| N
+    H -->|"0 hearts"| M(["↩️ Back to map"])
+    N -->|more questions| Q
+    N -->|done| W(["🏆 Lesson complete<br/>+20 XP · next stop unlocks"])
+
+    style S fill:#fff4e2,stroke:#23232b,color:#23232b
+    style W fill:#f9a912,stroke:#23232b,stroke-width:2px,color:#23232b
+    style M fill:#ff9bb3,stroke:#23232b,color:#23232b
+    style H fill:#ffd6df,stroke:#ec2a5c,color:#23232b
+    style N fill:#d7fbf7,stroke:#19d3e6,color:#23232b
+```
+
+| | Rule |
+|:-:|---|
+| ❤️❤️❤️ | You start every lesson with **3 hearts** |
+| ⭐ | **+20 XP** the first time you finish a lesson, **+5 XP** when you replay it |
+| 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
+| 🔥 | Your streak and XP show in the top bar |
+| 💾 | Progress is saved in the browser (`localStorage`), so you don't need an account |
+
+---
+
+## 🚀 Getting started
+
+There's no build step and nothing to install. It's plain HTML, CSS and JavaScript.
+
+```bash
+# 1. Clone
+git clone https://github.com/Rowdraraz100/Semicolon.git
+cd Semicolon
+
+# 2. Open it
+open index.html            # macOS
+# or serve it locally
+python3 -m http.server 8000   # then visit http://localhost:8000
+```
+
+---
+
+## 📁 Project structure
+
+```
+Semicolon/
+├── 🏠 index.html            Homepage: hero, program carousel, roadmap
+├── 🐍 learn.html            Game-style Python lessons
+├── 🗺️ programs.html         All four worlds and their programs
+├── ℹ️  about.html            About us
+├── ⚙️  how-it-works.html     Learn → Practice → Play → Create
+├── 📰 blog.html             Notes for curious minds
+├── ✉️  contact.html          Get started / contact
+├── 🎨 css/
+│   ├── index.css            Design tokens, homepage, dark mode
+│   ├── pages.css            Shared inner-page layout
+│   └── learn.css            Lesson app styles
+├── ⚡ js/
+│   ├── catalog.js           Single source of truth for all 24 programs
+│   ├── index.js             Homepage category boxes + carousel
+│   ├── programs.js          Programs page sections
+│   ├── learn.js             Lesson engine (hearts, XP, quizzes)
+│   └── site.js              Mobile menu
+└── 🖼️ assets/               README graphics
+```
+
+### How the pieces connect
+
+```mermaid
+flowchart LR
+    CAT[("📦 catalog.js<br/>CATALOG data")]
+    CAT --> IDX["index.js"] --> H["🏠 index.html"]
+    CAT --> PRG["programs.js"] --> P["🗺️ programs.html"]
+    LRN["learn.js<br/>lesson engine"] --> L["🐍 learn.html"]
+    LRN <--> LS[("💾 localStorage<br/>XP · progress")]
+    SITE["site.js"] -.-> H & P
+
+    style CAT fill:#f9a912,stroke:#23232b,stroke-width:2px,color:#23232b
+    style LS fill:#7fe3dc,stroke:#23232b,color:#23232b
+    style LRN fill:#ff9bb3,stroke:#23232b,color:#23232b
+```
+
+> 💡 **Adding a program?** Add one entry to `CATALOG` in [`js/catalog.js`](js/catalog.js). The homepage carousel and the programs page both update automatically.
+
+---
+
+## 🎨 Design palette
+
+| Swatch | Name | Hex |
+|:-:|---|---|
+| ![](https://img.shields.io/badge/-%20%20%20%20%20%20-f9a912?style=flat-square) | Sunny Yellow | `#f9a912` |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20%20-ec2a5c?style=flat-square) | Hot Pink | `#ec2a5c` |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20%20-7b4fd6?style=flat-square) | Purple | `#7b4fd6` |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20%20-19d3e6?style=flat-square) | Robot Cyan | `#19d3e6` |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20%20-f5f3ee?style=flat-square) | Cream | `#f5f3ee` |
+| ![](https://img.shields.io/badge/-%20%20%20%20%20%20-23232b?style=flat-square) | Ink | `#23232b` |
+
+**Fonts:** [Baloo 2](https://fonts.google.com/specimen/Baloo+2) for headings · [Nunito](https://fonts.google.com/specimen/Nunito) for body text
+
+---
+
+<div align="center">
+
+### ☕ You can learn anything. All you need is curiosity.
+
+**Learn · Practice · Play · Create**
+
+<sub>Made with 💛 and a lot of <b>;</b></sub>
+
+</div>
