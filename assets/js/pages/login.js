@@ -88,3 +88,4 @@ onAuthStateChanged(auth, user => {
 });
 
 $("loginOut").addEventListener("click", () => signOut(auth));
+window.addEventListener("semicolon:signout", () => signOut(auth));

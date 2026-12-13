@@ -13,14 +13,7 @@
     return (name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
   }
 
-  function chip(u) {
-    const wrap = document.createElement("details");
-    wrap.className = "user-chip";
-    wrap.dataset.auth = "user";
-
-    const trigger = document.createElement("summary");
-    trigger.className = "user-trigger";
-    trigger.setAttribute("aria-label", "Account options");
+  function avatar(u) {
     const pic = document.createElement("span");
     pic.className = "user-pic";
     pic.textContent = initials(u.name);
@@ -38,44 +31,91 @@
       img.src = photos[0];
       pic.append(img);
     }
+    return pic;
+  }
 
-    const name = document.createElement("span");
-    name.className = "user-name";
-    name.textContent = (u.name || "Learner").trim().split(/\s+/)[0];
-    trigger.append(pic, name);
-
+  function profileLink() {
     const link = document.createElement("a");
     link.href = "profile.html";
     link.textContent = "My profile";
+    if (location.pathname.endsWith("/profile.html")) link.setAttribute("aria-current", "page");
+    return link;
+  }
 
+  function signOutButton(onClick) {
     const out = document.createElement("button");
     out.type = "button";
     out.className = "user-out";
     out.textContent = "Sign out";
     out.addEventListener("click", () => {
-      wrap.open = false;
+      onClick?.();
       window.dispatchEvent(new Event("semicolon:signout"));
     });
+    return out;
+  }
 
+  function chip(u) {
+    const wrap = document.createElement("div");
+    wrap.className = "user-chip";
+    wrap.dataset.auth = "user";
+    const details = document.createElement("details");
+    details.className = "user-disclosure";
+    const trigger = document.createElement("summary");
+    trigger.className = "user-trigger";
+    trigger.setAttribute("aria-label", "Account options");
+    const link = profileLink();
+    link.className = "user-link";
+    link.setAttribute("aria-label", "My profile");
+    const name = document.createElement("span");
+    name.className = "user-name";
+    name.textContent = (u.name || "Learner").trim().split(/\s+/)[0];
+    link.replaceChildren(avatar(u), name);
     const menu = document.createElement("div");
     menu.className = "user-menu";
-    menu.append(link, out);
-    wrap.append(trigger, menu);
-    wrap.addEventListener("keydown", e => {
-      if (e.key === "Escape" && wrap.open) {
+    menu.append(profileLink(), signOutButton(() => { details.open = false; }));
+    details.append(trigger, menu);
+    wrap.append(link, details);
+    details.addEventListener("keydown", e => {
+      if (e.key === "Escape" && details.open) {
         e.preventDefault();
-        wrap.open = false;
+        details.open = false;
         trigger.focus();
       }
     });
     return wrap;
   }
 
+  function mobileAccount(u) {
+    const group = document.createElement("div");
+    group.className = "mobile-account";
+    group.dataset.auth = "user";
+    const profile = profileLink();
+    const name = document.createElement("small");
+    name.textContent = u.name;
+    profile.append(name);
+    group.append(profile, signOutButton());
+    return group;
+  }
+
   // Draw the page for this user (or for a signed-out visitor when u is null).
   function draw(u) {
     document.documentElement.classList.toggle("signed-in", !!u);
     document.querySelectorAll('[data-auth="user"]').forEach(el => el.remove());
-    if (u) document.querySelectorAll('[data-auth="signin"]').forEach(el => el.after(chip(u)));
+    if (u) {
+      const menu = document.getElementById("menu");
+      menu?.append(mobileAccount(u));
+      document.querySelectorAll('[data-auth="signin"]').forEach(el => {
+        const account = chip(u);
+        el.after(account);
+        if (!menu || !el.closest("header")) return;
+        const shortcut = profileLink();
+        shortcut.className = "user-shortcut";
+        shortcut.dataset.auth = "user";
+        shortcut.setAttribute("aria-label", "My profile");
+        shortcut.replaceChildren(avatar(u));
+        account.after(shortcut);
+      });
+    }
     const who = document.getElementById("loginWho"); // login page "You're signed in" panel
     if (who && u) who.textContent = u.name || "Learner";
   }
@@ -102,8 +142,8 @@
   };
 
   document.addEventListener("click", e => {
-    document.querySelectorAll(".user-chip[open]").forEach(chip => {
-      if (!chip.contains(e.target)) chip.open = false;
+    document.querySelectorAll(".user-disclosure[open]").forEach(details => {
+      if (!details.contains(e.target)) details.open = false;
     });
   });
 

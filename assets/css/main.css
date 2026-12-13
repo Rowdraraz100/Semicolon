@@ -94,8 +94,6 @@ h2 b{font-weight:800}
 .final h2{font-size:clamp(26px,4vw,46px);font-weight:800}.final p{margin:8px 0 22px;font-size:18px}
 .final>svg{display:block;width:100%;max-width:240px;height:auto;justify-self:center}
 @media (max-width:860px){
-.links,.right .si,.right .btn{display:none}.burger{display:block}
-.links.open{display:flex;flex-direction:column;position:absolute;top:84px;left:0;right:0;background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:12px;z-index:5;align-items:stretch;text-align:center}
 .hero{grid-template-columns:1fr;text-align:center;padding-top:36px}.hero p{margin-inline:auto}.cta{justify-content:center}.bar{margin-inline:auto}
 .stage{max-width:440px}
 .card{flex-basis:70%}.road{grid-template-columns:repeat(2,1fr)}.node:nth-child(2n)::after{display:none}
@@ -207,22 +205,38 @@ h2 b{font-weight:800}
 @media (max-width:520px){.fl-code,.fl-pi,.fl-braces,.fl-flask,.fl-art,.fl-chat{min-width:44px;height:38px;font-size:18px;padding:0 8px}}
 /* Phones: full-width hero buttons */
 @media (max-width:520px){.cta .btn{flex:1 1 100%;text-align:center}}
-/* Nav: never wrap labels; tighten on small laptops; collapse into the burger below 980px */
+/* Desktop navigation collapses into one interactive menu on smaller screens. */
 .links a,.right a{white-space:nowrap}
+.right .user-shortcut,.mobile-account,.menu-auth{display:none}
 @media (max-width:1100px){.links{gap:2px}.links a{padding:8px 10px}.right{gap:10px}}
 @media (max-width:980px){
-.links,.right .si,.right .btn{display:none}.burger{display:block}
-.links.open{display:flex;flex-direction:column;position:absolute;top:84px;left:0;right:0;background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:12px;z-index:5;align-items:stretch;text-align:center;max-height:calc(100dvh - 96px);overflow-y:auto}
-.links.open a{padding:12px 16px}}
+  .links,.right .si,.right .btn,.right .user-chip,#pfOut,#loginOut{display:none}
+  .right .user-shortcut{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--line);border-radius:50%;background:var(--surface)}
+  .right .user-shortcut:hover{background:var(--bg)}
+  .burger{display:block;border:2px solid transparent;border-radius:14px}
+  .burger span{margin:5px 8px;transition:transform .18s,opacity .18s}
+  .burger[aria-expanded="true"]{border-color:var(--line);background:var(--surface)}
+  .burger[aria-expanded="true"] span:first-child{transform:translateY(8px) rotate(45deg)}
+  .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .burger[aria-expanded="true"] span:last-child{transform:translateY(-8px) rotate(-45deg)}
+  .links.open{display:flex;flex-direction:column;align-items:stretch;gap:4px;position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:5;max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:8px;box-shadow:5px 5px 0 var(--line);animation:mobile-menu-in .18s ease-out}
+  .links.open a,.mobile-account button{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:800 15px/1.35 Nunito,sans-serif;text-align:left;color:var(--ink);background:transparent;white-space:normal}
+  .links.open a::after{content:"→";font-weight:800;margin-left:8px;opacity:.55}
+  .links.open a:hover,.links.open a:focus-visible,.mobile-account button:hover,.mobile-account button:focus-visible{background:var(--bg)}
+  .links.open a[aria-current="page"],.links.open a.menu-auth{background:var(--yellow);color:#23232b}
+  .mobile-account{display:grid;gap:4px;margin-top:4px;padding-top:8px;border-top:1px solid var(--muted)}
+  .links.open .mobile-account a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px}
+  .mobile-account a::after{grid-column:2;grid-row:1 / span 2}
+  .mobile-account a small{grid-column:1;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  .mobile-account a[aria-current="page"] small{color:#4a3514}
+  .mobile-account button{cursor:pointer;color:var(--muted)}
+}
+@keyframes mobile-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 
 /* Remembered sign-in (assets/js/core/session.js): signed-in visitors never see "Sign In" flash */
 .signed-in [data-auth="signin"],.signed-in [data-auth="guest"]{display:none!important}
 .signed-in #loginChoose{display:none!important}
 .signed-in #loginDone{display:block!important}
-
-/* Mobile menu: sign-in entry for guests (desktop shows it in the nav bar) */
-.menu-auth{display:none}
-@media (max-width:980px){.links.open .menu-auth{display:block;margin-top:6px;background:var(--pink);border-color:var(--pink);color:#fff}}
 
 /* ---- Site footer: one footer for every page (assets/js/core/footer.js) ---- */
 .site-footer{display:flow-root;position:relative;margin-top:96px;padding-bottom:22px;background:#23232b;color:#f6f2ea}
