@@ -4,6 +4,11 @@ export const LESSON_XP = 20;
 export const REPLAY_XP = 5;
 export const COURSE_XP = 100;
 
+export function localDay(date = new Date()) {
+  const twoDigits = value => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+}
+
 const count = value => Number.isFinite(+value) ? Math.max(0, Math.floor(+value)) : 0;
 const validDay = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const dateMap = values => Object.fromEntries(Object.entries(values || {}).filter(([, date]) => validDay(date)));
@@ -56,6 +61,23 @@ export function mergeProgress(left, right) {
     completed: combine(a.completed, b.completed, earliest),
     bonuses: combine(a.bonuses, b.bonuses, earliest)
   });
+}
+
+// The original cloud writer dropped all non-Python lesson counts but retained their XP.
+// When the same starter lessons survive locally, don't award that historical XP twice.
+export function mergeCloudProgress(local, cloud) {
+  if (!cloud || cloud.baseXp != null || !cloud.xp) return mergeProgress(local, cloud);
+  const legacy = cleanProgress(cloud);
+  const recovered = Object.entries(local.done).reduce((sum, [key, done]) => {
+    if (key === "b" || key === "a") return sum;
+    return sum + Math.max(0, Math.min(done, 5) - (legacy.done[key] || 0));
+  }, 0);
+  legacy.baseXp = Math.max(
+    0,
+    local.baseXp,
+    legacy.baseXp - recovered * LESSON_XP
+  );
+  return mergeProgress(local, legacy);
 }
 
 export const lessonsDone = (progress, course) => Math.min(progress.done[course.key] || 0, course.L.length);

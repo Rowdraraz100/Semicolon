@@ -2,7 +2,6 @@
 // "auth-wait" snippet and assets/css/preloader.css, which show the semicolon preloader
 // until we know who is signed in.
 // Signed out → go to the login page, then come straight back here after signing in.
-const here = (location.pathname.split("/").pop() || "learn.html") + location.hash;
 const root = document.documentElement;
 const MIN_SHOW_MS = 800;
 
@@ -16,6 +15,7 @@ try {
   const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js");
   onAuthStateChanged(auth, user => {
     if (!user) {
+      const here = (location.pathname.split("/").pop() || "learn.html") + location.hash;
       location.replace("login.html?next=" + encodeURIComponent(here));
       return;
     }

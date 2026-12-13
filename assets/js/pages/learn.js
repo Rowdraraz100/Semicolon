@@ -2,7 +2,7 @@
 // Course content: assets/js/data/lessons/*.js (window.LESSONS). Worlds: assets/js/data/catalog.js.
 // learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
 // Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
-import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
+import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
 
 const BOT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
@@ -30,7 +30,7 @@ const isEnrolled = k => !!S.enrolled[k] || doneIn(k) > 0;
 const isComplete = k => !!byKey[k] && doneIn(k) >= byKey[k].L.length;
 
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
-const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString("en-CA"); };
+const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return localDay(d); };
 const liveStreak = () => S.last === dayKey() || S.last === dayKey(-1) ? S.streak : 0;
 function track(gain) {
   const t = dayKey();

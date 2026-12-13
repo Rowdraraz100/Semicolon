@@ -14,37 +14,55 @@
   }
 
   function chip(u) {
-    const wrap = document.createElement("span");
+    const wrap = document.createElement("details");
     wrap.className = "user-chip";
     wrap.dataset.auth = "user";
 
-    const pic = document.createElement(u.photo ? "img" : "span");
+    const trigger = document.createElement("summary");
+    trigger.className = "user-trigger";
+    trigger.setAttribute("aria-label", "Account options");
+    const pic = document.createElement("span");
     pic.className = "user-pic";
+    pic.textContent = initials(u.name);
+    pic.setAttribute("aria-hidden", "true");
     if (u.photo) {
-      pic.src = u.photo;
-      pic.alt = "";
-      pic.referrerPolicy = "no-referrer";
-    } else {
-      pic.textContent = initials(u.name);
+      const img = document.createElement("img");
+      img.alt = "";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove();
+      img.src = u.photo;
+      pic.append(img);
     }
 
     const name = document.createElement("span");
     name.className = "user-name";
-    name.textContent = (u.name || "Learner").split(" ")[0];
+    name.textContent = (u.name || "Learner").trim().split(/\s+/)[0];
+    trigger.append(pic, name);
 
     const link = document.createElement("a");
     link.href = "profile.html";
-    link.className = "user-link";
-    link.title = "My profile";
-    link.append(pic, name);
+    link.textContent = "My profile";
 
     const out = document.createElement("button");
     out.type = "button";
     out.className = "user-out";
     out.textContent = "Sign out";
-    out.addEventListener("click", () => window.dispatchEvent(new Event("semicolon:signout")));
+    out.addEventListener("click", () => {
+      wrap.open = false;
+      window.dispatchEvent(new Event("semicolon:signout"));
+    });
 
-    wrap.append(link, out);
+    const menu = document.createElement("div");
+    menu.className = "user-menu";
+    menu.append(link, out);
+    wrap.append(trigger, menu);
+    wrap.addEventListener("keydown", e => {
+      if (e.key === "Escape" && wrap.open) {
+        e.preventDefault();
+        wrap.open = false;
+        trigger.focus();
+      }
+    });
     return wrap;
   }
 
@@ -64,7 +82,10 @@
   window.SemicolonSession = {
     // Called with the Firebase user (or null) whenever sign-in state is known.
     set(user) {
-      const u = user ? { name: user.displayName || user.email || "Learner", photo: user.photoURL || "" } : null;
+      const u = user ? {
+        name: user.displayName || user.email || "Learner",
+        photo: user.photoURL || user.providerData?.find(provider => provider.photoURL)?.photoURL || ""
+      } : null;
       const before = JSON.stringify(read());
       try { u ? localStorage.setItem(KEY, JSON.stringify(u)) : localStorage.removeItem(KEY); } catch (e) {}
       // Redraw only when something changed, so the avatar doesn't blink on every page.
@@ -73,6 +94,12 @@
     },
     remembered: read
   };
+
+  document.addEventListener("click", e => {
+    document.querySelectorAll(".user-chip[open]").forEach(chip => {
+      if (!chip.contains(e.target)) chip.open = false;
+    });
+  });
 
   draw(read());
 })();

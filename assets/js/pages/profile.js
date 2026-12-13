@@ -4,11 +4,11 @@
 // the signed-in account in the Firebase Realtime Database. Identity comes from Firebase Auth.
 // Firebase is loaded after the progress is drawn, so the page still works if the CDN is slow.
 
-import { PROGRESS_KEY, readProgress, lessonsDone } from "../core/progress.js";
+import { PROGRESS_KEY, localDay, readProgress, lessonsDone } from "../core/progress.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const keyOf = d => d.toLocaleDateString("en-CA");
+const keyOf = localDay;
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return keyOf(d); };
 
 const COURSES = window.LESSONS.map(c => ({

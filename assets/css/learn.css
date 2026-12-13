@@ -1,3 +1,4 @@
+@import url("account.css");
 :root{--bg:#f5f3ee;--surface:#fff;--ink:#23232b;--muted:#6a6a75;--yellow:#f9a912;--pink:#ec2a5c;--green:#2fb457;--red:#e5384f;--line:#23232b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#24221f;--surface:#2f2c28;--ink:#f6f2ea;--muted:#b9b4aa;--line:#f6f2ea}}
 :root[data-theme="dark"]{--bg:#24221f;--surface:#2f2c28;--ink:#f6f2ea;--muted:#b9b4aa;--line:#f6f2ea}
@@ -53,12 +54,7 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Sign-in link / user chip in the lesson top bar */
 .top .who{font:700 15px Nunito,sans-serif;border:2px solid var(--ink);border-radius:99px;padding:4px 14px}
-.user-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border:2px solid var(--ink);border-radius:99px;background:var(--surface);font:700 14px Nunito,sans-serif}
-.user-pic{width:26px;height:26px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--yellow);font-size:11px}
-.user-out{border:0;background:none;color:var(--muted);font:700 12px Nunito,sans-serif;cursor:pointer;padding:2px 8px}
 [hidden]{display:none!important}
-@media (max-width:480px){.user-name{display:none}}
-.top .user-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:700 14px Nunito,sans-serif}
 /* Enrol card, shown before a course's lessons open */
 .enroll{width:100%;background:var(--surface);border:2px solid var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--line);padding:26px 22px;text-align:center;display:grid;justify-items:center;gap:14px;animation:enroll-in .5s cubic-bezier(.2,.8,.2,1.2) both}
 .enroll-ico{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font-size:44px;background:var(--yellow);border:2px solid #23232b;box-shadow:4px 4px 0 #23232b;transform:rotate(-5deg)}
@@ -136,7 +132,6 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
   .top{gap:6px;padding-inline:10px}
   .top a{font-size:18px;white-space:nowrap}
   .stats{gap:6px;font-size:14px}
-  .user-out{padding-inline:4px}
   .enroll{padding-inline:14px}
   .module summary{padding-inline:10px;gap:7px}
   .module summary strong{font-size:18px}

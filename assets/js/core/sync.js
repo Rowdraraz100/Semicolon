@@ -2,7 +2,7 @@
 import { app, auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getDatabase, ref, runTransaction, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
-import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeProgress } from "./progress.js";
+import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeCloudProgress, mergeProgress } from "./progress.js";
 
 const db = getDatabase(app);
 let user = null, status = "local", revision = 0, timer;
@@ -24,7 +24,7 @@ async function sync(account, saveProfile = false) {
   const path = `users/${account.uid}`;
   announce("syncing");
   try {
-    const result = await runTransaction(ref(db, `${path}/progress`), cloud => mergeProgress(progress, cloud), { applyLocally: false });
+    const result = await runTransaction(ref(db, `${path}/progress`), cloud => mergeCloudProgress(progress, cloud), { applyLocally: false });
     if (user !== account) return;
     writeProgress(mergeProgress(readProgress(), result.snapshot.val()));
     if (saveProfile) {
