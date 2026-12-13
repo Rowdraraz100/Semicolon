@@ -2,7 +2,8 @@
 // Course content: assets/js/data/lessons/*.js (window.LESSONS). Worlds: assets/js/data/catalog.js.
 // learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
 // Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
-//   {xp, done:{courseKey:lessonsDone}, streak, best, last, days:{date:xp}, enrolled:{key:date}, completed:{key:date}}
+import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
+
 const BOT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -15,16 +16,12 @@ const byKey = Object.fromEntries(COURSES.map(c => [c.key, c]));
 const bySlug = Object.fromEntries(COURSES.map(c => [c.slug, c]));
 
 // ---- Progress ----
-const blank = () => ({ xp: 0, done: { b: 0, a: 0 }, streak: 0, best: 0, last: "", days: {}, enrolled: {}, completed: {} });
-function load() {
-  let s = blank();
-  try { const v = localStorage.getItem("coding-py"); if (v) s = Object.assign(s, JSON.parse(v)); } catch (e) {}
-  s.done = Object.assign({}, s.done); s.days = s.days || {}; s.enrolled = Object.assign({}, s.enrolled); s.completed = Object.assign({}, s.completed);
-  return s;
+let S = readProgress();
+function save() {
+  S = writeProgress(S);
+  window.dispatchEvent(new Event("semicolon:progress"));
 }
-let S = load();
-const save = () => { try { localStorage.setItem("coding-py", JSON.stringify(S)); } catch (e) {} window.dispatchEvent(new Event("semicolon:progress")); };
-const doneIn = k => Math.min(+S.done[k] || 0, byKey[k] ? byKey[k].L.length : 0);
+const doneIn = k => lessonsDone(S, byKey[k]);
 const isEnrolled = k => !!S.enrolled[k] || doneIn(k) > 0;
 const isComplete = k => !!byKey[k] && doneIn(k) >= byKey[k].L.length;
 
@@ -39,11 +36,19 @@ function track(gain) {
 }
 
 // Cloud save (assets/js/core/sync.js) merged in progress from the account: reload it and redraw.
-window.addEventListener("semicolon:synced", () => { S = load(); if (!$("play").classList.contains("show")) render(); else head(); });
+function refreshProgress() {
+  const next = readProgress();
+  if (JSON.stringify(next) === JSON.stringify(S)) return;
+  S = next;
+  if ($("play").classList.contains("show")) head();
+  else render();
+}
+window.addEventListener("semicolon:synced", refreshProgress);
+window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY) refreshProgress(); });
 
 // ---- Which course is open ----
 const LAST = "semicolon-course";
-const fromHash = () => (bySlug[decodeURIComponent(location.hash.slice(1))] || {}).key;
+const fromHash = () => bySlug[location.hash.slice(1)]?.key;
 let cur = fromHash() || (() => { try { const k = localStorage.getItem(LAST); return byKey[k] ? k : null; } catch (e) { return null; } })() || "b";
 
 function choose(k) {
@@ -113,13 +118,36 @@ function confetti() {
 }
 
 function enrollView(c) {
-  const n = c.L.length, q = c.L.reduce((t, l) => t + l.s.filter(s => s.t !== "teach").length, 0);
-  const world = WORLDS.find(w => w.id === c.world);
+  const n = c.L.length;
   $("path").innerHTML = `<div class="enroll"><div class="enroll-ico" style="background:${c.color}">${c.icon}</div><h2>Ready to start ${esc(c.name)}?</h2>` +
-    `<div class="enroll-facts">${world ? `<span>${world.icon} ${esc(world.name)}</span>` : ""}<span>📚 ${n} lessons</span><span>❓ ${q} questions</span><span>⏱️ ~${n * 3} min</span><span>🎓 Certificate</span><span>💸 Free</span></div>` +
-    `<ol class="enroll-list">${c.L.map(l => `<li><span>${l.i}</span>${esc(l.n)}</li>`).join("")}</ol>` +
-    `<button class="enroll-go" id="enroll">Enroll for free</button></div>`;
-  $("enroll").onclick = () => { S.enrolled = Object.assign({}, S.enrolled, { [cur]: dayKey() }); save(); render(); confetti(); };
+    `<div class="enroll-facts"><span>📚 ${c.modules.length} modules · ${n} lessons</span><span>⭐ +${COURSE_XP} XP on completion</span><span>🎓 Certificate</span></div>` +
+    `<button class="enroll-go" id="enroll">Enroll for free</button>` +
+    `<div class="modules preview">${c.modules.map((m, i) => moduleCard(c, m, i, 0, true)).join("")}</div></div>`;
+  $("enroll").onclick = () => {
+    S = readProgress();
+    S.enrolled[cur] ||= dayKey();
+    save(); render(); confetti();
+    $("path").querySelector(".node.cur")?.focus();
+  };
+}
+
+function lessonNode(l, i, done) {
+  const st = i < done ? "done" : i === done ? "cur" : "lock";
+  return `<li><button class="node ${st}" data-i="${i}" ${st === "lock" ? "disabled" : ""} aria-label="${esc(l.n)}${st === "lock" ? " (locked)" : st === "done" ? " (done)" : ""}">` +
+    `<span aria-hidden="true">${st === "done" ? "✓" : st === "lock" ? "🔒" : l.i}</span><span>${esc(l.n)}</span>` +
+    `${st === "cur" ? '<small>Start →</small>' : ""}</button></li>`;
+}
+
+function moduleCard(course, module, index, progress, preview = false) {
+  const { name, start, end } = module;
+  const current = progress >= start && progress < end;
+  const total = end - start, done = Math.max(0, Math.min(total, progress - start));
+  const status = preview ? `${total} lessons` : done === total ? "Complete" : progress < start ? "Locked" : `${done}/${total} complete`;
+  return `<details class="module${current && !preview ? " current" : ""}" ${current ? "open" : ""}>
+    <summary><span><small>Module ${index + 1}</small><strong>${esc(name)}</strong></span><span class="module-status">${status}</span></summary>
+    <ol class="module-lessons">${course.L.slice(start, end).map((l, i) => preview
+      ? `<li class="module-preview"><span aria-hidden="true">${l.i}</span>${esc(l.n)}</li>` : lessonNode(l, start + i, progress)).join("")}</ol>
+  </details>`;
 }
 
 function render() {
@@ -135,20 +163,14 @@ function render() {
   $("heroFill").style.width = n / L * 100 + "%";
   $("heroCount").textContent = `${n} of ${L} lessons`;
   if (!isEnrolled(cur)) return enrollView(c);
-
-  $("path").innerHTML = c.L.map((l, i) => {
-    const st = i < n ? "done" : i === n ? "cur" : "lock", off = [0, 50, 0, -50][i % 4];
-    return `<div style="transform:translateX(${off}px)"><button class="node ${st}" data-i="${i}" ${st === "lock" ? "disabled" : ""} aria-label="${esc(l.n)}${st === "lock" ? " (locked)" : st === "done" ? " (done)" : ""}">` +
-      `${st === "done" ? "✓" : st === "lock" ? "🔒" : l.i}${st === "cur" ? '<span class="start">START</span>' : ""}</button>` +
-      `<div class="lab">${esc(l.n)}<small>${l.s.filter(s => s.t !== "teach").length} questions</small></div></div>`;
-  }).join("") + trophy(c, n >= L);
+  $("path").innerHTML = `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + trophy(c, n >= L);
   $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
 }
 
 // The last stop on every path: the course certificate.
 function trophy(c, won) {
   return `<div class="trophy${won ? " won" : ""}"><div class="trophy-ico">${won ? "🎓" : "🏆"}</div>` +
-    `<b>${won ? "Course complete!" : "Certificate"}</b><small>${won ? "You earned your certificate" : "Finish every lesson to earn it"}</small>` +
+    `<b>${won ? "Course complete!" : "Course rewards"}</b><small>${won ? "You earned your certificate" : `Finish every lesson for +${COURSE_XP} XP and a certificate`}</small>` +
     (won ? `<a class="trophy-go" href="certificate.html#${c.slug}">View certificate</a>` : "") + `</div>`;
 }
 
@@ -156,7 +178,8 @@ function trophy(c, won) {
 const snd = n => window.SemicolonSound && SemicolonSound.play(n); // assets/js/pages/sound.js
 let lesson, idx, hearts, sel, pick, state;
 
-function open(i) { lesson = byKey[cur].L[i]; lesson.k = i; idx = 0; hearts = 3; $("play").classList.add("show"); step(); }
+let lessonIndex;
+function open(i) { lesson = byKey[cur].L[i]; lessonIndex = i; idx = 0; hearts = 3; $("play").classList.add("show"); step(); $("quit").focus(); }
 function closePlay() { $("play").classList.remove("show"); render(); }
 const hr = () => $("hearts").textContent = "❤️".repeat(hearts) + "🖤".repeat(3 - hearts);
 function foot(cls, msg, sub, btn, dis) {
@@ -184,6 +207,12 @@ function step() {
       B.querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === b));
       $("go").disabled = false;
     });
+  } else if (s.t === "type") {
+    B.innerHTML = `<h2>${esc(s.q)}</h2><pre>${esc(s.a)}</pre><label for="typeAnswer">Your answer</label>
+      <input id="typeAnswer" class="type-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    foot("", "", "", "CHECK", 1);
+    $("typeAnswer").oninput = e => { sel = e.target.value; $("go").disabled = !sel; };
+    $("typeAnswer").onkeydown = e => { if (e.key === "Enter" && state === "ask" && sel) check(); };
   } else {
     B.innerHTML = `<h2>${esc(s.q)}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${shuffle(s.k).map(k => `<button class="chip">${esc(k)}</button>`).join("")}</div>`;
     foot("", "", "", "CHECK", 1);
@@ -204,19 +233,31 @@ function check() {
   if (s.t === "mc") {
     ok = sel === s.a;
     document.querySelectorAll(".opt").forEach(b => { const i = +b.dataset.i; if (i === s.a) b.classList.add("ok"); else if (i === sel) b.classList.add("no"); });
+  } else if (s.t === "type") {
+    ok = sel === s.a;
+    $("typeAnswer").readOnly = true;
   } else {
     const got = pick.map(b => b.textContent);
     ok = Array.isArray(s.a) ? got.join("\u0001") === s.a.join("\u0001") : got.join("") === s.a;
   }
   snd(ok ? "correct" : "wrong");
-  if (ok) { state = "right"; return foot("ok", "Nice! 🎉", s.e, "CONTINUE"); }
+  if (ok) { state = "right"; return foot("ok", "Nice! 🎉", s.e || "", "CONTINUE"); }
   hearts--; hr();
-  const answer = s.t === "ord" ? "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a) : s.e;
+  const answer = s.t === "mc" ? s.e : "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a);
   if (hearts > 0) { state = "wrong"; foot("no", "Oops, try the next one!", answer, "GOT IT"); }
   else { state = "out"; foot("no", "Out of hearts 💔", answer, "BACK TO MAP"); }
 }
 
-function advance() { idx++; idx >= lesson.s.length ? finish() : step(); }
+function advance() {
+  idx++;
+  if (idx < lesson.s.length) return step();
+  // Don't award completion for a single-question lesson with no correct answers.
+  if (hearts === 3 - lesson.s.filter(s => s.t !== "teach").length) {
+    state = "out";
+    return foot("no", "Try this lesson again", "Get at least one answer right to finish the lesson.", "BACK TO MAP");
+  }
+  finish();
+}
 
 $("go").onclick = () => {
   if (state === "teach") { snd("step"); return advance(); }
@@ -228,13 +269,19 @@ $("go").onclick = () => {
 function finish() {
   $("bar").style.width = "100%";
   snd("complete");
-  const c = byKey[cur], first = lesson.k === doneIn(cur), gain = first ? 20 : 5;
-  if (first) S.done[cur] = doneIn(cur) + 1;
-  const justCompleted = first && isComplete(cur) && !S.completed[cur];
-  if (justCompleted) S.completed[cur] = dayKey();
-  S.xp += gain; track(gain); save(); head();
+  S = readProgress();
+  const c = byKey[cur], first = lessonIndex === doneIn(cur);
+  if (first) S.done[cur] = lessonIndex + 1;
+  else S.baseXp += REPLAY_XP;
+  const justCompleted = first && isComplete(cur) && !S.bonuses[cur];
+  if (justCompleted) {
+    S.completed[cur] = dayKey();
+    S.bonuses[cur] = S.completed[cur];
+  }
+  const gain = (first ? LESSON_XP : REPLAY_XP) + (justCompleted ? COURSE_XP : 0);
+  track(gain); save(); head();
   $("body").innerHTML = justCompleted
-    ? `<div class="win">${BOT}<h2>Course complete! 🎓</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div>` +
+    ? `<div class="win">${BOT}<h2>Course complete! 🎓</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div><p class="win-sub">${LESSON_XP} lesson XP + ${COURSE_XP} course bonus</p>` +
       `<p><a class="cert-go" href="certificate.html#${c.slug}">🎓 Get your certificate</a></p></div>`
     : `<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${"❤️".repeat(hearts)} hearts left</p></div>`;
   foot("ok", justCompleted ? "Amazing work!" : "Great job!", justCompleted ? "Your certificate is ready" : "See you on the next stop", "BACK TO MAP");

@@ -4,35 +4,26 @@
 // the signed-in account in the Firebase Realtime Database. Identity comes from Firebase Auth.
 // Firebase is loaded after the progress is drawn, so the page still works if the CDN is slow.
 
+import { PROGRESS_KEY, readProgress, lessonsDone } from "../core/progress.js";
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const keyOf = d => d.toLocaleDateString("en-CA");
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return keyOf(d); };
 
-// The two live courses. Keep in step with the lesson list in assets/js/pages/learn.js.
-const COURSES = [
-  { key: "b", icon: "🐍", name: "Python Beginner", color: "#f9a912", link: "learn.html#beginner",
-    lessons: [["👋", "Say Hello"], ["📦", "Magic Boxes"], ["🔤", "Words & Numbers"], ["🚦", "Decisions"], ["🔁", "Repeat Robot"]] },
-  { key: "a", icon: "⚙️", name: "Python Advanced", color: "#b9a3ff", link: "learn.html#advanced",
-    lessons: [["⚙️", "Function Machines"], ["📚", "Super Lists"], ["🏗️", "Robot Blueprints"], ["🧰", "Toolboxes"], ["🛟", "Oops Catcher"]] }
-];
-const totalLessons = COURSES.reduce((n, c) => n + c.lessons.length, 0);
+const COURSES = window.LESSONS.map(c => ({
+  ...c,
+  color: c.color || CATALOG.find(world => world.id === c.world).color,
+  link: `learn.html#${c.slug}`
+}));
+const totalLessons = COURSES.reduce((n, c) => n + c.L.length, 0);
 const XP_PER_LEVEL = 50;
 const DAILY_GOAL = 20; // one new lesson
-const LEVEL_NAMES = ["Curious Beginner", "Code Explorer", "Bug Hunter", "Loop Master", "Function Wizard", "Python Hero"];
+const LEVEL_NAMES = ["Curious Beginner", "Skill Explorer", "Quick Learner", "Problem Solver", "Knowledge Builder", "Lifelong Learner"];
 
 let user = null;       // Firebase user, once known
 let sync = "local";    // local | syncing | synced | error
 let syncReason = "";
-
-function load() {
-  let S = { xp: 0, done: { b: 0, a: 0 }, streak: 0, best: 0, last: "", days: {}, enrolled: {} };
-  try { const v = localStorage.getItem("coding-py"); if (v) S = Object.assign(S, JSON.parse(v)); } catch (e) {}
-  S.done = Object.assign({ b: 0, a: 0 }, S.done);
-  S.days = S.days || {};
-  S.enrolled = S.enrolled || {};
-  return S;
-}
 
 function countUp(el) {
   const to = +el.dataset.n; if (!to) return;
@@ -43,13 +34,13 @@ function countUp(el) {
   setTimeout(() => { el.textContent = to; }, dur + 150); // in case frames are paused (background tab)
 }
 
-const isEnrolled = (S, k) => !!S.enrolled[k] || S.done[k] > 0;
+const isEnrolled = (S, c) => !!S.enrolled[c.key] || lessonsDone(S, c) > 0;
 
 function render() {
-  const S = load();
+  const S = readProgress();
   const streak = S.last === dayKey() || S.last === dayKey(-1) ? S.streak : 0;
   const best = Math.max(S.best || 0, S.streak || 0);
-  const lessonsDone = S.done.b + S.done.a;
+  const finishedLessons = COURSES.reduce((total, course) => total + lessonsDone(S, course), 0);
 
   // ---- Level (bar + ring around the avatar) ----
   const level = Math.floor(S.xp / XP_PER_LEVEL) + 1;
@@ -101,17 +92,17 @@ function render() {
       : "Practise today to keep your streak alive!";
 
   // ---- Up next ----
-  const active = COURSES.find(c => isEnrolled(S, c.key) && S.done[c.key] < c.lessons.length);
-  const toEnroll = COURSES.find(c => !isEnrolled(S, c.key));
+  const active = COURSES.find(c => isEnrolled(S, c) && lessonsDone(S, c) < c.L.length);
+  const toEnroll = COURSES.find(c => !isEnrolled(S, c));
   let next;
   if (active) {
-    const [ico, name] = active.lessons[S.done[active.key]];
-    next = `<span class="pf-next-tag">Up next</span><div class="pf-next-ico" style="--c:${active.color}">${ico}</div>
-      <div><h3>${esc(name)}</h3><p>${active.icon} ${active.name} · lesson ${S.done[active.key] + 1} of ${active.lessons.length}</p></div>
+    const done = lessonsDone(S, active), lesson = active.L[done];
+    next = `<span class="pf-next-tag">Up next</span><div class="pf-next-ico" style="--c:${active.color}">${lesson.i}</div>
+      <div><h3>${esc(lesson.n)}</h3><p>${active.icon} ${esc(active.name)} · lesson ${done + 1} of ${active.L.length}</p></div>
       <a class="btn yellow" href="${active.link}">Continue</a>`;
   } else if (toEnroll) {
     next = `<span class="pf-next-tag">New course</span><div class="pf-next-ico" style="--c:${toEnroll.color}">${toEnroll.icon}</div>
-      <div><h3>${toEnroll.name}</h3><p>${toEnroll.lessons.length} lessons · free</p></div>
+      <div><h3>${esc(toEnroll.name)}</h3><p>${toEnroll.L.length} lessons · free</p></div>
       <a class="btn pink" href="${toEnroll.link}">Enroll now</a>`;
   } else {
     next = `<span class="pf-next-tag">All done</span><div class="pf-next-ico" style="--c:#7fe3dc">🏆</div>
@@ -125,7 +116,7 @@ function render() {
     ["⭐", S.xp, "Total XP", "#f9a912"],
     ["🔥", streak, "Day streak", "#ff9bb3"],
     ["🏆", best, "Best streak", "#b9a3ff"],
-    ["✅", `${lessonsDone}<small>/${totalLessons}</small>`, "Lessons done", "#7fe3dc"]
+    ["✅", `${finishedLessons}<small>/${totalLessons}</small>`, "Lessons done", "#7fe3dc"]
   ];
   $("pfStats").innerHTML = stats.map(([i, v, l, c], n) =>
     `<div class="pf-stat" style="--c:${c};--d:${n * 80}ms"><span class="pf-stat-ico">${i}</span><b class="pf-stat-num" data-n="${typeof v === "number" ? v : ""}">${v}</b><span>${l}</span></div>`
@@ -133,23 +124,25 @@ function render() {
   document.querySelectorAll(".pf-stat-num[data-n]").forEach(countUp);
 
   // ---- Courses ----
-  $("pfCourses").innerHTML = COURSES.map(c => {
-    const done = Math.min(S.done[c.key], c.lessons.length), pct = Math.round(done / c.lessons.length * 100);
+  const myCourses = COURSES.filter(c => isEnrolled(S, c));
+  $("pfCourses").innerHTML = (myCourses.length ? myCourses : COURSES.slice(0, 2)).map(c => {
+    const done = lessonsDone(S, c), pct = Math.round(done / c.L.length * 100);
     const R = 34, L = 2 * Math.PI * R;
-    const stops = c.lessons.map(([ico, name], i) => {
-      const st = i < done ? "done" : i === done ? "cur" : "lock";
-      return `<li class="pf-stop ${st}" title="${esc(name)}"><span>${st === "done" ? "✓" : st === "lock" ? "🔒" : ico}</span><small>${esc(name)}</small></li>`;
+    const stops = c.modules.map(({ name, start, end }, i) => {
+      const st = end <= done ? "done" : start <= done ? "cur" : "lock";
+      return `<li class="pf-stop ${st}" title="${esc(name)}"><span>${st === "done" ? "✓" : st === "lock" ? "🔒" : i + 1}</span><small>${esc(name)}</small></li>`;
     }).join("");
-    const finished = done === c.lessons.length;
-    const since = S.enrolled[c.key], enrolled = isEnrolled(S, c.key);
+    const finished = done === c.L.length;
+    const since = S.enrolled[c.key], enrolled = isEnrolled(S, c);
     const when = since ? " · Enrolled " + new Date(since + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
     const label = !enrolled ? "Enroll now" : finished ? "Review course" : done ? "Continue" : "Start course";
     return `<article class="pf-course${enrolled ? "" : " not-enrolled"}" style="--c:${c.color}">
       <div class="pf-course-top">
         <svg class="pf-ring" viewBox="0 0 80 80" aria-label="${pct}% complete"><circle cx="40" cy="40" r="${R}" class="pf-ring-bg"/><circle cx="40" cy="40" r="${R}" class="pf-ring-fg" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - pct / 100)}"/><text x="40" y="46" text-anchor="middle">${pct}%</text></svg>
-        <div><h3>${c.icon} ${c.name}</h3><p>${enrolled ? `${done} of ${c.lessons.length} lessons complete${when}` : "Not enrolled yet"}</p></div>
+        <div><h3>${c.icon} ${esc(c.name)}</h3><p>${enrolled ? `${done} of ${c.L.length} lessons complete${when}` : "Not enrolled yet"}</p></div>
       </div>
-      <ol class="pf-stops">${stops}</ol>
+      <ol class="pf-stops" aria-label="Module progress">${stops}</ol>
+      ${finished ? `<a class="btn yellow" href="certificate.html#${c.slug}">🎓 View certificate</a>` : ""}
       <a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>
     </article>`;
   }).join("");
@@ -192,11 +185,11 @@ function render() {
 
   // ---- Badges (earned first, then closest to earning) ----
   const list = [
-    ["👋", "First Steps", "Finish your first lesson", lessonsDone, 1, "#f9a912"],
-    ["🎯", "Halfway There", "Finish 5 lessons", lessonsDone, 5, "#ff9bb3"],
-    ["🐍", "Python Rookie", "Complete Python Beginner", S.done.b, 5, "#7fe3dc"],
-    ["⚙️", "Python Pro", "Complete Python Advanced", S.done.a, 5, "#b9a3ff"],
-    ["🏆", "Completionist", "Finish every lesson", lessonsDone, totalLessons, "#f9a912"],
+    ["👋", "First Steps", "Finish your first lesson", finishedLessons, 1, "#f9a912"],
+    ["🎯", "Halfway There", "Finish 5 lessons", finishedLessons, 5, "#ff9bb3"],
+    ["🐍", "Python Rookie", "Finish the Python Beginner starter lessons", S.done.b || 0, 5, "#7fe3dc"],
+    ["⚙️", "Python Pro", "Finish the Python Advanced starter lessons", S.done.a || 0, 5, "#b9a3ff"],
+    ["🏆", "Completionist", "Finish every lesson", finishedLessons, totalLessons, "#f9a912"],
     ["⭐", "XP Hunter", "Earn 100 XP", S.xp, 100, "#ffd24d"],
     ["💎", "XP Legend", "Earn 250 XP", S.xp, 250, "#7fe3dc"],
     ["🔥", "On Fire", "Reach a 3-day streak", best, 3, "#ff9bb3"],
@@ -274,6 +267,7 @@ window.addEventListener("semicolon:synced", e => {
   renderUser();
   if (sync === "synced") render();
 });
+window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY) render(); });
 
 import("../core/firebase.js").then(async ({ auth }) => {
   const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js");

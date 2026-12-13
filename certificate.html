@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Semicolon – Course Certificate</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/learn.css">
+<link rel="stylesheet" href="assets/css/certificate.css">
+<script>document.documentElement.classList.add("auth-wait")</script>
+<link rel="stylesheet" href="assets/css/preloader.css">
+<script type="module" src="assets/js/core/guard.js"></script>
+</head>
+<body>
+<main class="certificate-wrap">
+  <nav class="certificate-nav" aria-label="Certificate actions">
+    <a class="certificate-button" id="certBack" href="programs.html">← All programs</a>
+    <button type="button" class="certificate-button primary" id="certPrint" hidden>Print / Save PDF</button>
+  </nav>
+  <section id="certStatus" class="certificate-status" aria-live="polite">
+    <h1 id="certStatusTitle">Loading certificate</h1>
+    <p id="certMessage">Checking your course progress…</p>
+    <button type="button" class="certificate-button" id="certRetry" hidden>Try again</button>
+  </section>
+  <article class="certificate-paper" id="certPaper" hidden>
+    <span class="certificate-brand"><img src="assets/images/favicon.svg" alt=""> Semicolon</span>
+    <h1>Certificate of Completion</h1>
+    <p>Awarded to</p>
+    <h2 id="certName"></h2>
+    <p>for completing</p>
+    <h3 id="certCourse"></h3>
+    <p id="certLessons"></p>
+    <p class="certificate-date" id="certDate" hidden><span aria-hidden="true">🗓️</span> <time id="certTime"></time></p>
+  </article>
+</main>
+<script src="assets/js/data/curriculum.js"></script>
+<script src="assets/js/data/lessons/technology.js"></script>
+<script src="assets/js/data/lessons/soft-skills.js"></script>
+<script src="assets/js/data/lessons/basic-skills.js"></script>
+<script src="assets/js/data/lessons/subjects.js"></script>
+<script type="module" src="assets/js/core/auth.js"></script>
+<script type="module" src="assets/js/pages/certificate.js"></script>
+</body>
+</html>

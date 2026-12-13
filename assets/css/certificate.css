@@ -1,0 +1,25 @@
+.certificate-wrap{max-width:960px;margin:auto;padding:24px clamp(16px,4vw,40px) 48px}
+.certificate-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:24px}
+.certificate-button{display:inline-block;padding:9px 17px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:800}
+.certificate-button.primary{background:var(--yellow);color:#23232b}
+.certificate-status{padding:32px 20px;border:2px solid var(--line);border-radius:20px;background:var(--surface);text-align:center}
+.certificate-status p{color:var(--muted)}
+.certificate-paper{color:#23232b;background:#fffaf0;border:3px solid #23232b;box-shadow:7px 7px 0 var(--line),inset 0 0 0 7px #f9a912;border-radius:24px;text-align:center;padding:clamp(24px,6vw,64px);overflow-wrap:anywhere}
+.certificate-brand{display:flex;align-items:center;justify-content:center;gap:8px;font:800 26px "Baloo 2",sans-serif}
+.certificate-brand img{width:40px;height:40px}
+.certificate-paper h1{font-size:clamp(2rem,6vw,3.7rem);margin:22px 0 14px}
+.certificate-paper h2{font-size:clamp(1.7rem,5vw,3rem);color:#6336ab}
+.certificate-paper h3{font-size:clamp(1.5rem,4vw,2.3rem)}
+.certificate-paper p{margin:10px 0}
+.certificate-paper .certificate-date{display:inline-flex;align-items:center;gap:8px;border-top:1px solid #bcb1a2;padding:14px 12px 0;margin-top:24px}
+
+@page{size:A4 landscape;margin:13mm}
+@media print{
+  body{background:#fff}
+  .certificate-wrap{padding:0;max-width:none}
+  .certificate-nav,.certificate-status{display:none}
+  .certificate-paper{box-shadow:none;break-inside:avoid;padding:12mm}
+  .certificate-paper h1{font-size:36pt}
+  .certificate-paper h2{font-size:28pt}
+  .certificate-paper h3{font-size:22pt}
+}

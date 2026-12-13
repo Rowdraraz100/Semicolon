@@ -21,8 +21,14 @@ const nextParam = new URLSearchParams(location.search).get("next") || "";
 const next = /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(nextParam) ? nextParam : "learn.html";
 
 // Sent here from a lesson or the profile: say why.
-if (nextParam === next && /^(learn|profile)\.html/.test(next)) {
-  document.querySelector("#loginChoose h1").textContent = next.startsWith("learn") ? "Sign in to start learning 🚀" : "Sign in to see your profile";
+const memberPrompts = {
+  "learn.html": "Sign in to start learning 🚀",
+  "profile.html": "Sign in to see your profile",
+  "certificate.html": "Sign in to view your certificate"
+};
+const memberPrompt = memberPrompts[next.split("#")[0]];
+if (nextParam === next && memberPrompt) {
+  document.querySelector("#loginChoose h1").textContent = memberPrompt;
   document.querySelector("#loginChoose .login-sub").textContent = "Courses and practice are for members. It’s free: pick an account below and you’re in.";
 }
 

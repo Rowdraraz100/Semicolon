@@ -234,3 +234,8 @@
   .pf-avatar-lvl{min-width:34px;height:34px;font-size:17px}
   .pf-tile{padding:16px;box-shadow:4px 4px 0 var(--ink)}
 }
+
+/* Course cards show modules; wrap longer learning paths on narrow screens. */
+.pf-stops{grid-template-columns:repeat(auto-fit,minmax(min(100%,70px),1fr));row-gap:14px}
+.pf-stops::before{display:none}
+.pf-stop small{overflow-wrap:anywhere}

@@ -141,3 +141,117 @@ add({ key: "think", slug: "critical-thinking", world: "soft-skills", icon: "🧩
     O("Order problem solving", ["Define the problem", "List solutions", "Pick and try one", "Check the result", "Give up"], ["Define the problem", "List solutions", "Pick and try one", "Check the result"], "If it didn’t work, try the next idea."),
     Q("Why think of several solutions?", ["The first idea isn’t always the best", "To waste time", "So you can’t decide"], "More options, better choice.")] }] });
 })();
+
+addModules("comm", "Communication Essentials",
+  ["Understand the Other Person", `
+Paraphrasing | Put the speaker's idea in your own words and check you heard it correctly. | Which response checks your understanding? | So the deadline moved, right? | That's exactly what I was going to say | Anyway, here's my opinion
+Reflecting Feelings | Name a feeling tentatively instead of assuming it. Let the speaker correct you. | Which response leaves room for correction? | It sounds like that was frustrating. Is that right? | You're obviously angry with me | Nobody should feel that way
+Closed and Open Questions | A closed question confirms a detail; an open question invites explanation. | Which question invites an explanation? | What made the task difficult? | Did you finish? | Is Tuesday okay?
+Listen Without Interrupting | Wait for the speaker to finish, then ask about the unclear part. A pause does not mean they are done. | What should you do when a speaker pauses mid-thought? | Give them a moment | Finish their sentence | Switch topics immediately
+Clarify the Timeline | Replace words like “soon” with a date or time both people can confirm. | Which request avoids an ambiguous deadline? | Send it by 3 p.m. Thursday | Send it soon | Send it when you get time
+`],
+  ["Clear Messages and Feedback", `
+Lead With the Point | Put your main request in the first sentence before supplying background. | What should start an email asking to reschedule? | Could we move our meeting to Tuesday? | Our team had a meeting last week | I have several unrelated updates
+Specific Feedback | Describe an observable action and its effect. Avoid turning a mistake into a character judgment. | Which feedback is specific? | Two charts lack units, so readers can't compare them | You aren't detail-oriented | This isn't good
+I-Statements | Describe what you noticed and how it affected you, then make a request. | Which statement is least accusatory? | I lost track when the plan changed. Could we write updates down? | You always ruin plans | Everyone knows you're careless
+Choose the Channel | Use written messages for details people need to revisit and live conversation for sensitive or complex exchanges. | Where should you put final meeting decisions for later reference? | A written summary | Only a quick verbal aside | An unlabeled voice note
+Tailor to the Audience | Explain unfamiliar terms and give only the context the reader needs. | What should you change when explaining a project to a new member? | Define acronyms the first time | Add more abbreviations | Assume they saw every prior message
+`],
+  ["Handle Real Conversations", `
+Set a Boundary | State the limit plainly and offer an alternative only if you can actually deliver it. | Which reply sets a clear boundary? | I can't finish today; I can send it Friday | Maybe, probably | I'll do it tonight even though I can't
+Repair a Misunderstanding | Summarize where the interpretations differed, then agree on a concrete next action. | How can you fix a mix-up about ownership? | Agree who does what and repeat it back | Argue over who started it | Let everyone assume again
+Ask for Feedback | Request feedback on one decision so the other person knows what to evaluate. | Which question leads to more actionable feedback? | Is my opening clear about the problem? | Any thoughts on everything? | Is it good enough?
+Make an Apology | Name what you did, acknowledge the impact, and explain what you'll do differently. | Which apology takes responsibility? | I missed the update and delayed you. I'll post it every Friday | Sorry you took it badly | Mistakes happen
+Project: Resolve a Mix-Up | Two teammates heard different deadlines. Acknowledge both accounts, confirm the due date, and post a brief summary. | What's the best next move after agreeing on the date? | Send everyone the same written confirmation | Tell one person informally | Assume nobody will forget
+`]);
+
+addModules("lead", "Leadership Essentials",
+  ["Plan and Delegate", `
+Outcome vs Activity | Activities describe what you do; outcomes describe what changes. An event team may hold two meetings to reach a target of 30 sign-ups. | Which is a measurable outcome? | 30 confirmed sign-ups | Attend a planning call | Draft the agenda
+Define Done | Agree on what a deliverable needs to contain before assigning it. | Which brief has a clearer definition of done? | A one-page flyer with the date, venue, and RSVP link | A nice flyer | Something about the event
+Delegate With Authority | Give the owner enough permission and resources to do the work; agree on when to check in. | What does an event venue owner need? | Approval to contact venues and a budget limit | Permission to wait quietly | Someone to decide every email for them
+Find Dependencies | A dependency means one task needs another finished first. Put these tasks in order before setting deadlines. | What comes before printing the flyers? | Approving the flyer design | Handing out the flyers | Collecting event feedback
+Measure Progress | Track a few signals tied to your goal and check them at regular intervals. | Which metric helps a sign-up goal? | Confirmed registrations | Number of chat emojis | Number of open browser tabs
+Risks and Backups | Identify what could prevent success and agree on a backup before it happens. | What's a sensible backup for an outdoor event? | Reserve an alternate indoor space | Hope that it doesn't rain | Wait for rain to start before thinking about it
+`],
+  ["Support the Team", `
+Psychological Safety | Make it safe to point out mistakes by thanking the person who raises an issue instead of punishing them for speaking. | What response encourages future reports? | Thanks for flagging it; let's look at it together | Don't mention this again | Who can we blame?
+Coach With Questions | Help someone solve a problem by asking what they've tried and where they got stuck. | Which question supports independent thinking? | What has worked so far? | Why can't you follow my instructions? | Can I just do it for you?
+Set a Check-In | Use check-ins to remove obstacles rather than asking for minute-by-minute updates. | What is a useful check-in prompt? | What might prevent the next milestone? | Can you recount every minute? | Why can't progress be perfect?
+Balance Workloads | Compare effort and capacity, not just the number of tasks. One large task may take longer than several small ones. | What should you check when someone has only one task? | The effort and deadline of that task | Whether they have fewer checkboxes | The order of their name in the list
+Give Shared Credit | Describe who contributed and how. A leader can accept recognition without presenting team work as a solo accomplishment. | How should you present a finished group project? | Point out each person's contribution | Take the credit alone | Mention only the final presenter
+Reflect on Mistakes | A retrospective asks what happened, what worked, and what to change next time. Focus on behaviors and processes rather than blame. | Which question fits a retrospective? | What can we change before the next event? | Who should feel worst? | Why discuss an event that's over?
+`],
+  ["Lead Through Decisions", `
+Decision Criteria | Compare options using the same agreed standards, such as cost, accessibility, and availability. | How should a group compare three venues fairly? | Score them using the same criteria | Pick whoever answered first | Use a different rule for each
+Reversible Choices | Try a low-cost experiment when a decision is easy to undo. Gather more evidence for choices with lasting consequences. | Which decision is easiest to test first? | Try a new meeting agenda for one week | Sign a long contract | Promise a budget you don't control
+Inclusive Decisions | Ask quieter members for input and provide a written way to contribute if they prefer. | How do you hear from someone who rarely speaks in meetings? | Invite written feedback as an option | Assume silence is agreement | Speak for them
+Communicate Changes | Tell the team what changed, why, and which actions or dates are affected. | What should you include in a reschedule announcement? | The new dates and what happens next | Only “plans changed” | A list of unrelated past dates
+Project: Lead a Small Event | Define the outcome, split responsibilities, and identify one risk. End with a short retrospective and a specific process change. | A volunteer hasn't received an assignment. What helps most? | Agree on a clear task, owner, and deadline | Tell everyone to work harder | Wait until the event starts
+`]);
+
+addModules("speak", "Speaking Essentials",
+  ["Shape Your Message", `
+Audience Needs | Adjust examples and vocabulary to what the audience already understands and needs to do. | For a beginner audience, what should you add? | A familiar example for the key idea | More unexplained acronyms | A longer bibliography on each slide
+One Main Point | Write the single sentence listeners should remember. Cut material that doesn't support it. | What helps you decide which facts to cut? | Your main takeaway | The length of each word | The age of each slide
+Signposts | Signal transitions so listeners know how your points connect. | Which sentence is a spoken signpost? | Now that we know the problem, let's look at the solution | Uh, anyway | There is more text on the next slide
+Use Examples | A specific example shows what an abstract idea looks like in practice. | Which makes “manage time” more concrete? | Block 20 minutes after lunch to review your notes | Be efficient | Work smarter
+Strong Closings | Summarize your key idea, then give listeners one relevant next action. | Which ending makes the next step clear? | Try this checklist in your next team meeting | That's all, I guess | Here are four new topics
+`],
+  ["Deliver and Rehearse", `
+Purposeful Pauses | A brief pause after an important point gives listeners time to process it and gives you time to breathe. | Where is a pause most useful? | After stating the key takeaway | In the middle of every word | Never
+Eye Contact Options | Look around different areas of the room without staring at one person. In a video call, look near the camera for a key point. | How can you address more of the room? | Shift your gaze across a few sections | Stare only at the floor | Read every slide
+Rehearse With a Timer | Practice aloud under the actual time limit. Cut low-value details if you keep running long. | Your five-minute talk consistently takes seven minutes. What should you do? | Trim a less important example | Speak twice as fast | Ignore the time limit
+Use a Cue Card | Keep short prompts on a cue card rather than a full script. Look up after each glance. | What belongs on the cue card? | Short reminders for each main point | Every sentence in tiny text | Your entire slide deck
+Answer Questions Fairly | Restate a question if needed. If you don't know the answer, acknowledge it and offer to check rather than guessing. | What's a good response to an unfamiliar statistic? | I don't have that figure; I'll check | Make up a likely number | Change the subject without answering
+Project: A Two-Minute Talk | Prepare one clear point, an example, and a closing action. Record a rehearsal and listen for rushed or unclear sections. | What is most useful to review in the recording? | Whether the main message is easy to follow | Whether every pause is identical | Whether you used the most words
+`]);
+
+addModules("team", "Teamwork Essentials",
+  ["Work in Sync", `
+Shared Expectations | Agree on communication channels, response times, and deadlines before work begins. | What prevents missed updates? | A shared place to post them | Different private channels for everyone | Never writing anything down
+Handoffs | Include the current state, next action, and location of required materials when handing a task over. | What should a handoff message contain? | The files and the next step | Only “done” | A new deadline without context
+Status Updates | A short update can state what changed, what's next, and where help is needed. | Which update provides a clear blocker? | Draft done; waiting for venue approval before printing | Working on stuff | No updates, don't ask
+Group Agreements | A shared agreement clarifies how to make decisions and how to handle missed commitments. | What belongs in a team agreement? | How to flag a missed deadline | Everyone's private passwords | Rules only one member can see
+`],
+  ["Improve Together", `
+Coordinate Shared Files | Use one shared source for the latest document to avoid people editing different copies. | What reduces conflicting copies? | One shared link with agreed owners | Email a new copy for every comment | Name all files “final”
+Disagree About Ideas | Compare suggestions against the shared goal instead of attacking the person who proposed them. | Which response keeps disagreement productive? | Which plan fits our budget better? | You never have good ideas | We should ignore anyone who disagrees
+Ask Early for Help | Tell the team about a blocker when it appears, while there is still time to adapt the plan. | When should you report a missing file that blocks your work? | As soon as you know | After the deadline | Only if someone else notices
+Team Check-Out | Before a meeting ends, confirm each action, who owns it, and when it is due. | What should a useful action item include? | A named owner and due date | Just a topic | Only a vote count
+Project: Plan a Group Task | Split a poster project into content, design, and review. Agree on one place for files and a handoff time. | Which step must happen before final review? | Produce and share the draft | Mark the final result approved | Archive the project
+`]);
+
+addModules("time", "Planning Essentials",
+  ["Protect Your Time", `
+Time Blocking | Reserve a period on your calendar for a particular task instead of relying on a to-do list alone. | Which is a time block? | Read chapter 2 from 4 to 4:30 | Study sometime | Read more this month
+Leave Buffers | Add spare time between activities so small delays don't derail the whole day. | What helps if a meeting could run late? | Leave a gap before the next task | Book both tasks for the same time | Ignore travel time
+Batch Similar Tasks | Group small jobs that use the same tools or attention, such as replying to routine messages once in the afternoon. | Which group makes a sensible batch? | Reply to three routine emails together | Alternate every minute between writing and email | Open every notification immediately
+`],
+  ["Adapt the Plan", `
+Break Work Into Actions | Convert vague jobs into small, visible next steps that are easy to begin. | What is a clear first step for “do report”? | Write three section headings | Finish all of it | Think about school
+Estimate With History | Use how long comparable tasks took before setting this week's schedule. | Last summaries took 40 minutes. What is a realistic booking? | About 40 minutes plus a small buffer | Five minutes with no buffer | No time because the topic is familiar
+Reschedule Deliberately | If something urgent interrupts, decide when unfinished work will move rather than leaving it in limbo. | What helps after you lose today's study block? | Reserve a replacement block now | Hope you remember later | Give up the plan for the whole week
+Project: A Realistic Study Day | Pick three priorities, give each a time block, and add a buffer. Review what took longer at the end of the day. | What should you do if every block ran long? | Adjust future estimates using what happened | Plan even shorter blocks | Remove all breaks
+`]);
+
+addModules("think", "Thinking Essentials",
+  ["Evaluate Evidence", `
+Claim and Evidence | A claim is what someone wants you to believe; evidence is what they offer to justify it. | “The bus took 20 minutes in five recorded trips” is what for a timing claim? | Evidence | A definition | A request
+Primary and Secondary Sources | A primary source supplies original records; a secondary source interprets them. Both can help answer different questions. | Which is a primary source for what a survey measured? | The original survey and results | A commentary summarizing the survey | A headline about the summary
+Sample Size | Very small samples fluctuate easily. Ask how many observations were included and whether they represent the population. | Which sample is a weak basis for a whole-school claim? | Two pupils from one club | A random selection across grades | Well-covered records for the whole school
+Correlation and Causation | Two quantities may move together because of another factor. An association alone doesn't show that one caused the other. | Ice cream sales and swimming both rise. What could explain both? | Hot weather | Ice cream necessarily causes swimming | Swimming always reduces demand
+Look for Counterexamples | A single valid counterexample disproves a claim that says something is always true. | What challenges “all fruits contain seeds you can see”? | A fruit with no visible seeds | Another fruit with visible seeds | A description of a vegetable
+`],
+  ["Reason Under Uncertainty", `
+Confirmation Bias | People tend to favor evidence that supports what they already believe. Deliberately look for evidence against your preferred idea. | What helps limit confirmation bias? | Ask what would prove your view wrong | Ignore conflicting results | Consult only friends who agree
+Check Assumptions | An assumption is an unstated premise your conclusion depends on. Make it explicit so you can test it. | “We'll walk there in 10 minutes” assumes what? | The route is open and short enough | Nobody has a calendar | All journeys take 10 minutes
+Compare Explanations | Generate a few possible causes and look for evidence that distinguishes them. | A plant wilted after a move. What should you check? | Light, watering, soil, and other changed conditions | Assume it must dislike the pot color | Stop exploring after the first guess
+Absolute and Relative Change | A price rising from 10 to 12 increases by 2 units or 20% relative to the starting value. | From 50 to 60, what's the absolute change? | 10 units | 20 units | 60 units
+Use Base Rates | A base rate describes how common an event is before you consider new evidence. A rare event needs stronger evidence than a common one. | Before believing that a rare event caused a routine delay, what should you ask? | How often does that event happen? | Is the event dramatic? | Can I make the headline shorter?
+`],
+  ["Make and Review Decisions", `
+Set Decision Criteria | Decide what good looks like before comparing options, so you don't shift the rules to favor your first choice. | When should you agree on selection criteria? | Before choosing a winner | After picking your favorite | Only when a tie happens
+Opportunity Cost | Time or money spent on one option can't be used for the next best alternative. | If you spend two hours gaming instead of studying, what is an opportunity cost? | The study time forgone | The total number of games | The game's title
+Project: Audit a Headline | Pick a headline, state its main claim, find the underlying evidence, and identify one reason for uncertainty. | What makes your final judgment stronger? | Show how the evidence supports or limits the claim | Repeat the headline in bigger text | Count how often it was shared
+`]);
