@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-label="The four learning worlds of Semicolon">
+  <defs>
+    <style>
+      .t{font-family:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:800}
+      .b{font-family:Nunito,"Segoe UI",system-ui,sans-serif}
+      @keyframes pop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+      .c1{animation:pop 3s ease-in-out infinite}
+      .c2{animation:pop 3s ease-in-out infinite .4s}
+      .c3{animation:pop 3s ease-in-out infinite .8s}
+      .c4{animation:pop 3s ease-in-out infinite 1.2s}
+    </style>
+  </defs>
+
+  <g class="c1" transform="translate(10 20)">
+    <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
+    <rect width="292" height="256" rx="24" fill="#f9a912" stroke="#23232b" stroke-width="2.5"/>
+    <text x="24" y="64" font-size="44">💻</text>
+    <text x="24" y="112" class="t" font-size="26" fill="#23232b">Technology &amp;</text>
+    <text x="24" y="140" class="t" font-size="26" fill="#23232b">Software</text>
+    <text x="24" y="180" font-size="24">🐍 ⚙️ 🌐 🤖 📊</text>
+    <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
+    <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">7 programs</text>
+  </g>
+
+  <g class="c2" transform="translate(328 20)">
+    <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
+    <rect width="292" height="256" rx="24" fill="#ff9bb3" stroke="#23232b" stroke-width="2.5"/>
+    <text x="24" y="64" font-size="44">💬</text>
+    <text x="24" y="112" class="t" font-size="26" fill="#23232b">Soft Skills</text>
+    <text x="24" y="140" class="b" font-size="15" fill="#23232b">Speak up, work together, lead</text>
+    <text x="24" y="180" font-size="24">🗣️ 🦁 🎤 🤝 ⏰</text>
+    <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
+    <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">6 programs</text>
+  </g>
+
+  <g class="c3" transform="translate(646 20)">
+    <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
+    <rect width="292" height="256" rx="24" fill="#b9a3ff" stroke="#23232b" stroke-width="2.5"/>
+    <text x="24" y="64" font-size="44">🧰</text>
+    <text x="24" y="112" class="t" font-size="26" fill="#23232b">Basic Skills</text>
+    <text x="24" y="140" class="b" font-size="15" fill="#23232b">Everyday digital tools</text>
+    <text x="24" y="180" font-size="24">📝 🎨 📈 📽️ ⌨️</text>
+    <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
+    <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">6 programs</text>
+  </g>
+
+  <g class="c4" transform="translate(964 20)">
+    <rect x="6" y="6" width="292" height="256" rx="24" fill="#23232b"/>
+    <rect width="292" height="256" rx="24" fill="#7fe3dc" stroke="#23232b" stroke-width="2.5"/>
+    <text x="24" y="64" font-size="44">📚</text>
+    <text x="24" y="112" class="t" font-size="26" fill="#23232b">Science &amp;</text>
+    <text x="24" y="140" class="t" font-size="26" fill="#23232b">Subjects</text>
+    <text x="24" y="180" font-size="24">⚛️ 🧪 ➗ 🧬 📖</text>
+    <rect x="24" y="204" width="118" height="32" rx="16" fill="#fff" stroke="#23232b" stroke-width="2"/>
+    <text x="83" y="226" text-anchor="middle" class="b" font-size="15" font-weight="700" fill="#23232b">5 programs</text>
+  </g>
+</svg>

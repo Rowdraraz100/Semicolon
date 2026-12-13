@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Semicolon: Learn anything, one fun step at a time">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%"><stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#f48a1c"/></radialGradient>
+    <radialGradient id="e" cx="50%" cy="50%"><stop offset="0" stop-color="#b8fbff"/><stop offset="1" stop-color="#19d3e6"/></radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8ea"/><stop offset="1" stop-color="#f5f3ee"/></linearGradient>
+    <clipPath id="card"><rect width="1280" height="420" rx="28"/></clipPath>
+    <style>
+      .t{font-family:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif}
+      .b{font-family:Nunito,"Segoe UI",system-ui,sans-serif}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+      @keyframes spin{to{transform:rotate(360deg)}}
+      @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+      @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+      .robot{animation:bob 3.2s ease-in-out infinite}
+      .eyes{transform-origin:200px 160px;animation:blink 4s infinite}
+      .arm{transform-origin:280px 190px;animation:wave 1.8s ease-in-out infinite}
+      .orbit{transform-origin:1010px 215px;animation:spin 40s linear infinite}
+      .f1{animation:float 4s ease-in-out infinite}
+      .f2{animation:float 5s ease-in-out infinite .6s}
+      .f3{animation:float 4.5s ease-in-out infinite 1.2s}
+      .f4{animation:float 5.5s ease-in-out infinite 1.8s}
+    </style>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1280" height="420" fill="url(#bg)"/>
+    <circle cx="1180" cy="-40" r="180" fill="#f9a912" opacity=".12"/>
+    <circle cx="80" cy="440" r="160" fill="#ec2a5c" opacity=".08"/>
+    <circle cx="640" cy="470" r="120" fill="#7b4fd6" opacity=".07"/>
+
+    <!-- brand -->
+    <g transform="translate(72 70)">
+      <text x="0" y="40" class="t" font-size="44" font-weight="800" fill="#f9a912" stroke="#23232b" stroke-width="1.5">;</text>
+      <text x="22" y="40" class="t" font-size="34" font-weight="800" fill="#23232b" letter-spacing="-1">semicolon</text>
+    </g>
+    <rect x="72" y="138" width="64" height="8" rx="4" fill="#ec2a5c"/>
+    <rect x="142" y="138" width="22" height="8" rx="4" fill="#f9a912"/>
+
+    <text x="72" y="208" class="t" font-size="58" font-weight="800" fill="#23232b" letter-spacing="-1.5">Learn Anything.</text>
+    <text x="72" y="268" class="t" font-size="58" font-weight="800" fill="#23232b" letter-spacing="-1.5">One <tspan fill="#ec2a5c">Fun Step</tspan> at a Time.</text>
+    <text x="72" y="312" class="b" font-size="20" fill="#5d5d68">Coding &amp; AI · Soft Skills · Everyday Tools · Science &amp; Math</text>
+
+    <!-- chips -->
+    <g class="b" font-size="17" font-weight="700">
+      <g transform="translate(72 340)"><rect width="104" height="38" rx="19" fill="#f9a912" stroke="#23232b" stroke-width="2"/><text x="52" y="25" text-anchor="middle" fill="#23232b">📖 Learn</text></g>
+      <g transform="translate(188 340)"><rect width="126" height="38" rx="19" fill="#ff9bb3" stroke="#23232b" stroke-width="2"/><text x="63" y="25" text-anchor="middle" fill="#23232b">⌨️ Practice</text></g>
+      <g transform="translate(326 340)"><rect width="96" height="38" rx="19" fill="#b9a3ff" stroke="#23232b" stroke-width="2"/><text x="48" y="25" text-anchor="middle" fill="#23232b">🎮 Play</text></g>
+      <g transform="translate(434 340)"><rect width="114" height="38" rx="19" fill="#7fe3dc" stroke="#23232b" stroke-width="2"/><text x="57" y="25" text-anchor="middle" fill="#23232b">🚀 Create</text></g>
+    </g>
+
+    <!-- stage -->
+    <circle class="orbit" cx="1010" cy="215" r="170" fill="none" stroke="#23232b" stroke-width="2" stroke-dasharray="4 12" opacity=".35"/>
+    <circle cx="1010" cy="215" r="135" fill="#fff" opacity=".7"/>
+
+    <g class="f1"><circle cx="820" cy="110" r="10" fill="#ec2a5c"/></g>
+    <g class="f2"><circle cx="1200" cy="320" r="12" fill="#f9a912"/></g>
+    <g class="f3"><circle cx="1190" cy="120" r="8" fill="#7b4fd6"/></g>
+
+    <g class="t" font-weight="800">
+      <g class="f2"><rect x="790" y="250" width="70" height="44" rx="12" fill="#fff" stroke="#23232b" stroke-width="2"/><text x="825" y="281" text-anchor="middle" font-size="22" fill="#7b4fd6">&lt;/&gt;</text></g>
+      <g class="f3"><rect x="860" y="40" width="54" height="44" rx="12" fill="#fff" stroke="#23232b" stroke-width="2"/><text x="887" y="71" text-anchor="middle" font-size="24" fill="#ec2a5c">π</text></g>
+      <g class="f4"><rect x="1150" y="190" width="54" height="44" rx="12" fill="#fff" stroke="#23232b" stroke-width="2"/><text x="1177" y="221" text-anchor="middle" font-size="22" fill="#f47b20">Aa</text></g>
+      <g class="f1"><rect x="1100" y="40" width="54" height="44" rx="12" fill="#fff" stroke="#23232b" stroke-width="2"/><text x="1127" y="72" text-anchor="middle" font-size="24">🧪</text></g>
+      <g class="f4"><rect x="1080" y="340" width="54" height="44" rx="12" fill="#fff" stroke="#23232b" stroke-width="2"/><text x="1107" y="372" text-anchor="middle" font-size="24">🎨</text></g>
+    </g>
+
+    <!-- robot (Bit) -->
+    <g transform="translate(870 60) scale(.72)">
+      <g class="robot">
+        <path d="M130 120 Q95 50 140 30 Q160 80 175 110Z" fill="url(#g)"/>
+        <path d="M270 120 Q305 50 260 30 Q240 80 225 110Z" fill="url(#g)"/>
+        <path d="M120 190 Q60 200 70 260" stroke="url(#g)" stroke-width="30" fill="none" stroke-linecap="round"/>
+        <circle cx="70" cy="268" r="14" fill="#4a3a8a"/>
+        <g class="arm">
+          <path d="M280 190 Q340 170 345 110" stroke="url(#g)" stroke-width="30" fill="none" stroke-linecap="round"/>
+          <circle cx="346" cy="100" r="14" fill="#4a3a8a"/>
+        </g>
+        <path d="M150 285 Q200 330 250 285" stroke="url(#g)" stroke-width="30" fill="none" stroke-linecap="round"/>
+        <path d="M150 335 L185 335 L178 395 L150 395Z" fill="url(#g)"/>
+        <path d="M215 335 L250 335 L250 395 L222 395Z" fill="url(#g)"/>
+        <circle cx="200" cy="170" r="90" fill="url(#g)"/>
+        <circle cx="200" cy="172" r="64" fill="#1c2133"/>
+        <g class="eyes"><ellipse cx="177" cy="160" rx="13" ry="17" fill="url(#e)"/><ellipse cx="223" cy="160" rx="13" ry="17" fill="url(#e)"/></g>
+        <path d="M176 192 Q200 214 224 192" stroke="#19d3e6" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="165" cy="108" rx="26" ry="12" fill="#fff" opacity=".35" transform="rotate(-25 165 108)"/>
+      </g>
+      <ellipse cx="165" cy="404" rx="22" ry="8" fill="#19d3e6" opacity=".4"/>
+      <ellipse cx="235" cy="404" rx="22" ry="8" fill="#19d3e6" opacity=".4"/>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1278" height="418" rx="27" fill="none" stroke="#23232b" stroke-width="2"/>
+</svg>
