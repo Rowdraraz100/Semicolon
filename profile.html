@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>My Profile – Semicolon</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<!-- Remembered sign-in: hide "Sign In" before first paint (assets/js/core/session.js) -->
+<script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
@@ -18,7 +21,7 @@
 <div class="site">
 <header class="wrap"><nav>
 <a href="index.html" class="brand"><i></i>semicolon</a>
-<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></div>
+<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a><a href="login.html" class="menu-auth" data-auth="guest">Sign In / Join</a></div>
 <div class="right"><a href="login.html?next=profile.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=profile.html" class="btn pink" data-auth="guest">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </nav></header>
 
@@ -103,6 +106,7 @@
 <footer><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span><a href="index.html">Home</a></div></div></footer>
 </div>
 <script src="assets/js/core/site.js"></script>
+<script src="assets/js/core/session.js"></script>
 <script type="module" src="assets/js/core/auth.js"></script>
 <script type="module" src="assets/js/pages/profile.js"></script>
 </body>

@@ -248,11 +248,13 @@ Semicolon/
 │   │   ├── main.css           Design tokens, nav, homepage, dark mode (every page)
 │   │   ├── pages.css          Inner pages + login card
 │   │   ├── learn.css          Lesson app
+│   │   ├── preloader.css      Semicolon preloader for members-only pages
 │   │   └── profile.css        Profile page
 │   ├── js/
 │   │   ├── core/              Loaded on many pages
 │   │   │   ├── firebase.js    Firebase setup (Auth, Realtime Database, Analytics)
-│   │   │   ├── auth.js        Signed-in chip in the nav; sends guests to login
+│   │   │   ├── session.js     Remembers the signed-in user: nav chip with no "Sign In" flash
+│   │   │   ├── auth.js        Confirms sign-in with Firebase; sends guests to login
 │   │   │   ├── guard.js       Members-only pages: redirect to login if signed out
 │   │   │   ├── sync.js        Cloud save of progress (Realtime Database)
 │   │   │   └── site.js        Mobile menu
@@ -264,7 +266,7 @@ Semicolon/
 │   │       ├── learn.js       Lesson engine (enroll, hearts, XP, streaks)
 │   │       ├── login.js       Google / Facebook / GitHub sign-in
 │   │       └── profile.js     Profile page
-│   └── images/readme/         README graphics
+│   └── images/                favicon.svg + readme/ graphics
 │
 ├── 🔒 database.rules.json     Each learner can only read/write their own data
 ├── .editorconfig · .gitattributes · .gitignore

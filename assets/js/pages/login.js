@@ -51,7 +51,8 @@ buttons.forEach(btn => btn.addEventListener("click", async () => {
   show("");
   busy(true);
   try {
-    await signInWithPopup(auth, provider);
+    const res = await signInWithPopup(auth, provider);
+    window.SemicolonSession?.set(res.user); // the next page shows the chip at once
     location.href = next;
   } catch (err) {
     if (err.code === "auth/popup-blocked") {
@@ -66,11 +67,12 @@ buttons.forEach(btn => btn.addEventListener("click", async () => {
 
 // Finish a redirect sign-in, if one was started.
 getRedirectResult(auth)
-  .then(res => { if (res) location.href = next; })
+  .then(res => { if (res) { window.SemicolonSession?.set(res.user); location.href = next; } })
   .catch(err => show(errors[err.code] ?? "Sign-in failed: " + (err.message || err.code)));
 
 // Already signed in? Show a friendly panel instead of the buttons.
 onAuthStateChanged(auth, user => {
+  window.SemicolonSession?.set(user);
   $("loginChoose").hidden = !!user;
   $("loginDone").hidden = !user;
   if (user) {

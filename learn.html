@@ -5,6 +5,9 @@
 <title>Semicolon – Python Lessons</title>
 <meta name="claude:search" content="Game-style Python lessons for Semicolon with a Duolingo-like path, hearts, XP and short quizzes. Two courses, Python Beginner and Python Advanced, with a yellow robot guide. Looks like a bright cream and yellow learning app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<!-- Remembered sign-in: hide "Sign In" before first paint (assets/js/core/session.js) -->
+<script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/learn.css">
 <!-- Members only: semicolon preloader until sign-in is checked (assets/js/core/guard.js) -->
@@ -20,6 +23,7 @@
 <div class="path" id="path"></div>
 </div>
 <div class="play" id="play"><div class="ph"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i id="bar"></i></div><b class="b hearts" id="hearts"></b></div><div class="body" id="body"></div><div class="foot" id="foot"><div class="fi"><div class="fm" id="fm"></div><button class="go" id="go" disabled>CHECK</button></div></div></div>
+<script src="assets/js/core/session.js"></script>
 <script src="assets/js/pages/learn.js"></script>
 <script type="module" src="assets/js/core/auth.js"></script>
 </body>

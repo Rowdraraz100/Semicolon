@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Sign In – Semicolon</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<!-- Remembered sign-in: hide "Sign In" before first paint (assets/js/core/session.js) -->
+<script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
@@ -46,6 +49,7 @@ Continue with GitHub</button>
 <footer><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span><a href="index.html">Home</a></div></div></footer>
 </div>
 <script src="assets/js/core/site.js"></script>
+<script src="assets/js/core/session.js"></script>
 <script type="module" src="assets/js/pages/login.js"></script>
 </body>
 </html>

@@ -19,8 +19,9 @@
 .page-steps{counter-reset:page-step}
 .page-steps .page-card{counter-increment:page-step}
 .page-steps .page-card h2:before{content:counter(page-step) ". ";color:var(--pink)}
-.contact-note{background:#fff1c9;border:2px solid var(--ink);border-radius:20px;padding:24px}
-.contact-note p{margin:8px 0 0}
+/* Always-yellow note: keeps dark text in both light and dark mode */
+.contact-note{background:#fff1c9;color:#23232b;border:2px solid #23232b;border-radius:20px;padding:24px;box-shadow:5px 5px 0 var(--line)}
+.contact-note p{margin:8px 0 0;color:#5d5d68}
 .contact-grid{margin-top:24px}
 @media (max-width:600px){.page-main{padding-bottom:48px}.page-card,.article-card{padding:20px}}
 /* Programs page sections */
