@@ -1,0 +1,10 @@
+const P=[["🐍","Python Beginner","Learn Python from absolute zero.","Beginner",24,40],["⚙️","Python Advanced","Master functions, OOP, libraries, and real-world Python.","Intermediate",32,0],["🤖","AI Explorer","Discover how artificial intelligence works.","Beginner",18,0],["📊","Machine Learning","Teach computers to learn from data.","Beginner to Advanced",40,0],["🧠","Deep Learning","Explore neural networks and deep learning.","Advanced",36,0],["✨","Generative AI","Discover LLMs, AI tools, and intelligent applications.","Intermediate",28,0],["🌐","Web Development","Build beautiful websites and web applications.","Beginner",30,0]];
+const t=document.getElementById("track");
+t.innerHTML=P.map((c,i)=>`<article class="card"><div class="ico">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><div class="meta"><span>Level</span><span>${c[3]}</span><span>Lessons</span><span>${c[4]}</span><span>Duration</span><span>Self-paced</span></div><div class="prog" title="Progress"><i style="width:${c[5]}%"></i></div><a href="${i<2?'learn.html#'+(i?'advanced':'beginner'):'#join'}" ${i<2?'':''} class="btn">${i==0?"Start Learning":"Explore Course"}</a></article>`).join("");
+const d=document.getElementById("dots");d.innerHTML=P.map(()=>"<i></i>").join("");
+const step=()=>t.firstElementChild.offsetWidth+20;
+function upd(){const i=Math.round(t.scrollLeft/step());[...d.children].forEach((x,k)=>x.classList.toggle("on",k==i))}
+t.addEventListener("scroll",upd,{passive:true});upd();
+prev.onclick=()=>t.scrollBy({left:-step(),behavior:"smooth"});next.onclick=()=>t.scrollBy({left:step(),behavior:"smooth"});
+const R=[["🐍","Python Basics","#ffd24d",0],["🔁","Python Intermediate","#ff9f5a",0],["📈","Data Science","#ffb3c7",1],["💡","AI Fundamentals","#c9b6ff",1],["📊","Machine Learning","#9eeaf0",1],["🧠","Deep Learning","#ffd24d",1],["✨","Generative AI","#ffb3c7",1],["🏆","AI Projects","#ff9f5a",1]];
+road.innerHTML=R.map((r,i)=>`<div class="node ${r[3]?"lock":""}"><div class="c" style="background:${r[2]}">${r[3]?"🔒":r[0]}</div><b>${r[1]}</b><small>${r[3]?"Locked":i?"Up next":"Start here"}</small></div>`).join("");
