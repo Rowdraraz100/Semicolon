@@ -12,6 +12,10 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:16px;paddi
 .brand{font-size:30px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:6px}
 .brand i{width:26px;height:30px;display:inline-flex;align-items:center;justify-content:center;font:900 38px/1 Arial,sans-serif;font-style:normal;color:var(--yellow);-webkit-text-stroke:1.5px var(--ink)}
 .brand i::before{content:";"}
+nav .brand i{background:url("../images/semicolon-mark.svg") center / contain no-repeat;color-scheme:light dark}
+nav .brand i::before{content:none}
+:root[data-theme="light"] nav .brand i{color-scheme:light}
+:root[data-theme="dark"] nav .brand i{color-scheme:dark}
 .links{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px}
 .links a{padding:8px 16px;border-radius:99px;border:2px solid transparent}
 .links a:hover,.links a.on{border-color:var(--ink)}

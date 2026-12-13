@@ -13,6 +13,7 @@ const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off)
 
 const COURSES = window.LESSONS.map(c => ({
   ...c,
+  modules: c.modules || [{ name: "Essentials", start: 0, end: c.L.length }],
   color: c.color || CATALOG.find(world => world.id === c.world).color,
   link: `learn.html#${c.slug}`
 }));
@@ -22,6 +23,7 @@ const DAILY_GOAL = 20; // one new lesson
 const LEVEL_NAMES = ["Curious Beginner", "Skill Explorer", "Quick Learner", "Problem Solver", "Knowledge Builder", "Lifelong Learner"];
 
 let user = null;       // Firebase user, once known
+let authReady = false;
 let sync = "local";    // local | syncing | synced | error
 let syncReason = "";
 
@@ -222,23 +224,37 @@ const SYNC_HELP = {
 
 function renderUser() {
   const av = $("pfAvatar");
-  av.querySelector("img")?.remove();
-  const name = user ? (user.displayName || user.email || "Learner") : "Learner";
+  const remembered = authReady ? null : window.SemicolonSession?.remembered();
+  const name = user?.displayName || user?.email || remembered?.name || "Learner";
   $("pfName").textContent = name;
-  $("pfInitials").textContent = user ? name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() : "🙂";
-  if (user?.photoURL) {
+  $("pfInitials").textContent = user || remembered ? name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() : "🙂";
+
+  const photos = [...new Set([user?.photoURL, ...(user?.providerData || []).map(p => p.photoURL), remembered?.photo].filter(Boolean))];
+  const photoKey = JSON.stringify(photos);
+  if (av.dataset.photos !== photoKey) {
+    av.dataset.photos = photoKey;
+    av.querySelector("img")?.remove();
     const img = document.createElement("img");
-    img.src = user.photoURL; img.alt = ""; img.referrerPolicy = "no-referrer";
-    av.append(img);
+    let attempt = 0;
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.onerror = () => {
+      if (++attempt < photos.length) img.src = photos[attempt];
+      else img.remove();
+    };
+    if (photos.length) {
+      img.src = photos[0];
+      av.append(img);
+    }
   }
 
   const tags = [];
   if (user) {
-    const p = PROVIDERS[user.providerData[0]?.providerId];
+    const p = PROVIDERS[user.providerData?.[0]?.providerId];
     if (p) tags.push(`🔗 ${p}`);
     if (user.email) tags.push(`✉️ ${esc(user.email)}`);
     const since = user.metadata?.creationTime && new Date(user.metadata.creationTime);
-    if (since) tags.push(`📅 Joined ${since.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`);
+    if (since) tags.push(`🗓️ Joined ${since.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`);
   }
   $("pfTags").innerHTML = tags.map(t => `<span>${t}</span>`).join("");
 
@@ -271,6 +287,6 @@ window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY) render(); 
 
 import("../core/firebase.js").then(async ({ auth }) => {
   const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js");
-  onAuthStateChanged(auth, u => { user = u; renderUser(); render(); });
+  onAuthStateChanged(auth, u => { authReady = true; user = u; renderUser(); render(); });
   $("pfOut").addEventListener("click", () => signOut(auth));
 }).catch(() => {});

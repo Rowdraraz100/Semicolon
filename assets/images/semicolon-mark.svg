@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 160">
+  <style>
+    .outline{fill:#23232b;stroke:#23232b}
+    @media(prefers-color-scheme:dark){.outline{fill:#f6f2ea;stroke:#f6f2ea}}
+  </style>
+  <g fill="#ec2a5c" stroke="#ec2a5c" stroke-width="10" stroke-linejoin="round">
+    <circle cx="56" cy="40" r="17"/><circle cx="56" cy="98" r="17"/>
+    <path d="M69 104C72 126 62 142 40 152C50 138 54 126 52 112Z"/>
+  </g>
+  <g class="outline" stroke-width="10" stroke-linejoin="round">
+    <circle cx="50" cy="34" r="17"/><circle cx="50" cy="92" r="17"/>
+    <path d="M63 98C66 120 56 136 34 146C44 132 48 120 46 106Z"/>
+  </g>
+  <g fill="#f9a912">
+    <circle cx="50" cy="34" r="17"/><circle cx="50" cy="92" r="17"/>
+    <path d="M63 98C66 120 56 136 34 146C44 132 48 120 46 106Z"/>
+  </g>
+</svg>
