@@ -33,7 +33,13 @@ function chip(user) {
   out.textContent = "Sign out";
   out.addEventListener("click", () => signOut(auth));
 
-  wrap.append(pic, name, out);
+  const link = document.createElement("a");
+  link.href = "profile.html";
+  link.className = "user-link";
+  link.title = "My profile";
+  link.append(pic, name);
+
+  wrap.append(link, out);
   return wrap;
 }
 

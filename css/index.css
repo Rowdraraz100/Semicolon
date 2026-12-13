@@ -211,3 +211,5 @@ footer .cols{grid-template-columns:1fr 1fr}}
 .tc-learn{background:#f9a912}.tc-practice{background:#ff9bb3}.tc-play{background:#b9a3ff}.tc-create{background:#7fe3dc}
 @media (max-width:860px){.tag-chips{justify-content:center}.hero::before{right:-220px}}
 @media (max-width:520px){.fl-code,.fl-pi,.fl-braces,.fl-flask,.fl-art,.fl-chat{min-width:44px;height:38px;font-size:18px;padding:0 8px}}
+.user-link{display:inline-flex;align-items:center;gap:8px;border-radius:99px}
+.user-link:hover .user-name{color:var(--pink)}

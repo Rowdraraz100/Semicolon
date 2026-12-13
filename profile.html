@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Profile – Semicolon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+<div class="site">
+<header class="wrap"><nav>
+<a href="index.html" class="brand"><i></i>semicolon</a>
+<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></div>
+<div class="right"><a href="login.html?next=profile.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=profile.html" class="btn pink" data-auth="guest">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</nav></header>
+
+<main class="page-main"><div class="pf">
+
+<!-- Profile card -->
+<section class="pf-card">
+<div class="pf-cover" aria-hidden="true"><span>&lt;/&gt;</span><span>π</span><span>✦</span><span>Aa</span><span>⚛</span><span>;</span></div>
+<div class="pf-head">
+<div class="pf-avatar" id="pfAvatar"><span id="pfInitials">🙂</span></div>
+<div class="pf-id">
+<h1 id="pfName">Guest learner</h1>
+<p class="pf-title" id="pfTitle">Curious Beginner</p>
+<div class="pf-tags" id="pfTags"></div>
+</div>
+<div class="pf-actions">
+<a class="btn yellow" href="learn.html">Keep learning</a>
+<button type="button" class="btn ghost" id="pfOut" hidden>Sign out</button>
+<a class="btn ghost" id="pfIn" href="login.html?next=profile.html">Sign in</a>
+</div>
+</div>
+<div class="pf-level">
+<div class="pf-level-badge"><small>LEVEL</small><b id="pfLevel">1</b></div>
+<div class="pf-level-bar">
+<div class="pf-level-top"><span id="pfLevelName">Curious Beginner</span><span id="pfLevelXp">0 / 50 XP</span></div>
+<div class="pf-meter"><i id="pfLevelFill"></i></div>
+<small id="pfLevelNext">50 XP to Level 2</small>
+</div>
+</div>
+</section>
+
+<div class="pf-guest" id="pfGuest" hidden>
+<span>💾</span>
+<p><b>Your progress is only saved in this browser.</b> Sign in with Google, Facebook or GitHub to give it a name and a face.</p>
+<a class="btn pink" href="login.html?next=profile.html">Sign in</a>
+</div>
+
+<!-- Stats -->
+<section class="pf-stats" id="pfStats" aria-label="Your stats"></section>
+
+<!-- Courses -->
+<section class="pf-section">
+<div class="pf-sec-head"><h2>📚 My courses</h2><a href="programs.html" class="pf-link">Browse all programs →</a></div>
+<div class="pf-courses" id="pfCourses"></div>
+</section>
+
+<!-- Badges -->
+<section class="pf-section">
+<div class="pf-sec-head"><h2>🏅 Badges</h2><span class="pf-count" id="pfBadgeCount"></span></div>
+<div class="pf-badges" id="pfBadges"></div>
+</section>
+
+<!-- Activity -->
+<section class="pf-section">
+<div class="pf-sec-head"><h2>🔥 Activity</h2><span class="pf-count" id="pfActiveDays"></span></div>
+<div class="pf-heat-card">
+<div class="pf-heat-scroll"><div class="pf-heat" id="pfHeat" role="img" aria-label="XP earned per day over the last 20 weeks"></div></div>
+<div class="pf-heat-legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+</div>
+</section>
+
+</div></main>
+<footer><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span><a href="index.html">Home</a></div></div></footer>
+</div>
+<script src="js/site.js"></script>
+<script type="module" src="js/auth.js"></script>
+<script type="module" src="js/profile.js"></script>
+</body>
+</html>

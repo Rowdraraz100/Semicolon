@@ -13,12 +13,16 @@ a:{name:'Python Advanced',blurb:'Level up! Build machines, blueprints and toolbo
 {i:'🏗️',n:'Robot Blueprints',s:[T('Classes are blueprints','A class is a blueprint for making many similar things, like robots or dogs. Each thing you make is called an object.','class Dog:\n    def __init__(self, name):\n        self.name = name\n\npup = Dog("Rex")'),M('A class is like a…',['Blueprint','Eraser','Number'],0,'One blueprint, many objects.'),M('In  pup = Dog("Rex") , pup is an…',['Object','Error','Loop'],0,'It’s an object (an instance) of Dog.')]},
 {i:'🧰',n:'Toolboxes',s:[T('Libraries are toolboxes','Other people already built useful tools. Bring a toolbox into your program with import.','import math\nprint(math.sqrt(9))'),M('Which word brings in a toolbox?',['import','bring','get'],0,'import opens the toolbox.'),M('What does  math.sqrt(9)  give?',['3.0','9','81'],0,'Square root of 9 is 3.')]},
 {i:'🛟',n:'Oops Catcher',s:[T('Catch errors before they crash','Sometimes code breaks, like dividing by zero. try runs risky code and except catches the oops so your program keeps going.','try:\n    print(1 / 0)\nexcept:\n    print("Oops!")'),M('Which word catches an error?',['except','after','maybe'],0,'except = the safety net.'),M('What does the code above print?',['Oops!','0','Nothing'],0,'1/0 breaks, so except runs.')]}]}};
-let S={xp:0,done:{b:0,a:0},streak:0};
+let S={xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{}};
 try{const v=localStorage.getItem('coding-py');if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
 const save=()=>{try{localStorage.setItem('coding-py',JSON.stringify(S))}catch(e){}};
 let cur=location.hash=='#advanced'?'a':'b',lesson,idx,hearts,sel,pick,state;
 const $=id=>document.getElementById(id);
-function head(){$('xp').textContent=S.xp;$('st').textContent=S.streak}
+// Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
+const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocaleDateString('en-CA')};
+const liveStreak=()=>S.last===dayKey()||S.last===dayKey(-1)?S.streak:0;
+function track(gain){const t=dayKey();if(S.last!==t){S.streak=S.last===dayKey(-1)?S.streak+1:1;S.last=t}S.best=Math.max(S.best||0,S.streak);S.days[t]=(S.days[t]||0)+gain}
+function head(){$('xp').textContent=S.xp;$('st').textContent=liveStreak()}
 function render(){head();const c=C[cur];$('tb').classList.toggle('on',cur=='b');$('ta').classList.toggle('on',cur=='a');$('ct').textContent=c.name;$('cd').textContent=c.blurb;
 $('path').innerHTML=c.L.map((l,i)=>{const d=S.done[cur],st=i<d?'done':i==d?'cur':'lock',off=[0,50,0,-50][i%4];return `<div style="transform:translateX(${off}px)"><button class="node ${st}" data-i="${i}" ${st=='lock'?'disabled':''}>${st=='done'?'✓':st=='lock'?'🔒':l.i}${st=='cur'?'<span class="start">START</span>':''}</button><div class="lab">${l.n}<small>${l.s.length-1} questions</small></div></div>`}).join('');
 document.querySelectorAll('.node:not(.lock)').forEach(b=>b.onclick=()=>open(+b.dataset.i))}
@@ -41,7 +45,7 @@ if(ok)foot('ok','Nice! 🎉',s.e,'CONTINUE');else foot('no',hearts>0?'Oops, try 
 if(!ok&&hearts>0)state='wrong2'}
 function next(){idx++;idx>=lesson.s.length?finish():step()}
 const _go=$('go').onclick;$('go').onclick=function(){if(state=='wrong2'){state='right'}_go()};
-function finish(){$('bar').style.width='100%';const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;S.streak=Math.max(S.streak,1);save();head();
+function finish(){$('bar').style.width='100%';const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
 $('body').innerHTML=`<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p style="font-size:18px;color:var(--muted)">${lesson.n} — you’re a star!</p><div class="xp">+${gain} XP</div><p>${'❤️'.repeat(hearts)} hearts left</p></div>`;
 foot('ok','Great job!','See you on the next stop','BACK TO MAP');state='end';$('go').onclick=()=>{$('play').classList.remove('show');$('go').onclick=_go2;render()};
 for(let i=0;i<28;i++){const c=document.createElement('span');c.className='conf';c.textContent=['🎉','⭐','✨','🟡','🩷'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
