@@ -49,8 +49,6 @@ section{padding:56px 0}
 .how-sub{margin:0 auto 34px;text-align:center}
 .adventure-sub{margin:0 auto 30px;text-align:center}
 .journey-sub{margin:0 auto 38px;text-align:center}
-.footer-brand{color:#fff}
-.footer-description{font-size:14px;opacity:.75;max-width:260px}
 .white{background:var(--surface)}
 h2{font-size:clamp(28px,3.6vw,40px);font-weight:500;margin-bottom:14px}
 h2 b{font-weight:800}
@@ -89,18 +87,13 @@ h2 b{font-weight:800}
 .node:nth-child(4n)::after,.node:last-child::after{display:none}
 .final{margin:0 clamp(12px,3vw,40px) 40px;border-radius:32px;background:var(--yellow);border:2px solid #23232b;box-shadow:8px 8px 0 #23232b;color:#23232b;display:grid;grid-template-columns:1fr 280px;align-items:center;gap:10px;padding:clamp(24px,5vw,56px)}
 .final h2{font-weight:800}.final p{margin:0 0 22px;font-size:18px}
-footer{background:#23232b;color:#eee;padding:44px 0 28px}
-footer .cols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:28px}
-footer h4{margin:0 0 10px;font:700 16px "Baloo 2"}footer a{display:block;opacity:.8;font-size:14px;padding:3px 0}footer a:hover{opacity:1}
-.copy{border-top:1px solid #444;margin-top:28px;padding-top:16px;font-size:13px;opacity:.7;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 @media (max-width:860px){
 .links,.right .si,.right .btn{display:none}.burger{display:block}
 .links.open{display:flex;flex-direction:column;position:absolute;top:84px;left:0;right:0;background:var(--surface);border:2px solid var(--ink);border-radius:20px;padding:12px;z-index:5;align-items:stretch;text-align:center}
 .hero{grid-template-columns:1fr;text-align:center;padding-top:36px}.hero p{margin-inline:auto}.cta{justify-content:center}.bar{margin-inline:auto}
 .stage{max-width:440px}
 .card{flex-basis:70%}.road{grid-template-columns:repeat(2,1fr)}.node:nth-child(2n)::after{display:none}
-.final{grid-template-columns:1fr;text-align:center}.final svg{max-width:200px;margin:auto}
-footer .cols{grid-template-columns:1fr 1fr}}
+.final{grid-template-columns:1fr;text-align:center}.final svg{max-width:200px;margin:auto}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 /* Section filter chips (homepage carousel) and shared chip style */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
@@ -231,3 +224,62 @@ footer .cols{grid-template-columns:1fr 1fr}}
 /* Mobile menu: sign-in entry for guests (desktop shows it in the nav bar) */
 .menu-auth{display:none}
 @media (max-width:980px){.links.open .menu-auth{display:block;margin-top:6px;background:var(--pink);border-color:var(--pink);color:#fff}}
+
+/* ---- Site footer: one footer for every page (assets/js/core/footer.js) ---- */
+.site-footer{display:flow-root;position:relative;margin-top:96px;padding-bottom:22px;background:#23232b;color:#f6f2ea}
+.site-footer::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#f9a912 0 25%,#ec2a5c 25% 50%,#b9a3ff 50% 75%,#7fe3dc 75%)}
+#site-footer:not(.site-footer){background:#23232b;color:#f6f2ea;padding:22px 0;font-size:13px;margin-top:48px}
+
+/* Call to action card, lifted over the top edge */
+.ft-cta{position:relative;margin-top:-56px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:22px;background:#f9a912;color:#23232b;border:2px solid #23232b;border-radius:28px;padding:22px clamp(20px,3vw,32px);box-shadow:6px 6px 0 #ec2a5c}
+.ft-bot{width:78px;height:78px;flex:none;animation:float 3.6s ease-in-out infinite}
+.ft-eye{transform-box:fill-box;transform-origin:center;animation:ft-blink 4.5s infinite}
+.ft-cta h2{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin:0 0 4px}
+.ft-cta p{margin:0;font-weight:600;color:#4a4a55}
+.ft-cta-btns{display:flex;gap:12px;flex-wrap:wrap}
+.ft-cta .btn.ghost{background:#fff;color:#23232b;border-color:#23232b;box-shadow:4px 4px 0 #23232b}
+.ft-cta .btn.yellow{background:#23232b;color:#fff;border-color:#23232b;box-shadow:4px 4px 0 #fff4e2}
+.ft-member{display:none}
+.signed-in .ft-member{display:inline}
+.signed-in .ft-guest{display:none}
+
+/* Columns */
+.ft-grid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px;padding:44px 0 30px}
+.ft-brand .brand{color:#fff;font-size:32px}
+.ft-brand .brand i{-webkit-text-stroke-color:#fff}
+.ft-brand p{margin:12px 0 16px;color:#b9b4aa;font-size:14px;max-width:320px}
+.ft-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ft-chips span{font-size:12px;font-weight:700;color:#f6f2ea;border:1.5px solid rgba(246,242,234,.25);border-radius:99px;padding:2px 10px}
+/* Footer columns are <nav>s: undo the header nav bar layout */
+.ft-col{display:block;padding-top:0;min-width:0}
+.ft-col h4{margin:4px 0 12px;font:800 16px "Baloo 2",sans-serif;color:#f9a912;letter-spacing:.2px}
+.ft-col a{display:block;width:max-content;max-width:100%;padding:4px 0;font-size:14px;color:#d9d4ca;transition:color .15s,transform .15s}
+.ft-col a:hover{color:#fff;transform:translateX(4px)}
+.ft-col a[aria-current="page"]{color:#fff;text-decoration:underline;text-decoration-color:#ec2a5c;text-decoration-thickness:2px;text-underline-offset:4px}
+
+/* Bottom bar */
+.ft-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px;border-top:1px solid rgba(246,242,234,.14);padding-top:18px;font-size:13px;color:#b9b4aa}
+.ft-legal{display:flex;gap:16px}
+.ft-legal a:hover{color:#fff}
+.ft-made b{color:#f9a912;font-size:16px}
+.ft-top{width:40px;height:40px;border-radius:50%;border:2px solid #f6f2ea;background:#f9a912;color:#23232b;font:800 18px/1 "Baloo 2",sans-serif;cursor:pointer;box-shadow:3px 3px 0 #ec2a5c;transition:transform .15s}
+.ft-top:hover{transform:translateY(-3px)}
+
+@keyframes ft-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
+@media (max-width:980px){
+  .ft-cta{grid-template-columns:auto minmax(0,1fr)}
+  .ft-cta-btns{grid-column:1/-1}
+  .ft-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ft-brand{grid-column:1/-1}
+}
+@media (max-width:600px){
+  .site-footer{margin-top:84px}
+  .ft-cta{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px 18px}
+  .ft-bot{width:64px;height:64px;margin-top:-50px;background:#f9a912;border-radius:50%}
+  .ft-cta-btns{justify-content:center}
+  .ft-cta-btns .btn{flex:1 1 100%;text-align:center}
+  .ft-grid{grid-template-columns:1fr 1fr;gap:26px 18px}
+  .ft-brand{text-align:center}.ft-brand p{margin-inline:auto}.ft-chips{justify-content:center}
+  .ft-bottom{justify-content:center;text-align:center}
+}
