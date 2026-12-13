@@ -6,7 +6,16 @@
 <meta name="claude:search" content="Game-style Python lessons for Semicolon with a Duolingo-like path, hearts, XP and short quizzes. Two courses, Python Beginner and Python Advanced, with a yellow robot guide. Looks like a bright cream and yellow learning app.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/learn.css">
+<link rel="stylesheet" href="assets/css/learn.css">
+<!-- Members only: hide the page until sign-in is checked (assets/js/core/guard.js) -->
+<script>document.documentElement.classList.add("auth-wait")</script>
+<style>
+.auth-wait body>*,.auth-fail body>*{visibility:hidden}
+.auth-wait body::after,.auth-fail body::after{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:700 18px Nunito,system-ui,sans-serif;color:#8a8a95}
+.auth-wait body::after{content:"🔐 Checking your account…"}
+.auth-fail body::after{content:"Couldn’t reach the sign-in service. Check your connection and refresh the page."}
+</style>
+<script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
 <div class="top"><a href="index.html" >← semicolon</a><div class="stats"><a href="login.html?next=learn.html" class="who" data-auth="signin">Sign in</a><span>🔥 <span id="st">0</span></span><span>⭐ <span id="xp">0</span> XP</span></div></div>
@@ -16,7 +25,7 @@
 <div class="path" id="path"></div>
 </div>
 <div class="play" id="play"><div class="ph"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i id="bar"></i></div><b class="b hearts" id="hearts"></b></div><div class="body" id="body"></div><div class="foot" id="foot"><div class="fi"><div class="fm" id="fm"></div><button class="go" id="go" disabled>CHECK</button></div></div></div>
-<script src="js/learn.js"></script>
-<script type="module" src="js/auth.js"></script>
+<script src="assets/js/pages/learn.js"></script>
+<script type="module" src="assets/js/core/auth.js"></script>
 </body>
 </html>

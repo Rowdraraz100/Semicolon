@@ -174,7 +174,7 @@ footer .cols{grid-template-columns:1fr 1fr}}
 .fl-chat{left:2%;top:4%;animation-delay:-2.5s}
 .fl-art{right:22%;top:-2%;animation-delay:-3.5s}
 @media (prefers-reduced-motion:reduce){.hero>div:first-child>*{opacity:1}.hero .bar{width:120px}}
-/* Signed-in user chip (filled in by js/auth.js) */
+/* Signed-in user chip (filled in by assets/js/core/auth.js) */
 .user-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border:2px solid var(--ink);border-radius:99px;background:var(--surface);font:700 14px Nunito,sans-serif;color:var(--ink)}
 .user-pic{width:30px;height:30px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--yellow);color:#23232b;font-size:12px;border:1.5px solid var(--ink)}
 .user-out{border:0;background:none;color:var(--muted);font:700 12px Nunito,sans-serif;cursor:pointer;padding:4px 8px;border-radius:99px}

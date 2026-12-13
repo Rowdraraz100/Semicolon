@@ -1,0 +1,13 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Tooling (not used by the site, but keep it out if someone runs npm)
+node_modules/
+npm-debug.log*
+
+# Firebase CLI
+.firebase/
+firebase-debug.log*

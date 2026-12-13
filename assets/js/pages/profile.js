@@ -1,13 +1,13 @@
 // Profile page: who you are, your level, stats, course progress, badges and daily activity.
-// Progress comes from localStorage ("coding-py"), which js/sync.js keeps in step with the
-// signed-in account in Firestore. Identity comes from Firebase Auth.
+// Progress comes from localStorage ("coding-py"), which assets/js/core/sync.js keeps in step with the
+// signed-in account in the Firebase Realtime Database. Identity comes from Firebase Auth.
 // Firebase is loaded after the progress is drawn, so the page still works if the CDN is slow or blocked.
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString("en-CA"); };
 
-// The two live courses. Keep in step with the lesson list in js/learn.js.
+// The two live courses. Keep in step with the lesson list in assets/js/pages/learn.js.
 const COURSES = [
   { key: "b", icon: "🐍", name: "Python Beginner", color: "#f9a912", link: "learn.html#beginner",
     lessons: [["👋", "Say Hello"], ["📦", "Magic Boxes"], ["🔤", "Words & Numbers"], ["🚦", "Decisions"], ["🔁", "Repeat Robot"]] },
@@ -26,6 +26,7 @@ function load() {
   try { const v = localStorage.getItem("coding-py"); if (v) S = Object.assign(S, JSON.parse(v)); } catch (e) {}
   S.done = Object.assign({ b: 0, a: 0 }, S.done);
   S.days = S.days || {};
+  S.enrolled = S.enrolled || {};
   return S;
 }
 
@@ -74,13 +75,16 @@ function render() {
       return `<li class="pf-stop ${st}" title="${esc(name)}"><span>${st === "done" ? "✓" : st === "lock" ? "🔒" : ico}</span><small>${esc(name)}</small></li>`;
     }).join("");
     const finished = done === c.lessons.length;
-    return `<article class="pf-course" style="--c:${c.color}">
+    const since = S.enrolled[c.key], enrolled = !!since || done > 0;
+    const when = since ? " · Enrolled " + new Date(since + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+    const label = !enrolled ? "Enroll now" : finished ? "Review course" : done ? "Continue" : "Start course";
+    return `<article class="pf-course${enrolled ? "" : " not-enrolled"}" style="--c:${c.color}">
       <div class="pf-course-top">
         <svg class="pf-ring" viewBox="0 0 80 80" aria-label="${pct}% complete"><circle cx="40" cy="40" r="${R}" class="pf-ring-bg"/><circle cx="40" cy="40" r="${R}" class="pf-ring-fg" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - pct / 100)}"/><text x="40" y="46" text-anchor="middle">${pct}%</text></svg>
-        <div><h3>${c.icon} ${c.name}</h3><p>${done} of ${c.lessons.length} lessons complete</p></div>
+        <div><h3>${c.icon} ${c.name}</h3><p>${enrolled ? `${done} of ${c.lessons.length} lessons complete${when}` : "Not enrolled yet"}</p></div>
       </div>
       <ol class="pf-stops">${stops}</ol>
-      <a class="btn ${finished ? "ghost" : "yellow"}" href="${c.link}">${finished ? "Review course" : done ? "Continue" : "Start course"}</a>
+      <a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>
     </article>`;
   }).join("");
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".pf-ring-fg").forEach(c => { c.style.strokeDashoffset = c.dataset.to; }), 60));
@@ -131,8 +135,15 @@ const SYNC_TAG = {
   local: "💾 Saved on this device",
   syncing: "🔄 Syncing…",
   synced: "☁️ Saved to your account",
-  error: "⚠️ Cloud save unavailable"
+  error: "⚠️ Not saved to the cloud yet"
 };
+// Shown under the tags when cloud save fails. Progress is still safe on this device.
+const SYNC_HELP = {
+  offline: "You’re offline. Your progress is safe on this device and will sync when you’re back online.",
+  setup: "Cloud save isn’t switched on for this site yet. Your progress is safe on this device for now.",
+  error: "We couldn’t reach your account just now. Your progress is safe on this device."
+};
+let syncReason = "";
 
 function renderUser() {
   $("pfGuest").hidden = !!user;
@@ -159,6 +170,20 @@ function renderUser() {
     if (since) tags.push(`<span>📅 Joined ${since.toLocaleDateString(undefined, { month: "short", year: "numeric" })}</span>`);
   }
   $("pfTags").innerHTML = tags.join("");
+
+  let help = $("pfSyncHelp");
+  if (user && sync === "error") {
+    if (!help) {
+      help = document.createElement("p");
+      help.id = "pfSyncHelp";
+      help.className = "pf-sync-help";
+      $("pfTags").after(help);
+    }
+    help.innerHTML = `${SYNC_HELP[syncReason] || SYNC_HELP.error} <button type="button">Try again</button>`;
+    help.querySelector("button").onclick = () => window.dispatchEvent(new Event("semicolon:retry-sync"));
+  } else if (help) {
+    help.remove();
+  }
 }
 
 render();
@@ -168,11 +193,12 @@ renderUser();
 window.addEventListener("semicolon:synced", e => {
   const before = sync;
   sync = e.detail.status;
+  syncReason = e.detail.reason || "";
   renderUser();
   if (sync !== "syncing" || before === "local") render();
 });
 
-import("./firebase.js").then(async ({ auth }) => {
+import("../core/firebase.js").then(async ({ auth }) => {
   const { onAuthStateChanged, signOut } = await import("https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js");
   onAuthStateChanged(auth, u => { user = u; renderUser(); render(); });
   $("pfOut").addEventListener("click", () => signOut(auth));

@@ -44,7 +44,21 @@ function chip(user) {
   return wrap;
 }
 
+// Lessons and the profile are for members. While signed out, links to them open the login page
+// first and come back afterwards. (Works for links added later too, like the homepage carousel.)
+let signedIn = null; // null until Firebase knows
+const MEMBERS_ONLY = /^(learn|profile)\.html(#[\w-]*)?$/;
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]");
+  if (!a || signedIn !== false) return;
+  const href = a.getAttribute("href");
+  if (!MEMBERS_ONLY.test(href)) return;
+  e.preventDefault();
+  location.href = "login.html?next=" + encodeURIComponent(href);
+});
+
 onAuthStateChanged(auth, user => {
+  signedIn = !!user;
   document.querySelectorAll('[data-auth="user"]').forEach(el => el.remove());
   document.querySelectorAll('[data-auth="signin"]').forEach(el => {
     el.hidden = !!user;

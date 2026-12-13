@@ -145,3 +145,10 @@
 .pf-sync.syncing{background:#e6e0ff}
 .pf-sync.synced{background:#d7fbf7}
 .pf-sync.error{background:#ffe3ea}
+/* Course not enrolled yet */
+.pf-course.not-enrolled{border-style:dashed;border-top-style:solid;box-shadow:none}
+.pf-course.not-enrolled .pf-stops{opacity:.45;filter:grayscale(1)}
+.pf-sync-help{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--muted);max-width:560px}
+.pf-sync-help button{margin-left:6px;font:700 13px Nunito,sans-serif;color:var(--pink);background:none;border:1.5px solid var(--pink);border-radius:99px;padding:1px 12px;cursor:pointer}
+.pf-sync-help button:hover{background:var(--pink);color:#fff}
+@media (max-width:860px){.pf-sync-help{margin-inline:auto}}

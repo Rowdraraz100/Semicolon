@@ -13,11 +13,11 @@ a:{name:'Python Advanced',blurb:'Level up! Build machines, blueprints and toolbo
 {i:'🏗️',n:'Robot Blueprints',s:[T('Classes are blueprints','A class is a blueprint for making many similar things, like robots or dogs. Each thing you make is called an object.','class Dog:\n    def __init__(self, name):\n        self.name = name\n\npup = Dog("Rex")'),M('A class is like a…',['Blueprint','Eraser','Number'],0,'One blueprint, many objects.'),M('In  pup = Dog("Rex") , pup is an…',['Object','Error','Loop'],0,'It’s an object (an instance) of Dog.')]},
 {i:'🧰',n:'Toolboxes',s:[T('Libraries are toolboxes','Other people already built useful tools. Bring a toolbox into your program with import.','import math\nprint(math.sqrt(9))'),M('Which word brings in a toolbox?',['import','bring','get'],0,'import opens the toolbox.'),M('What does  math.sqrt(9)  give?',['3.0','9','81'],0,'Square root of 9 is 3.')]},
 {i:'🛟',n:'Oops Catcher',s:[T('Catch errors before they crash','Sometimes code breaks, like dividing by zero. try runs risky code and except catches the oops so your program keeps going.','try:\n    print(1 / 0)\nexcept:\n    print("Oops!")'),M('Which word catches an error?',['except','after','maybe'],0,'except = the safety net.'),M('What does the code above print?',['Oops!','0','Nothing'],0,'1/0 breaks, so except runs.')]}]}};
-let S={xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{}};
+let S={xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{},enrolled:{}};
 try{const v=localStorage.getItem('coding-py');if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
 const save=()=>{try{localStorage.setItem('coding-py',JSON.stringify(S))}catch(e){}window.dispatchEvent(new Event('semicolon:progress'))};
-// Cloud save (js/sync.js) merged in progress from the account: reload it and redraw the map.
-window.addEventListener('semicolon:synced',()=>{try{const v=localStorage.getItem('coding-py');S=Object.assign({xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{}},v?JSON.parse(v):{})}catch(e){}if(!$('play').classList.contains('show'))render();else head()});
+// Cloud save (assets/js/core/sync.js) merged in progress from the account: reload it and redraw the map.
+window.addEventListener('semicolon:synced',()=>{try{const v=localStorage.getItem('coding-py');S=Object.assign({xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{},enrolled:{}},v?JSON.parse(v):{})}catch(e){}if(!$('play').classList.contains('show'))render();else head()});
 let cur=location.hash=='#advanced'?'a':'b',lesson,idx,hearts,sel,pick,state;
 const $=id=>document.getElementById(id);
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
@@ -25,7 +25,18 @@ const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.to
 const liveStreak=()=>S.last===dayKey()||S.last===dayKey(-1)?S.streak:0;
 function track(gain){const t=dayKey();if(S.last!==t){S.streak=S.last===dayKey(-1)?S.streak+1:1;S.last=t}S.best=Math.max(S.best||0,S.streak);S.days[t]=(S.days[t]||0)+gain}
 function head(){$('xp').textContent=S.xp;$('st').textContent=liveStreak()}
+// Enrolment: a learner joins a course before its lessons open (saved to their account by assets/js/core/sync.js).
+// Anyone who already finished a lesson in a course counts as enrolled.
+const isEnrolled=k=>!!(S.enrolled&&S.enrolled[k])||S.done[k]>0;
+function enrollView(c){const n=c.L.length,q=c.L.reduce((t,l)=>t+l.s.length-1,0);
+$('path').innerHTML=`<div class="enroll"><div class="enroll-ico">${cur=='b'?'🐍':'⚙️'}</div><h2>Ready to start ${c.name}?</h2>`+
+`<div class="enroll-facts"><span>📚 ${n} lessons</span><span>❓ ${q} questions</span><span>⏱️ ~${n*3} min</span><span>💸 Free</span></div>`+
+`<ol class="enroll-list">${c.L.map(l=>`<li><span>${l.i}</span>${l.n}</li>`).join('')}</ol>`+
+`<button class="enroll-go" id="enroll">Enroll for free</button><small>Your progress is saved to your account.</small></div>`;
+$('enroll').onclick=()=>{S.enrolled=Object.assign({},S.enrolled,{[cur]:dayKey()});save();render();confetti()}}
+function confetti(){for(let i=0;i<28;i++){const c=document.createElement('span');c.className='conf';c.textContent=['🎉','⭐','✨','🟡','🩷'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
 function render(){head();const c=C[cur];$('tb').classList.toggle('on',cur=='b');$('ta').classList.toggle('on',cur=='a');$('ct').textContent=c.name;$('cd').textContent=c.blurb;
+if(!isEnrolled(cur))return enrollView(c);
 $('path').innerHTML=c.L.map((l,i)=>{const d=S.done[cur],st=i<d?'done':i==d?'cur':'lock',off=[0,50,0,-50][i%4];return `<div style="transform:translateX(${off}px)"><button class="node ${st}" data-i="${i}" ${st=='lock'?'disabled':''}>${st=='done'?'✓':st=='lock'?'🔒':l.i}${st=='cur'?'<span class="start">START</span>':''}</button><div class="lab">${l.n}<small>${l.s.length-1} questions</small></div></div>`}).join('');
 document.querySelectorAll('.node:not(.lock)').forEach(b=>b.onclick=()=>open(+b.dataset.i))}
 $('tb').onclick=()=>{cur='b';render()};$('ta').onclick=()=>{cur='a';render()};
@@ -50,7 +61,7 @@ const _go=$('go').onclick;$('go').onclick=function(){if(state=='wrong2'){state='
 function finish(){$('bar').style.width='100%';const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
 $('body').innerHTML=`<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p style="font-size:18px;color:var(--muted)">${lesson.n} — you’re a star!</p><div class="xp">+${gain} XP</div><p>${'❤️'.repeat(hearts)} hearts left</p></div>`;
 foot('ok','Great job!','See you on the next stop','BACK TO MAP');state='end';$('go').onclick=()=>{$('play').classList.remove('show');$('go').onclick=_go2;render()};
-for(let i=0;i<28;i++){const c=document.createElement('span');c.className='conf';c.textContent=['🎉','⭐','✨','🟡','🩷'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
+confetti()}
 const _go2=$('go').onclick;
 $('quit').onclick=()=>{$('play').classList.remove('show');render()};
 render();

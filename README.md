@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/readme-banner.svg" alt="Semicolon: Learn anything, one fun step at a time" width="100%">
+<img src="assets/images/readme/banner.svg" alt="Semicolon: Learn anything, one fun step at a time" width="100%">
 
 <br>
 
@@ -66,7 +66,7 @@ flowchart LR
 Every program sits in one of **four worlds**: **24 programs** in all.
 
 <div align="center">
-<img src="assets/readme-worlds.svg" alt="Four worlds: Technology & Software, Soft Skills, Basic Skills, Science & Subjects" width="100%">
+<img src="assets/images/readme/worlds.svg" alt="Four worlds: Technology & Software, Soft Skills, Basic Skills, Science & Subjects" width="100%">
 </div>
 
 <br>
@@ -200,7 +200,7 @@ flowchart TD
 | ⭐ | **+20 XP** the first time you finish a lesson, **+5 XP** when you replay it |
 | 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
 | 🔥 | Your streak and XP show in the top bar |
-| ☁️ | Signed in? Progress is saved to your account (Firestore) and follows you to any device. Guests keep it in the browser |
+| ☁️ | Signed in? Progress is saved to your account (Firebase Realtime Database) and follows you to any device. Guests keep it in the browser |
 | 👤 | Your **profile** shows your level, streaks, course progress, 10 badges and a 20-week activity heatmap |
 
 ---
@@ -214,11 +214,18 @@ There's no build step and nothing to install. It's plain HTML, CSS and JavaScrip
 git clone https://github.com/Rowdraraz100/Semicolon.git
 cd Semicolon
 
-# 2. Open it
-open index.html            # macOS
-# or serve it locally
+# 2. Serve it (sign-in needs http://, not file://)
 python3 -m http.server 8000   # then visit http://localhost:8000
 ```
+
+### 🔥 Firebase setup (once)
+
+| Step | Where in the Firebase Console |
+|---|---|
+| Turn on **Google**, **Facebook** and **GitHub** sign-in | Authentication → Sign-in method |
+| Add your site's domain (e.g. `username.github.io`) | Authentication → Settings → Authorized domains |
+| Create the **Realtime Database** | Build → Realtime Database |
+| Paste [`database.rules.json`](database.rules.json) and **Publish** | Realtime Database → Rules |
 
 ---
 
@@ -226,50 +233,63 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 ```
 Semicolon/
-├── 🏠 index.html            Homepage: hero, program carousel, roadmap
-├── 🐍 learn.html            Game-style Python lessons
-├── 🔐 login.html            Sign in with Google, Facebook or GitHub
-├── 👤 profile.html          Level, stats, course progress, badges, activity
-├── 🗺️ programs.html         All four worlds and their programs
-├── ℹ️  about.html            About us
-├── ⚙️  how-it-works.html     Learn → Practice → Play → Create
-├── 📰 blog.html             Notes for curious minds
-├── ✉️  contact.html          Get started / contact
-├── 🎨 css/
-│   ├── index.css            Design tokens, homepage, dark mode
-│   ├── pages.css            Shared inner-page layout
-│   └── learn.css            Lesson app styles
-├── ⚡ js/
-│   ├── catalog.js           Single source of truth for all 24 programs
-│   ├── index.js             Homepage category boxes + carousel
-│   ├── programs.js          Programs page sections
-│   ├── learn.js             Lesson engine (hearts, XP, quizzes)
-│   ├── firebase.js          Firebase setup (Auth + Analytics, via CDN)
-│   ├── auth.js              Shows the signed-in user in the nav
-│   ├── login.js             Google / Facebook / GitHub sign-in
-│   ├── sync.js              Cloud save of progress (Firestore)
-│   ├── profile.js           Profile page
-│   └── site.js              Mobile menu
-├── 🖼️ assets/               README graphics
+├── 🏠 index.html              Homepage: hero, program carousel, roadmap
+├── 🗺️ programs.html           All four worlds and their programs
+├── ⚙️  how-it-works.html       Learn → Practice → Play → Create
+├── ℹ️  about.html              About us
+├── 📰 blog.html               Notes for curious minds
+├── ✉️  contact.html            Get started / contact
+├── 🔐 login.html              Sign in with Google, Facebook or GitHub
+├── 🐍 learn.html              Lessons (members only: enroll, then practice)
+├── 👤 profile.html            Level, stats, courses, badges, activity (members only)
+│
+├── 🎨 assets/
+│   ├── css/
+│   │   ├── main.css           Design tokens, nav, homepage, dark mode (every page)
+│   │   ├── pages.css          Inner pages + login card
+│   │   ├── learn.css          Lesson app
+│   │   └── profile.css        Profile page
+│   ├── js/
+│   │   ├── core/              Loaded on many pages
+│   │   │   ├── firebase.js    Firebase setup (Auth, Realtime Database, Analytics)
+│   │   │   ├── auth.js        Signed-in chip in the nav; sends guests to login
+│   │   │   ├── guard.js       Members-only pages: redirect to login if signed out
+│   │   │   ├── sync.js        Cloud save of progress (Realtime Database)
+│   │   │   └── site.js        Mobile menu
+│   │   ├── data/
+│   │   │   └── catalog.js     Single source of truth for all 24 programs
+│   │   └── pages/             One script per page
+│   │       ├── home.js        Homepage category boxes + carousel
+│   │       ├── programs.js    Programs page sections
+│   │       ├── learn.js       Lesson engine (enroll, hearts, XP, streaks)
+│   │       ├── login.js       Google / Facebook / GitHub sign-in
+│   │       └── profile.js     Profile page
+│   └── images/readme/         README graphics
+│
+├── 🔒 database.rules.json     Each learner can only read/write their own data
+├── .editorconfig · .gitattributes · .gitignore
+└── README.md
 ```
 
 ### How the pieces connect
 
 ```mermaid
 flowchart LR
-    CAT[("📦 catalog.js<br/>CATALOG data")]
-    CAT --> IDX["index.js"] --> H["🏠 index.html"]
-    CAT --> PRG["programs.js"] --> P["🗺️ programs.html"]
-    LRN["learn.js<br/>lesson engine"] --> L["🐍 learn.html"]
-    LRN <--> LS[("💾 localStorage<br/>XP · progress")]
-    SITE["site.js"] -.-> H & P
+    CAT[("📦 data/catalog.js")] --> HOME["pages/home.js"] --> H["🏠 index.html"]
+    CAT --> PRG["pages/programs.js"] --> P["🗺️ programs.html"]
+    G["core/guard.js<br/>members only"] --> L["🐍 learn.html"] & PF["👤 profile.html"]
+    LRN["pages/learn.js<br/>lesson engine"] --> L
+    LRN <--> LS[("💾 localStorage")]
+    LS <--> SYNC["core/sync.js"] <--> DB[("☁️ Realtime Database<br/>users/{uid}")]
+    AUTH["core/auth.js"] --> SYNC
 
     style CAT fill:#f9a912,stroke:#23232b,stroke-width:2px,color:#23232b
-    style LS fill:#7fe3dc,stroke:#23232b,color:#23232b
+    style DB fill:#7fe3dc,stroke:#23232b,stroke-width:2px,color:#23232b
     style LRN fill:#ff9bb3,stroke:#23232b,color:#23232b
+    style G fill:#b9a3ff,stroke:#23232b,color:#23232b
 ```
 
-> 💡 **Adding a program?** Add one entry to `CATALOG` in [`js/catalog.js`](js/catalog.js). The homepage carousel and the programs page both update automatically.
+> 💡 **Adding a program?** Add one entry to `CATALOG` in [`assets/js/data/catalog.js`](assets/js/data/catalog.js). The homepage carousel and the programs page both update automatically.
 
 ---
 

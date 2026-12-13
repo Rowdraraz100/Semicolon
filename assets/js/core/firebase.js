@@ -8,6 +8,7 @@ import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13
 const firebaseConfig = {
   apiKey: "AIzaSyCYnlWoez97BG9M9swdA1sYkOFw3A3N_Iw",
   authDomain: "semicolon-5b61c.firebaseapp.com",
+  databaseURL: "https://semicolon-5b61c-default-rtdb.firebaseio.com",
   projectId: "semicolon-5b61c",
   storageBucket: "semicolon-5b61c.firebasestorage.app",
   messagingSenderId: "851078880515",
