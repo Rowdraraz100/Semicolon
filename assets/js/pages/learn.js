@@ -1,69 +1,246 @@
-const BOT='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
-const T=(h,b,c)=>({t:'teach',h,b,c}),M=(q,o,a,e)=>({t:'mc',q,o,a,e}),O=(q,k,a,e)=>({t:'ord',q,k,a,e});
-const C={
-b:{name:'Python Beginner',blurb:'Python is just talking to a computer. Let’s start with baby steps!',L:[
-{i:'👋',n:'Say Hello',s:[T('Computers do what you tell them','A computer is like a baby robot. It waits for you to tell it what to do. In Python, the word print makes it say something out loud!','print("Hello!")'),M('Which word makes the computer say things?',['print','sleep','jump'],0,'print is the “say it” word!'),O('Tap the pieces to make the computer say Hi',['print','(','"Hi"',')','say'],'print("Hi")','You built a real Python command!')]},
-{i:'📦',n:'Magic Boxes',s:[T('A variable is a labelled box','Imagine a toy box with a name sticker. You put something inside and use the name to find it later. Python calls these boxes variables.','name = "Mia"\nage = 7'),M('In  age = 7  what is the name of the box?',['age','7','='],0,'age is the sticker. 7 is the toy inside!'),O('Make a box called score that holds 10',['score','=','10','print'],'score=10','The = sign puts the toy in the box.')]},
-{i:'🔤',n:'Words & Numbers',s:[T('Words wear quote hats','Words (called strings) must wear quotation marks, like "cat". Numbers go bare, like 5. Python can add numbers for you!','print("cat")\nprint(2 + 3)'),M('Which one is a word?',['5','"5"','5.5'],1,'Quotes turn anything into a word.'),M('What does  print(2 + 3)  show?',['5','2 + 3','23'],0,'Python did the maths for you!')]},
-{i:'🚦',n:'Decisions',s:[T('If this, then that','Just like “if it rains, take an umbrella”, Python can choose. The word if asks a yes-or-no question. Only when the answer is yes does it do the next job.','age = 9\nif age > 8:\n    print("Big kid!")'),M('An if question is answered with…',['True or False','A song','A picture'],0,'Yes = True, no = False.'),O('Build the question: if x is bigger than 5',['if','x','>','5',':','<'],'ifx>5:','> means “bigger than”.')]},
-{i:'🔁',n:'Repeat Robot',s:[T('Loops repeat things for you','Saying hello 3 times is boring. Tell Python once, and a for loop repeats it again and again!','for i in range(3):\n    print("Hi!")'),M('How many times does  range(3)  repeat?',['3','1','Forever'],0,'Three Hi! messages appear.'),M('Which word starts a loop?',['for','if','print'],0,'for = “do this for each time”.')]}]},
-a:{name:'Python Advanced',blurb:'Level up! Build machines, blueprints and toolboxes.',L:[
-{i:'⚙️',n:'Function Machines',s:[T('A function is a machine','Put something in, get something out! You build the machine once with def and use it forever.','def double(n):\n    return n * 2\n\nprint(double(4))'),M('What does  double(4)  give back?',['8','4','double'],0,'4 × 2 = 8. return hands back the answer.'),O('Build a machine called add that takes a and b',['def','add','(','a',',','b',')',':','return'],'defadd(a,b):','def starts every function.')]},
-{i:'📚',n:'Super Lists',s:[T('Shortcuts for lists and dictionaries','A list is a row of boxes. A comprehension builds a new row in one line. A dictionary is a phone book: look up a name, get a value.','nums = [n * 2 for n in [1, 2, 3]]\nages = {"Mia": 7}\nprint(ages["Mia"])'),M('What is  [n + 1 for n in [1, 2]] ?',['[2, 3]','[1, 2]','[3]'],0,'Each item gets +1.'),M('ages = {"Mia": 7}  Then  ages["Mia"]  gives…',['7','"Mia"','ages'],0,'The key opens the value.')]},
-{i:'🏗️',n:'Robot Blueprints',s:[T('Classes are blueprints','A class is a blueprint for making many similar things, like robots or dogs. Each thing you make is called an object.','class Dog:\n    def __init__(self, name):\n        self.name = name\n\npup = Dog("Rex")'),M('A class is like a…',['Blueprint','Eraser','Number'],0,'One blueprint, many objects.'),M('In  pup = Dog("Rex") , pup is an…',['Object','Error','Loop'],0,'It’s an object (an instance) of Dog.')]},
-{i:'🧰',n:'Toolboxes',s:[T('Libraries are toolboxes','Other people already built useful tools. Bring a toolbox into your program with import.','import math\nprint(math.sqrt(9))'),M('Which word brings in a toolbox?',['import','bring','get'],0,'import opens the toolbox.'),M('What does  math.sqrt(9)  give?',['3.0','9','81'],0,'Square root of 9 is 3.')]},
-{i:'🛟',n:'Oops Catcher',s:[T('Catch errors before they crash','Sometimes code breaks, like dividing by zero. try runs risky code and except catches the oops so your program keeps going.','try:\n    print(1 / 0)\nexcept:\n    print("Oops!")'),M('Which word catches an error?',['except','after','maybe'],0,'except = the safety net.'),M('What does the code above print?',['Oops!','0','Nothing'],0,'1/0 breaks, so except runs.')]}]}};
-let S={xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{},enrolled:{}};
-try{const v=localStorage.getItem('coding-py');if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
-const save=()=>{try{localStorage.setItem('coding-py',JSON.stringify(S))}catch(e){}window.dispatchEvent(new Event('semicolon:progress'))};
-// Cloud save (assets/js/core/sync.js) merged in progress from the account: reload it and redraw the map.
-window.addEventListener('semicolon:synced',()=>{try{const v=localStorage.getItem('coding-py');S=Object.assign({xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{},enrolled:{}},v?JSON.parse(v):{})}catch(e){}if(!$('play').classList.contains('show'))render();else head()});
-let cur=location.hash=='#advanced'?'a':'b',lesson,idx,hearts,sel,pick,state;
-const $=id=>document.getElementById(id);
+// Lesson app: a Duolingo-style path of short lessons for every Semicolon course.
+// Course content: assets/js/data/lessons/*.js (window.LESSONS). Worlds: assets/js/data/catalog.js.
+// learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
+// Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
+//   {xp, done:{courseKey:lessonsDone}, streak, best, last, days:{date:xp}, enrolled:{key:date}, completed:{key:date}}
+const BOT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---- Courses ----
+const WORLDS = typeof CATALOG !== "undefined" ? CATALOG : [];
+const COURSES = (window.LESSONS || []).map(c => Object.assign({ color: (WORLDS.find(w => w.id === c.world) || {}).color || "#f9a912" }, c));
+const byKey = Object.fromEntries(COURSES.map(c => [c.key, c]));
+const bySlug = Object.fromEntries(COURSES.map(c => [c.slug, c]));
+
+// ---- Progress ----
+const blank = () => ({ xp: 0, done: { b: 0, a: 0 }, streak: 0, best: 0, last: "", days: {}, enrolled: {}, completed: {} });
+function load() {
+  let s = blank();
+  try { const v = localStorage.getItem("coding-py"); if (v) s = Object.assign(s, JSON.parse(v)); } catch (e) {}
+  s.done = Object.assign({}, s.done); s.days = s.days || {}; s.enrolled = Object.assign({}, s.enrolled); s.completed = Object.assign({}, s.completed);
+  return s;
+}
+let S = load();
+const save = () => { try { localStorage.setItem("coding-py", JSON.stringify(S)); } catch (e) {} window.dispatchEvent(new Event("semicolon:progress")); };
+const doneIn = k => Math.min(+S.done[k] || 0, byKey[k] ? byKey[k].L.length : 0);
+const isEnrolled = k => !!S.enrolled[k] || doneIn(k) > 0;
+const isComplete = k => !!byKey[k] && doneIn(k) >= byKey[k].L.length;
+
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
-const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocaleDateString('en-CA')};
-const liveStreak=()=>S.last===dayKey()||S.last===dayKey(-1)?S.streak:0;
-function track(gain){const t=dayKey();if(S.last!==t){S.streak=S.last===dayKey(-1)?S.streak+1:1;S.last=t}S.best=Math.max(S.best||0,S.streak);S.days[t]=(S.days[t]||0)+gain}
-function head(){$('xp').textContent=S.xp;$('st').textContent=liveStreak()}
-// Enrolment: a learner joins a course before its lessons open (saved to their account by assets/js/core/sync.js).
-// Anyone who already finished a lesson in a course counts as enrolled.
-const isEnrolled=k=>!!(S.enrolled&&S.enrolled[k])||S.done[k]>0;
-function enrollView(c){const n=c.L.length,q=c.L.reduce((t,l)=>t+l.s.length-1,0);
-$('path').innerHTML=`<div class="enroll"><div class="enroll-ico">${cur=='b'?'🐍':'⚙️'}</div><h2>Ready to start ${c.name}?</h2>`+
-`<div class="enroll-facts"><span>📚 ${n} lessons</span><span>❓ ${q} questions</span><span>⏱️ ~${n*3} min</span><span>💸 Free</span></div>`+
-`<ol class="enroll-list">${c.L.map(l=>`<li><span>${l.i}</span>${l.n}</li>`).join('')}</ol>`+
-`<button class="enroll-go" id="enroll">Enroll for free</button></div>`;
-$('enroll').onclick=()=>{S.enrolled=Object.assign({},S.enrolled,{[cur]:dayKey()});save();render();confetti()}}
-function confetti(){for(let i=0;i<28;i++){const c=document.createElement('span');c.className='conf';c.textContent=['🎉','⭐','✨','🟡','🩷'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
-function render(){head();const c=C[cur];$('tb').classList.toggle('on',cur=='b');$('ta').classList.toggle('on',cur=='a');$('ct').textContent=c.name;$('cd').textContent=c.blurb;
-if(!isEnrolled(cur))return enrollView(c);
-$('path').innerHTML=c.L.map((l,i)=>{const d=S.done[cur],st=i<d?'done':i==d?'cur':'lock',off=[0,50,0,-50][i%4];return `<div style="transform:translateX(${off}px)"><button class="node ${st}" data-i="${i}" ${st=='lock'?'disabled':''}>${st=='done'?'✓':st=='lock'?'🔒':l.i}${st=='cur'?'<span class="start">START</span>':''}</button><div class="lab">${l.n}<small>${l.s.length-1} questions</small></div></div>`}).join('');
-document.querySelectorAll('.node:not(.lock)').forEach(b=>b.onclick=()=>open(+b.dataset.i))}
-$('tb').onclick=()=>{cur='b';render()};$('ta').onclick=()=>{cur='a';render()};
-function open(i){lesson=C[cur].L[i];lesson.k=i;idx=0;hearts=3;$('play').classList.add('show');step()}
-const hr=()=>$('hearts').textContent='❤️'.repeat(hearts)+'🖤'.repeat(3-hearts);
-function foot(cls,msg,sub,btn,dis){$('foot').className='foot '+cls;$('fm').innerHTML=msg?msg+'<small>'+sub+'</small>':'';$('go').textContent=btn;$('go').disabled=!!dis}
-function step(){hr();state='ask';sel=null;pick=[];const n=lesson.s.length,s=lesson.s[idx];$('bar').style.width=(idx/n*100)+'%';const B=$('body');
-if(s.t=='teach'){B.innerHTML=`<div class="say">${BOT}<div class="bub">${s.h}</div></div><p style="font-size:18px;font-weight:600;margin:18px 0 0">${s.b}</p><pre>${s.c.replace(/</g,'&lt;')}</pre>`;foot('','','','GOT IT!');state='teach'}
-else if(s.t=='mc'){B.innerHTML=`<h2>${s.q}</h2>`+s.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');foot('','','','CHECK',1);B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state!='ask')return;sel=+b.dataset.i;B.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('go').disabled=false})}
-else{const k=[...s.k].sort(()=>Math.random()-.5);B.innerHTML=`<h2>${s.q}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${k.map((c,i)=>`<button class="chip" data-i="${i}">${c}</button>`).join('')}</div>`;foot('','','','CHECK',1);
-B.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(state!='ask')return;b.classList.add('used');const e=document.createElement('button');e.className='chip';e.textContent=b.textContent;e.onclick=()=>{if(state!='ask')return;e.remove();b.classList.remove('used');pick.splice(pick.indexOf(b),1);$('go').disabled=!pick.length};$('slot').append(e);pick.push(b);$('go').disabled=false})}}
-// Sound effects (assets/js/pages/sound.js): step = got the idea, correct / wrong = answer checked, complete = lesson done.
-const snd=n=>window.SemicolonSound&&SemicolonSound.play(n);
-$('go').onclick=()=>{const s=lesson.s[idx];
-if(state=='teach'||state=='right'){if(state=='teach')snd('step');idx++;return idx>=lesson.s.length?finish():step()}
-if(state=='wrong'){if(hearts<=0){$('play').classList.remove('show');return}return next()}
-let ok;if(s.t=='mc'){ok=sel===s.a;document.querySelectorAll('.opt').forEach((b,i)=>{if(i==s.a)b.classList.add('ok');else if(i==sel)b.classList.add('no')})}
-else ok=pick.map(b=>b.textContent).join('')==s.a;
-state=ok?'right':'wrong';snd(ok?'correct':'wrong');if(!ok){hearts--;hr()}
-if(ok)foot('ok','Nice! 🎉',s.e,'CONTINUE');else foot('no',hearts>0?'Oops, try the next one!':'Out of hearts 💔',s.t=='ord'?'Answer: '+s.a:s.e,hearts>0?'GOT IT':'BACK TO MAP');
-if(!ok&&hearts>0)state='wrong2'}
-function next(){idx++;idx>=lesson.s.length?finish():step()}
-const _go=$('go').onclick;$('go').onclick=function(){if(state=='wrong2'){state='right'}_go()};
-function finish(){$('bar').style.width='100%';snd('complete');const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
-$('body').innerHTML=`<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p style="font-size:18px;color:var(--muted)">${lesson.n} — you’re a star!</p><div class="xp">+${gain} XP</div><p>${'❤️'.repeat(hearts)} hearts left</p></div>`;
-foot('ok','Great job!','See you on the next stop','BACK TO MAP');state='end';$('go').onclick=()=>{$('play').classList.remove('show');$('go').onclick=_go2;render()};
-confetti()}
-const _go2=$('go').onclick;
-$('quit').onclick=()=>{$('play').classList.remove('show');render()};
-render();
+const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return d.toLocaleDateString("en-CA"); };
+const liveStreak = () => S.last === dayKey() || S.last === dayKey(-1) ? S.streak : 0;
+function track(gain) {
+  const t = dayKey();
+  if (S.last !== t) { S.streak = S.last === dayKey(-1) ? S.streak + 1 : 1; S.last = t; }
+  S.best = Math.max(S.best || 0, S.streak);
+  S.days[t] = (S.days[t] || 0) + gain;
+}
+
+// Cloud save (assets/js/core/sync.js) merged in progress from the account: reload it and redraw.
+window.addEventListener("semicolon:synced", () => { S = load(); if (!$("play").classList.contains("show")) render(); else head(); });
+
+// ---- Which course is open ----
+const LAST = "semicolon-course";
+const fromHash = () => (bySlug[decodeURIComponent(location.hash.slice(1))] || {}).key;
+let cur = fromHash() || (() => { try { const k = localStorage.getItem(LAST); return byKey[k] ? k : null; } catch (e) { return null; } })() || "b";
+
+function choose(k) {
+  if (!byKey[k]) return;
+  cur = k;
+  try { localStorage.setItem(LAST, k); } catch (e) {}
+  const h = "#" + byKey[k].slug;
+  if (location.hash !== h) history.replaceState(null, "", h);
+  render();
+}
+window.addEventListener("hashchange", () => { const k = fromHash(); if (k && k !== cur) { $("play").classList.remove("show"); choose(k); scrollTo(0, 0); } });
+
+// ---- Top bar, course tabs and picker ----
+function head() { $("xp").textContent = S.xp; $("st").textContent = liveStreak(); }
+
+function tabs() {
+  const mine = COURSES.filter(c => c.key === cur || isEnrolled(c.key));
+  $("tabs").innerHTML = mine.map(c => {
+    const n = doneIn(c.key), L = c.L.length;
+    return `<button type="button" class="tab${c.key === cur ? " on" : ""}" data-k="${c.key}" aria-pressed="${c.key === cur}" style="--c:${c.color}">` +
+      `<span class="tab-ico">${c.icon}</span><span class="tab-name">${esc(c.name)}</span>` +
+      `<small>${isComplete(c.key) ? "🎓" : n + "/" + L}</small></button>`;
+  }).join("") + `<button type="button" class="tab more" id="more" aria-haspopup="dialog">＋ All courses</button>`;
+  $("tabs").querySelectorAll("[data-k]").forEach(b => b.onclick = () => choose(b.dataset.k));
+  $("more").onclick = openPicker;
+  const on = $("tabs").querySelector(".on");
+  if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
+function openPicker() {
+  const q = $("pkSearch").value = "";
+  drawPicker(q);
+  $("picker").hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("pkSearch").focus(), 30);
+}
+function closePicker() { $("picker").hidden = true; document.body.style.overflow = ""; $("more")?.focus(); }
+function drawPicker(q) {
+  q = q.trim().toLowerCase();
+  let html = "";
+  for (const w of WORLDS) {
+    const list = COURSES.filter(c => c.world === w.id && (!q || (c.name + " " + c.blurb).toLowerCase().includes(q)));
+    if (!list.length) continue;
+    html += `<section><h3><span>${w.icon}</span>${esc(w.name)}</h3><div class="pk-grid">` + list.map(c => {
+      const n = doneIn(c.key), L = c.L.length, st = isComplete(c.key) ? "🎓 Complete" : isEnrolled(c.key) ? `${n} of ${L} done` : "New";
+      return `<button type="button" class="pk-course${c.key === cur ? " on" : ""}" data-k="${c.key}" style="--c:${c.color}">` +
+        `<span class="pk-ico">${c.icon}</span><b>${esc(c.name)}</b><small>${st}</small>` +
+        `<i class="pk-meter"><i style="width:${n / L * 100}%"></i></i></button>`;
+    }).join("") + `</div></section>`;
+  }
+  $("pkList").innerHTML = html || `<p class="pk-empty">No course matches “${esc(q)}”. Try another word.</p>`;
+  $("pkList").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { closePicker(); choose(b.dataset.k); scrollTo(0, 0); });
+}
+$("pkSearch").addEventListener("input", e => drawPicker(e.target.value));
+$("pkClose").onclick = closePicker;
+$("picker").addEventListener("click", e => { if (e.target === $("picker")) closePicker(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("picker").hidden) closePicker(); });
+
+// ---- Course page: enrol card, or the path of lessons ----
+function confetti() {
+  for (let i = 0; i < 28; i++) {
+    const c = document.createElement("span");
+    c.className = "conf"; c.textContent = ["🎉", "⭐", "✨", "🟡", "🩷"][i % 5];
+    c.style.left = Math.random() * 100 + "vw"; c.style.animationDelay = Math.random() * .8 + "s";
+    document.body.append(c); setTimeout(() => c.remove(), 3500);
+  }
+}
+
+function enrollView(c) {
+  const n = c.L.length, q = c.L.reduce((t, l) => t + l.s.filter(s => s.t !== "teach").length, 0);
+  const world = WORLDS.find(w => w.id === c.world);
+  $("path").innerHTML = `<div class="enroll"><div class="enroll-ico" style="background:${c.color}">${c.icon}</div><h2>Ready to start ${esc(c.name)}?</h2>` +
+    `<div class="enroll-facts">${world ? `<span>${world.icon} ${esc(world.name)}</span>` : ""}<span>📚 ${n} lessons</span><span>❓ ${q} questions</span><span>⏱️ ~${n * 3} min</span><span>🎓 Certificate</span><span>💸 Free</span></div>` +
+    `<ol class="enroll-list">${c.L.map(l => `<li><span>${l.i}</span>${esc(l.n)}</li>`).join("")}</ol>` +
+    `<button class="enroll-go" id="enroll">Enroll for free</button></div>`;
+  $("enroll").onclick = () => { S.enrolled = Object.assign({}, S.enrolled, { [cur]: dayKey() }); save(); render(); confetti(); };
+}
+
+function render() {
+  head();
+  const c = byKey[cur];
+  tabs();
+  $("hero").style.setProperty("--c", c.color);
+  $("heroIco").textContent = c.icon;
+  $("ct").textContent = c.name;
+  $("cd").textContent = c.blurb;
+  const n = doneIn(cur), L = c.L.length;
+  $("heroMeter").hidden = !isEnrolled(cur);
+  $("heroFill").style.width = n / L * 100 + "%";
+  $("heroCount").textContent = `${n} of ${L} lessons`;
+  if (!isEnrolled(cur)) return enrollView(c);
+
+  $("path").innerHTML = c.L.map((l, i) => {
+    const st = i < n ? "done" : i === n ? "cur" : "lock", off = [0, 50, 0, -50][i % 4];
+    return `<div style="transform:translateX(${off}px)"><button class="node ${st}" data-i="${i}" ${st === "lock" ? "disabled" : ""} aria-label="${esc(l.n)}${st === "lock" ? " (locked)" : st === "done" ? " (done)" : ""}">` +
+      `${st === "done" ? "✓" : st === "lock" ? "🔒" : l.i}${st === "cur" ? '<span class="start">START</span>' : ""}</button>` +
+      `<div class="lab">${esc(l.n)}<small>${l.s.filter(s => s.t !== "teach").length} questions</small></div></div>`;
+  }).join("") + trophy(c, n >= L);
+  $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
+}
+
+// The last stop on every path: the course certificate.
+function trophy(c, won) {
+  return `<div class="trophy${won ? " won" : ""}"><div class="trophy-ico">${won ? "🎓" : "🏆"}</div>` +
+    `<b>${won ? "Course complete!" : "Certificate"}</b><small>${won ? "You earned your certificate" : "Finish every lesson to earn it"}</small>` +
+    (won ? `<a class="trophy-go" href="certificate.html#${c.slug}">View certificate</a>` : "") + `</div>`;
+}
+
+// ---- Playing a lesson ----
+const snd = n => window.SemicolonSound && SemicolonSound.play(n); // assets/js/pages/sound.js
+let lesson, idx, hearts, sel, pick, state;
+
+function open(i) { lesson = byKey[cur].L[i]; lesson.k = i; idx = 0; hearts = 3; $("play").classList.add("show"); step(); }
+function closePlay() { $("play").classList.remove("show"); render(); }
+const hr = () => $("hearts").textContent = "❤️".repeat(hearts) + "🖤".repeat(3 - hearts);
+function foot(cls, msg, sub, btn, dis) {
+  $("foot").className = "foot " + cls;
+  $("fm").innerHTML = msg ? msg + "<small>" + esc(sub || "") + "</small>" : "";
+  $("go").textContent = btn; $("go").disabled = !!dis;
+}
+
+function step() {
+  hr(); state = "ask"; sel = null; pick = [];
+  const c = byKey[cur], s = lesson.s[idx], B = $("body");
+  $("bar").style.width = idx / lesson.s.length * 100 + "%";
+  B.classList.toggle("words", !c.code);
+  if (s.t === "teach") {
+    const ex = s.c ? (c.code ? `<pre>${esc(s.c)}</pre>` : `<div class="ex"><span>Example</span>${esc(s.c)}</div>`) : "";
+    B.innerHTML = `<div class="say">${BOT}<div class="bub">${esc(s.h)}</div></div><p class="teach">${esc(s.b)}</p>${ex}`;
+    foot("", "", "", "GOT IT!"); state = "teach";
+  } else if (s.t === "mc") {
+    // Options are shuffled; data-i keeps each option's original index.
+    B.innerHTML = `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
+    foot("", "", "", "CHECK", 1);
+    B.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (state !== "ask") return;
+      sel = +b.dataset.i;
+      B.querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === b));
+      $("go").disabled = false;
+    });
+  } else {
+    B.innerHTML = `<h2>${esc(s.q)}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${shuffle(s.k).map(k => `<button class="chip">${esc(k)}</button>`).join("")}</div>`;
+    foot("", "", "", "CHECK", 1);
+    B.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => {
+      if (state !== "ask") return;
+      b.classList.add("used");
+      const e = document.createElement("button");
+      e.className = "chip"; e.textContent = b.textContent;
+      e.onclick = () => { if (state !== "ask") return; e.remove(); b.classList.remove("used"); pick.splice(pick.indexOf(b), 1); $("go").disabled = !pick.length; };
+      $("slot").append(e); pick.push(b); $("go").disabled = false;
+    });
+  }
+}
+
+function check() {
+  const s = lesson.s[idx];
+  let ok;
+  if (s.t === "mc") {
+    ok = sel === s.a;
+    document.querySelectorAll(".opt").forEach(b => { const i = +b.dataset.i; if (i === s.a) b.classList.add("ok"); else if (i === sel) b.classList.add("no"); });
+  } else {
+    const got = pick.map(b => b.textContent);
+    ok = Array.isArray(s.a) ? got.join("\u0001") === s.a.join("\u0001") : got.join("") === s.a;
+  }
+  snd(ok ? "correct" : "wrong");
+  if (ok) { state = "right"; return foot("ok", "Nice! 🎉", s.e, "CONTINUE"); }
+  hearts--; hr();
+  const answer = s.t === "ord" ? "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a) : s.e;
+  if (hearts > 0) { state = "wrong"; foot("no", "Oops, try the next one!", answer, "GOT IT"); }
+  else { state = "out"; foot("no", "Out of hearts 💔", answer, "BACK TO MAP"); }
+}
+
+function advance() { idx++; idx >= lesson.s.length ? finish() : step(); }
+
+$("go").onclick = () => {
+  if (state === "teach") { snd("step"); return advance(); }
+  if (state === "ask") return check();
+  if (state === "right" || state === "wrong") return advance();
+  if (state === "out" || state === "end") return closePlay();
+};
+
+function finish() {
+  $("bar").style.width = "100%";
+  snd("complete");
+  const c = byKey[cur], first = lesson.k === doneIn(cur), gain = first ? 20 : 5;
+  if (first) S.done[cur] = doneIn(cur) + 1;
+  const justCompleted = first && isComplete(cur) && !S.completed[cur];
+  if (justCompleted) S.completed[cur] = dayKey();
+  S.xp += gain; track(gain); save(); head();
+  $("body").innerHTML = justCompleted
+    ? `<div class="win">${BOT}<h2>Course complete! 🎓</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div>` +
+      `<p><a class="cert-go" href="certificate.html#${c.slug}">🎓 Get your certificate</a></p></div>`
+    : `<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${"❤️".repeat(hearts)} hearts left</p></div>`;
+  foot("ok", justCompleted ? "Amazing work!" : "Great job!", justCompleted ? "Your certificate is ready" : "See you on the next stop", "BACK TO MAP");
+  state = "end";
+  confetti();
+}
+
+$("quit").onclick = closePlay;
+choose(cur);
