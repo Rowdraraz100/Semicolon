@@ -200,7 +200,7 @@ flowchart TD
 | ⭐ | **+20 XP** the first time you finish a lesson, **+5 XP** when you replay it |
 | 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
 | 🔥 | Your streak and XP show in the top bar |
-| ☁️ | Signed in? Progress is saved to your account (Firebase Realtime Database) and follows you to any device. Guests keep it in the browser |
+| ☁️ | Lessons are for members: sign in, enroll, then practise. Progress is saved to your account (Firebase Realtime Database) and follows you to any device |
 | 👤 | Your **profile** shows your level, streaks, course progress, 10 badges and a 20-week activity heatmap |
 
 ---

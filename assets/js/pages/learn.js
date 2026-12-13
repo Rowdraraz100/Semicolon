@@ -32,7 +32,7 @@ function enrollView(c){const n=c.L.length,q=c.L.reduce((t,l)=>t+l.s.length-1,0);
 $('path').innerHTML=`<div class="enroll"><div class="enroll-ico">${cur=='b'?'🐍':'⚙️'}</div><h2>Ready to start ${c.name}?</h2>`+
 `<div class="enroll-facts"><span>📚 ${n} lessons</span><span>❓ ${q} questions</span><span>⏱️ ~${n*3} min</span><span>💸 Free</span></div>`+
 `<ol class="enroll-list">${c.L.map(l=>`<li><span>${l.i}</span>${l.n}</li>`).join('')}</ol>`+
-`<button class="enroll-go" id="enroll">Enroll for free</button><small>Your progress is saved to your account.</small></div>`;
+`<button class="enroll-go" id="enroll">Enroll for free</button></div>`;
 $('enroll').onclick=()=>{S.enrolled=Object.assign({},S.enrolled,{[cur]:dayKey()});save();render();confetti()}}
 function confetti(){for(let i=0;i<28;i++){const c=document.createElement('span');c.className='conf';c.textContent=['🎉','⭐','✨','🟡','🩷'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),3500)}}
 function render(){head();const c=C[cur];$('tb').classList.toggle('on',cur=='b');$('ta').classList.toggle('on',cur=='a');$('ct').textContent=c.name;$('cd').textContent=c.blurb;
