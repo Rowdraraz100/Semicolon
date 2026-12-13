@@ -58,7 +58,7 @@ if(ok)foot('ok','Nice! 🎉',s.e,'CONTINUE');else foot('no',hearts>0?'Oops, try 
 if(!ok&&hearts>0)state='wrong2'}
 function next(){idx++;idx>=lesson.s.length?finish():step()}
 const _go=$('go').onclick;$('go').onclick=function(){if(state=='wrong2'){state='right'}_go()};
-function finish(){$('bar').style.width='100%';const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
+function finish(){$('bar').style.width='100%';window.SemicolonSound&&SemicolonSound.play('complete');const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
 $('body').innerHTML=`<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p style="font-size:18px;color:var(--muted)">${lesson.n} — you’re a star!</p><div class="xp">+${gain} XP</div><p>${'❤️'.repeat(hearts)} hearts left</p></div>`;
 foot('ok','Great job!','See you on the next stop','BACK TO MAP');state='end';$('go').onclick=()=>{$('play').classList.remove('show');$('go').onclick=_go2;render()};
 confetti()}
