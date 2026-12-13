@@ -1,6 +1,0 @@
-<script>
-const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return x.toLocaleDateString('en-CA')};
-const days={};[0,1,2,4,5,9,10,11,12,18,25,26,33,40,41,47,60,61,62].forEach((n,i)=>days[d(n)]=[5,20,40,25,45,20,5][i%7]);
-localStorage.setItem('coding-py',JSON.stringify({xp:135,done:{b:5,a:2},streak:3,best:4,last:d(0),days}));
-location.href=new URLSearchParams(location.search).get('to')||'profile.html';
-</script>

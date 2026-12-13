@@ -3,6 +3,7 @@
 // elements with data-auth="guest" are hidden for signed-in users.
 import { auth } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import "./sync.js"; // cloud save of learning progress
 
 function initials(name) {
   return (name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();

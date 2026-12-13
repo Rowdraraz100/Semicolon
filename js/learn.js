@@ -15,7 +15,9 @@ a:{name:'Python Advanced',blurb:'Level up! Build machines, blueprints and toolbo
 {i:'🛟',n:'Oops Catcher',s:[T('Catch errors before they crash','Sometimes code breaks, like dividing by zero. try runs risky code and except catches the oops so your program keeps going.','try:\n    print(1 / 0)\nexcept:\n    print("Oops!")'),M('Which word catches an error?',['except','after','maybe'],0,'except = the safety net.'),M('What does the code above print?',['Oops!','0','Nothing'],0,'1/0 breaks, so except runs.')]}]}};
 let S={xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{}};
 try{const v=localStorage.getItem('coding-py');if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}
-const save=()=>{try{localStorage.setItem('coding-py',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('coding-py',JSON.stringify(S))}catch(e){}window.dispatchEvent(new Event('semicolon:progress'))};
+// Cloud save (js/sync.js) merged in progress from the account: reload it and redraw the map.
+window.addEventListener('semicolon:synced',()=>{try{const v=localStorage.getItem('coding-py');S=Object.assign({xp:0,done:{b:0,a:0},streak:0,best:0,last:'',days:{}},v?JSON.parse(v):{})}catch(e){}if(!$('play').classList.contains('show'))render();else head()});
 let cur=location.hash=='#advanced'?'a':'b',lesson,idx,hearts,sel,pick,state;
 const $=id=>document.getElementById(id);
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.

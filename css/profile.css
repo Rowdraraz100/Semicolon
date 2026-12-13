@@ -137,3 +137,11 @@
   .pf-guest{flex-direction:column;text-align:center}
   .pf-actions .btn{flex:1}
 }
+/* index.css gives every <section> 56px padding; profile sections manage their own spacing. */
+.pf>section{padding:0}
+/* Cloud save status tag */
+.pf-tags .pf-sync{color:#23232b;border-color:#23232b}
+.pf-sync.local{background:#fff1c9}
+.pf-sync.syncing{background:#e6e0ff}
+.pf-sync.synced{background:#d7fbf7}
+.pf-sync.error{background:#ffe3ea}
