@@ -181,3 +181,33 @@ footer .cols{grid-template-columns:1fr 1fr}}
 .user-out:hover{background:var(--bg);color:var(--pink)}
 [hidden]{display:none!important}
 @media (max-width:860px){.user-name{display:none}}
+/* Hero stage, matched to the README banner: smaller bobbing robot inside a dashed orbit,
+   symbols in floating tiles, a waving raised arm, colored step chips and soft background blobs. */
+.hero{position:relative;isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;z-index:-1;pointer-events:none}
+.hero::before{width:420px;height:420px;right:-160px;top:-260px;background:var(--yellow);opacity:.13}
+.hero::after{width:300px;height:300px;left:-190px;bottom:0;background:var(--pink);opacity:.08}
+.stage::before{content:"";position:absolute;inset:18% 13% 6%;border-radius:50%;background:var(--surface);opacity:.75}
+.stage .orbit{inset:10% 4% -2%;background:none;border-width:2px;opacity:.35}
+.robot{inset:14% 16% 4%;width:68%;height:auto;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.arm-r{transform-origin:280px 190px;animation:wave-up 1.8s ease-in-out infinite}
+@keyframes wave-up{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+.fl-code,.fl-pi,.fl-braces,.fl-flask,.fl-art,.fl-chat{display:grid;place-items:center;min-width:56px;height:46px;padding:0 10px;background:var(--surface);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);line-height:1}
+.fl-flask,.fl-art,.fl-chat{font-size:24px}
+.fl-pi{left:16%;top:2%;color:var(--pink);font-size:24px}
+.fl-flask{right:6%;top:2%}
+.fl-braces{right:-2%;top:44%}
+.fl-code{left:-2%;top:60%}
+.fl-art{right:12%;top:86%}
+.fl-chat{left:0;top:24%}
+.fl-star{left:10%;top:88%;right:auto}
+.dot-pink{width:22px;height:22px;left:8%;top:12%}
+.dot-yellow{width:24px;height:24px;right:0;top:72%}
+.dot-purple{width:16px;height:16px;left:auto;right:22%;top:6%}
+.tag-chips{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 26px}
+.tc{font:700 15px Nunito,sans-serif;color:#23232b;padding:6px 14px;border-radius:99px;border:2px solid var(--line);transition:transform .15s}
+.tc:hover{transform:translateY(-3px) rotate(-2deg)}
+.tc-learn{background:#f9a912}.tc-practice{background:#ff9bb3}.tc-play{background:#b9a3ff}.tc-create{background:#7fe3dc}
+@media (max-width:860px){.tag-chips{justify-content:center}.hero::before{right:-220px}}
+@media (max-width:520px){.fl-code,.fl-pi,.fl-braces,.fl-flask,.fl-art,.fl-chat{min-width:44px;height:38px;font-size:18px;padding:0 8px}}
