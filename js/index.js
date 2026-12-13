@@ -1,10 +1,75 @@
-const P=[["🐍","Python Beginner","Learn Python from absolute zero.","Beginner",24,40],["⚙️","Python Advanced","Master functions, OOP, libraries, and real-world Python.","Intermediate",32,0],["🤖","AI Explorer","Discover how artificial intelligence works.","Beginner",18,0],["📊","Machine Learning","Teach computers to learn from data.","Beginner to Advanced",40,0],["🧠","Deep Learning","Explore neural networks and deep learning.","Advanced",36,0],["✨","Generative AI","Discover LLMs, AI tools, and intelligent applications.","Intermediate",28,0],["🌐","Web Development","Build beautiful websites and web applications.","Beginner",30,0]];
-const t=document.getElementById("track");
-t.innerHTML=P.map((c,i)=>`<article class="card"><div class="ico">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><div class="meta"><span>Level</span><span>${c[3]}</span><span>Lessons</span><span>${c[4]}</span><span>Duration</span><span>Self-paced</span></div><div class="prog" title="Progress"><i style="width:${c[5]}%"></i></div><a href="${i<2?'learn.html#'+(i?'advanced':'beginner'):'#join'}" ${i<2?'':''} class="btn">${i==0?"Start Learning":"Explore Course"}</a></article>`).join("");
-const d=document.getElementById("dots");d.innerHTML=P.map(()=>"<i></i>").join("");
-const step=()=>t.firstElementChild.offsetWidth+20;
-function upd(){const i=Math.round(t.scrollLeft/step());[...d.children].forEach((x,k)=>x.classList.toggle("on",k==i))}
-t.addEventListener("scroll",upd,{passive:true});upd();
-prev.onclick=()=>t.scrollBy({left:-step(),behavior:"smooth"});next.onclick=()=>t.scrollBy({left:step(),behavior:"smooth"});
-const R=[["🐍","Python Basics","#ffd24d",0],["🔁","Python Intermediate","#ff9f5a",0],["📈","Data Science","#ffb3c7",1],["💡","AI Fundamentals","#c9b6ff",1],["📊","Machine Learning","#9eeaf0",1],["🧠","Deep Learning","#ffd24d",1],["✨","Generative AI","#ffb3c7",1],["🏆","AI Projects","#ff9f5a",1]];
-road.innerHTML=R.map((r,i)=>`<div class="node ${r[3]?"lock":""}"><div class="c" style="background:${r[2]}">${r[3]?"🔒":r[0]}</div><b>${r[1]}</b><small>${r[3]?"Locked":i?"Up next":"Start here"}</small></div>`).join("");
+// Homepage: category boxes first; opening one shows its programs in a carousel.
+const t = document.getElementById("track");
+const d = document.getElementById("dots");
+const cats = document.getElementById("cats");
+const open = document.getElementById("catOpen");
+
+cats.innerHTML = CATALOG.map(s => catBox(s, "button", `type="button" data-id="${s.id}"`)).join("");
+
+function card(sec, c) {
+  const live = !!c[6];
+  return `<article class="card" style="background:${sec.color}">` +
+    `<div class="ico">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p>` +
+    `<div class="meta"><span>Level</span><span>${c[3]}</span><span>Lessons</span><span>${c[4]}</span><span>Duration</span><span>Self-paced</span></div>` +
+    `<div class="prog" title="Progress"><i style="width:${c[5]}%"></i></div>` +
+    `<a href="${live ? c[6] : "programs.html#" + sec.id}" class="btn">${live ? (c[5] ? "Continue Learning" : "Start Learning") : "Coming Soon"}</a></article>`;
+}
+
+function show(id) {
+  const sec = CATALOG.find(s => s.id === id);
+  cats.hidden = !!sec;
+  open.hidden = !sec;
+  if (!sec) return;
+  document.getElementById("catTitle").textContent = sec.icon + " " + sec.name;
+  t.innerHTML = sec.programs.map(c => card(sec, c)).join("");
+  d.innerHTML = sec.programs.map(() => "<i></i>").join("");
+  t.scrollLeft = 0;
+  upd();
+}
+
+cats.addEventListener("click", e => {
+  const b = e.target.closest(".cat");
+  if (b) { show(b.dataset.id); document.getElementById("programs").scrollIntoView({ behavior: "smooth" }); }
+});
+document.getElementById("back").onclick = () => show(null);
+
+const step = () => (t.firstElementChild ? t.firstElementChild.offsetWidth + 20 : 1);
+function upd() {
+  const i = Math.round(t.scrollLeft / step());
+  [...d.children].forEach((x, k) => x.classList.toggle("on", k == i));
+}
+t.addEventListener("scroll", upd, { passive: true });
+document.getElementById("prev").onclick = () => t.scrollBy({ left: -step(), behavior: "smooth" });
+document.getElementById("next").onclick = () => t.scrollBy({ left: step(), behavior: "smooth" });
+
+// Roadmap: works for any topic. First two stops are open, the rest unlock as you go.
+const R = [
+  ["🧭", "Pick a World", "#ffd24d", 0],
+  ["🌱", "Learn the Basics", "#ff9f5a", 0],
+  ["💪", "Daily Practice", "#ffb3c7", 1],
+  ["🎯", "Take Challenges", "#c9b6ff", 1],
+  ["🧩", "Mix Your Skills", "#9eeaf0", 1],
+  ["🏅", "Earn Badges", "#ffd24d", 1],
+  ["🛠️", "Real Projects", "#ffb3c7", 1],
+  ["🏆", "Become a Creator", "#ff9f5a", 1]
+];
+document.getElementById("road").innerHTML = R.map((r, i) =>
+  `<div class="node ${r[3] ? "lock" : ""}"><div class="c" style="background:${r[2]}">${r[3] ? "🔒" : r[0]}</div><b>${r[1]}</b><small>${r[3] ? "Locked" : i ? "Up next" : "Start here"}</small></div>`
+).join("");
+
+// Hero: type out a rotating "Learn anything" topic from the catalog.
+(() => {
+  const el = document.getElementById("topic");
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const words = ["Coding", "AI", "Python", "Canva", "Physics", "Leadership", "MS Word", "Chemistry", "Public Speaking", "Math", "Communication"];
+  let w = 0, n = words[0].length, del = true;
+  setTimeout(function tick() {
+    const word = words[w];
+    n += del ? -1 : 1;
+    el.textContent = word.slice(0, n);
+    let wait = del ? 45 : 85;
+    if (!del && n === word.length) { del = true; wait = 1600; }
+    else if (del && n === 0) { del = false; w = (w + 1) % words.length; wait = 250; }
+    setTimeout(tick, wait);
+  }, 2200);
+})();
