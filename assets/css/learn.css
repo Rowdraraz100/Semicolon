@@ -101,13 +101,17 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 .module-status{margin-left:auto;text-align:right;flex:none;font-size:12px}
 .module summary::after{margin-left:0}
 .module-lessons{margin:0;padding:10px;display:grid;gap:6px;list-style:none;border-top:2px solid var(--line)}
-.module-preview,.node{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px}
-.node{background:var(--bg);border:2px solid transparent;border-radius:12px}
-.node>span:first-child,.module-preview>span{width:24px;flex:none;text-align:center}
-.node small{margin-left:auto;flex:none}
-.node.cur{border-color:var(--line);background:var(--c,var(--yellow));color:#23232b}
-.node.lock{color:var(--muted);cursor:not-allowed}
-.node.done>span:first-child{color:var(--green);font-weight:900}
+.module-preview{display:flex;align-items:center;gap:10px;padding:9px 12px}
+.lesson-path{justify-items:center;gap:34px;padding:38px 12px 24px}
+.lesson-stop{display:grid;justify-items:center;transform:translateX(var(--offset));max-width:min(205px,65vw)}
+.node{width:92px;height:92px;border-radius:50%;border:3px solid #23232b;font-size:40px;display:grid;place-items:center;background:var(--yellow);color:#23232b;box-shadow:0 7px 0 #23232b;position:relative}
+.node:active{transform:translateY(5px);box-shadow:0 2px 0 #23232b}
+.node.done{background:var(--green)}
+.node.lock{background:#cfcfd6;filter:grayscale(1);cursor:not-allowed}
+.node.cur{animation:bob 1.4s ease-in-out infinite}
+.lab{text-align:center;margin-top:10px;font:700 17px "Baloo 2",sans-serif}
+.lab small{display:block;color:var(--muted);font:700 13px Nunito,sans-serif}
+.start{position:absolute;top:-32px;left:50%;transform:translateX(-50%);background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:1px 12px;font:800 14px "Baloo 2",sans-serif}
 .trophy{text-align:center;width:100%;padding:20px;background:var(--surface);border:2px dashed var(--line);border-radius:18px}
 .trophy.won{border-style:solid}
 .trophy-ico{font-size:32px}

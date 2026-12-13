@@ -11,7 +11,11 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 
 // ---- Courses ----
 const WORLDS = typeof CATALOG !== "undefined" ? CATALOG : [];
-const COURSES = (window.LESSONS || []).map(c => Object.assign({ color: (WORLDS.find(w => w.id === c.world) || {}).color || "#f9a912" }, c));
+const COURSES = (window.LESSONS || []).map(c => ({
+  color: WORLDS.find(w => w.id === c.world)?.color || "#f9a912",
+  modules: [{ name: "Essentials", start: 0, end: c.L.length }],
+  ...c
+}));
 const byKey = Object.fromEntries(COURSES.map(c => [c.key, c]));
 const bySlug = Object.fromEntries(COURSES.map(c => [c.slug, c]));
 
@@ -133,9 +137,12 @@ function enrollView(c) {
 
 function lessonNode(l, i, done) {
   const st = i < done ? "done" : i === done ? "cur" : "lock";
-  return `<li><button class="node ${st}" data-i="${i}" ${st === "lock" ? "disabled" : ""} aria-label="${esc(l.n)}${st === "lock" ? " (locked)" : st === "done" ? " (done)" : ""}">` +
-    `<span aria-hidden="true">${st === "done" ? "✓" : st === "lock" ? "🔒" : l.i}</span><span>${esc(l.n)}</span>` +
-    `${st === "cur" ? '<small>Start →</small>' : ""}</button></li>`;
+  const offset = [0, 50, 0, -50][i % 4];
+  const exercises = l.s.filter(s => s.t !== "teach").length;
+  return `<li class="lesson-stop" style="--offset:${offset}px"><button class="node ${st}" data-i="${i}" ${st === "lock" ? "disabled" : ""} aria-label="${esc(l.n)}${st === "lock" ? " (locked)" : st === "done" ? " (done)" : ""}">` +
+    `<span aria-hidden="true">${st === "done" ? "✓" : st === "lock" ? "🔒" : l.i}</span>` +
+    `${st === "cur" ? '<small class="start" aria-hidden="true">START</small>' : ""}</button>` +
+    `<div class="lab">${esc(l.n)}<small>${exercises} ${exercises === 1 ? "exercise" : "exercises"}</small></div></li>`;
 }
 
 function moduleCard(course, module, index, progress, preview = false) {
@@ -145,7 +152,7 @@ function moduleCard(course, module, index, progress, preview = false) {
   const status = preview ? `${total} lessons` : done === total ? "Complete" : progress < start ? "Locked" : `${done}/${total} complete`;
   return `<details class="module${current && !preview ? " current" : ""}" ${current ? "open" : ""}>
     <summary><span><small>Module ${index + 1}</small><strong>${esc(name)}</strong></span><span class="module-status">${status}</span></summary>
-    <ol class="module-lessons">${course.L.slice(start, end).map((l, i) => preview
+    <ol class="module-lessons${preview ? "" : " lesson-path"}">${course.L.slice(start, end).map((l, i) => preview
       ? `<li class="module-preview"><span aria-hidden="true">${l.i}</span>${esc(l.n)}</li>` : lessonNode(l, start + i, progress)).join("")}</ol>
   </details>`;
 }
