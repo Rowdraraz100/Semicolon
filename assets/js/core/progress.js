@@ -72,11 +72,7 @@ export function mergeCloudProgress(local, cloud) {
     if (key === "b" || key === "a") return sum;
     return sum + Math.max(0, Math.min(done, 5) - (legacy.done[key] || 0));
   }, 0);
-  legacy.baseXp = Math.max(
-    0,
-    local.baseXp,
-    legacy.baseXp - recovered * LESSON_XP
-  );
+  legacy.baseXp = Math.max(0, legacy.baseXp - recovered * LESSON_XP);
   return mergeProgress(local, legacy);
 }
 

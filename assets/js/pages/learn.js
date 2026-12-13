@@ -23,7 +23,7 @@ const bySlug = Object.fromEntries(COURSES.map(c => [c.slug, c]));
 let S = readProgress();
 function save() {
   S = writeProgress(S);
-  window.dispatchEvent(new Event("semicolon:progress"));
+  window.dispatchEvent(new CustomEvent("semicolon:progress", { detail: S }));
 }
 const doneIn = k => lessonsDone(S, byKey[k]);
 const isEnrolled = k => !!S.enrolled[k] || doneIn(k) > 0;

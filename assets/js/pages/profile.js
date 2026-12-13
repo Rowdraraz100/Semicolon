@@ -20,7 +20,7 @@ const COURSES = window.LESSONS.map(c => ({
 const totalLessons = COURSES.reduce((n, c) => n + c.L.length, 0);
 const XP_PER_LEVEL = 50;
 const DAILY_GOAL = 20; // one new lesson
-const LEVEL_NAMES = ["Curious Beginner", "Skill Explorer", "Quick Learner", "Problem Solver", "Knowledge Builder", "Lifelong Learner"];
+const LEVEL_NAMES = ["Curious Beginner", "Code Explorer", "Bug Hunter", "Loop Master", "Function Wizard", "Python Hero"];
 
 let user = null;       // Firebase user, once known
 let authReady = false;
@@ -126,8 +126,8 @@ function render() {
   document.querySelectorAll(".pf-stat-num[data-n]").forEach(countUp);
 
   // ---- Courses ----
-  const myCourses = COURSES.filter(c => isEnrolled(S, c));
-  $("pfCourses").innerHTML = (myCourses.length ? myCourses : COURSES.slice(0, 2)).map(c => {
+  const myCourses = COURSES.filter(c => c.key === "b" || c.key === "a" || isEnrolled(S, c));
+  $("pfCourses").innerHTML = myCourses.map(c => {
     const done = lessonsDone(S, c), pct = Math.round(done / c.L.length * 100);
     const R = 34, L = 2 * Math.PI * R;
     const stops = c.modules.map(({ name, start, end }, i) => {
@@ -229,7 +229,9 @@ function renderUser() {
   $("pfName").textContent = name;
   $("pfInitials").textContent = user || remembered ? name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() : "🙂";
 
-  const photos = [...new Set([user?.photoURL, ...(user?.providerData || []).map(p => p.photoURL), remembered?.photo].filter(Boolean))];
+  const photos = [...new Set([
+    user?.photoURL, ...(user?.providerData || []).map(p => p.photoURL), remembered?.photo, remembered?.fallbackPhoto
+  ].filter(Boolean))];
   const photoKey = JSON.stringify(photos);
   if (av.dataset.photos !== photoKey) {
     av.dataset.photos = photoKey;

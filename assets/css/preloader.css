@@ -22,6 +22,8 @@
   pointer-events: none;
   animation: semi-hop 1.1s cubic-bezier(.3, .7, .4, 1) infinite;
 }
+:root[data-theme="light"] body::before { color-scheme: light; }
+:root[data-theme="dark"] body::before { color-scheme: dark; }
 
 .auth-wait body::after,
 .auth-leave body::after {

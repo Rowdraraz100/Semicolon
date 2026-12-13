@@ -63,7 +63,7 @@ flowchart LR
 
 ## 🗺️ Learning programs
 
-Every program sits in one of **four worlds**: **24 programs** in all.
+Every program sits in one of **four worlds**: **24 programs**, with **103 modules** and **543 lessons** in all.
 
 <div align="center">
 <img src="assets/images/readme/worlds.svg" alt="Four worlds: Technology & Software, Soft Skills, Basic Skills, Science & Subjects" width="100%">
@@ -72,7 +72,7 @@ Every program sits in one of **four worlds**: **24 programs** in all.
 <br>
 
 ```mermaid
-pie showData title Planned lessons per world
+pie showData title Lessons per world
     "💻 Technology & Software" : 208
     "📚 Science & Subjects" : 148
     "💬 Soft Skills" : 102
@@ -87,11 +87,11 @@ pie showData title Planned lessons per world
 |:-:|---|---|---|:-:|:-:|
 | 🐍 | **Python Beginner** | Learn Python from absolute zero | Beginner | 24 | 🟢 **Live** |
 | ⚙️ | **Python Advanced** | Functions, OOP, libraries, real-world Python | Intermediate | 32 | 🟢 **Live** |
-| 🌐 | Web Development | Build beautiful websites and web apps | Beginner | 30 | 🟡 Soon |
-| 🤖 | AI Explorer | Discover how artificial intelligence works | Beginner | 18 | 🟡 Soon |
-| 📊 | Machine Learning | Teach computers to learn from data | Beginner → Advanced | 40 | 🟡 Soon |
-| 🧠 | Deep Learning | Neural networks and deep learning | Advanced | 36 | 🟡 Soon |
-| ✨ | Generative AI | LLMs, AI tools and intelligent apps | Intermediate | 28 | 🟡 Soon |
+| 🌐 | Web Development | Build beautiful websites and web apps | Beginner | 30 | 🟢 Live |
+| 🤖 | AI Explorer | Discover how artificial intelligence works | Beginner | 18 | 🟢 Live |
+| 📊 | Machine Learning | Teach computers to learn from data | Beginner → Advanced | 40 | 🟢 Live |
+| 🧠 | Deep Learning | Neural networks and deep learning | Advanced | 36 | 🟢 Live |
+| ✨ | Generative AI | LLMs, AI tools and intelligent apps | Intermediate | 28 | 🟢 Live |
 
 </details>
 
@@ -200,6 +200,7 @@ flowchart TD
 | ⭐ | **+20 XP** the first time you finish a lesson, **+5 XP** when you replay it |
 | 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
 | 🔥 | Your streak and XP show in the top bar |
+| 🎓 | Finish all modules in a course for **+100 bonus XP** and a dated certificate you can print or save as a PDF |
 | ☁️ | Lessons are for members: sign in, enroll, then practise. Progress is saved to your account (Firebase Realtime Database) and follows you to any device |
 | 👤 | Your **profile** shows your level, streaks, course progress, 10 badges and a 20-week activity heatmap |
 

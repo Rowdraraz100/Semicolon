@@ -5,7 +5,7 @@ import { getDatabase, ref, runTransaction, update, serverTimestamp } from "https
 import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeCloudProgress, mergeProgress } from "./progress.js";
 
 const db = getDatabase(app);
-let user = null, status = "local", revision = 0, timer;
+let user = null, status = "local", revision = 0, timer, queuedProgress;
 
 function announce(next, reason = "") {
   status = next;
@@ -20,7 +20,7 @@ function explain(err) {
 
 async function sync(account, saveProfile = false) {
   const request = ++revision;
-  const progress = readProgress();
+  const progress = mergeProgress(readProgress(), queuedProgress);
   const path = `users/${account.uid}`;
   announce("syncing");
   try {
@@ -49,6 +49,7 @@ onAuthStateChanged(auth, account => {
   clearTimeout(timer);
   revision++;
   user = account;
+  queuedProgress = undefined;
   const owner = localStorage.getItem(OWNER_KEY);
   if (owner && owner !== account?.uid) localStorage.removeItem(PROGRESS_KEY);
   if (account) {
@@ -60,8 +61,10 @@ onAuthStateChanged(auth, account => {
   }
 });
 
-window.addEventListener("semicolon:progress", () => {
+window.addEventListener("semicolon:progress", e => {
   if (!user) return;
+  // Capture this tab's write before another tab can change the shared local cache.
+  queuedProgress = mergeProgress(queuedProgress, e.detail || readProgress());
   clearTimeout(timer);
   timer = setTimeout(() => { if (user) void sync(user); }, 400);
 });

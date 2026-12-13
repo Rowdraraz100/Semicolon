@@ -25,12 +25,17 @@
     pic.className = "user-pic";
     pic.textContent = initials(u.name);
     pic.setAttribute("aria-hidden", "true");
-    if (u.photo) {
+    const photos = [u.photo, u.fallbackPhoto].filter(Boolean);
+    if (photos.length) {
       const img = document.createElement("img");
       img.alt = "";
       img.referrerPolicy = "no-referrer";
-      img.onerror = () => img.remove();
-      img.src = u.photo;
+      let attempt = 0;
+      img.onerror = () => {
+        if (++attempt < photos.length) img.src = photos[attempt];
+        else img.remove();
+      };
+      img.src = photos[0];
       pic.append(img);
     }
 
@@ -84,7 +89,8 @@
     set(user) {
       const u = user ? {
         name: user.displayName || user.email || "Learner",
-        photo: user.photoURL || user.providerData?.find(provider => provider.photoURL)?.photoURL || ""
+        photo: user.photoURL || "",
+        fallbackPhoto: user.providerData?.find(provider => provider.photoURL && provider.photoURL !== user.photoURL)?.photoURL || ""
       } : null;
       const before = JSON.stringify(read());
       try { u ? localStorage.setItem(KEY, JSON.stringify(u)) : localStorage.removeItem(KEY); } catch (e) {}

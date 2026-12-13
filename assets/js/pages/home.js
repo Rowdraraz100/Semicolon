@@ -1,4 +1,6 @@
 // Homepage: category boxes first; opening one shows its programs in a carousel.
+import { PROGRESS_KEY, readProgress } from "../core/progress.js";
+
 const t = document.getElementById("track");
 const d = document.getElementById("dots");
 const cats = document.getElementById("cats");
@@ -7,13 +9,26 @@ const open = document.getElementById("catOpen");
 cats.innerHTML = CATALOG.map(s => catBox(s, "button", `type="button" data-id="${s.id}"`)).join("");
 
 function card(sec, c) {
-  const live = !!c[6];
   return `<article class="card" style="background:${sec.color}">` +
     `<div class="ico">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p>` +
     `<div class="meta"><span>Level</span><span>${c[3]}</span><span>Lessons</span><span>${c[4]}</span><span>Duration</span><span>Self-paced</span></div>` +
-    `<div class="prog" title="Progress"><i style="width:${c[5]}%"></i></div>` +
-    `<a href="${live ? c[6] : "programs.html#" + sec.id}" class="btn">${live ? (c[5] ? "Continue Learning" : "Start Learning") : "Coming Soon"}</a></article>`;
+    `<div class="prog" data-course="${c[5]}" data-total="${c[4]}"><i></i></div>` +
+    `<a href="${c[6]}" class="btn">Start Learning</a></article>`;
 }
+
+function refreshCards() {
+  const progress = readProgress();
+  t.querySelectorAll("[data-course]").forEach(bar => {
+    const key = bar.dataset.course, total = Number(bar.dataset.total);
+    const done = Math.min(progress.done[key] || 0, total);
+    bar.title = `${done} of ${total} lessons`;
+    bar.firstElementChild.style.width = `${done / total * 100}%`;
+    bar.nextElementSibling.textContent = done === total ? "Review Course"
+      : (done || progress.enrolled[key]) ? "Continue Learning" : "Start Learning";
+  });
+}
+window.addEventListener("semicolon:synced", refreshCards);
+window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY) refreshCards(); });
 
 function show(id) {
   const sec = CATALOG.find(s => s.id === id);
@@ -22,6 +37,7 @@ function show(id) {
   if (!sec) return;
   document.getElementById("catTitle").textContent = sec.icon + " " + sec.name;
   t.innerHTML = sec.programs.map(c => card(sec, c)).join("");
+  refreshCards();
   d.innerHTML = sec.programs.map(() => "<i></i>").join("");
   t.scrollLeft = 0;
   upd();
