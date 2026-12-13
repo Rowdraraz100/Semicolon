@@ -6,6 +6,8 @@
 .page-panel{background:var(--surface);border:2px solid var(--ink);border-radius:24px;padding:clamp(22px,4vw,40px);margin-bottom:28px}
 .page-panel h2{margin-bottom:12px}
 .page-panel p{color:var(--muted);margin:0}
+.page-grid+.page-panel{margin-top:28px}
+.page-panel .btn{margin-top:18px}
 .page-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
 .page-card{background:var(--surface);border:2px solid var(--ink);border-radius:22px;padding:24px;box-shadow:5px 5px 0 var(--ink)}
 .page-card .icon{font-size:38px}
