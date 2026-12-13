@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign In – Semicolon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<div class="site">
+<header class="wrap"><nav>
+<a href="index.html" class="brand"><i></i>semicolon</a>
+<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></div>
+<div class="right"><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</nav></header>
+<main class="page-main"><div class="login-card">
+<svg class="login-bot" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>
+
+<div id="loginChoose">
+<h1>Welcome to Semicolon!</h1>
+<p class="login-sub">Sign in to save your XP, streaks and progress. New here? Signing in creates your account.</p>
+<div class="login-btns">
+<button type="button" class="login-btn google" data-provider="google">
+<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+Continue with Google</button>
+<button type="button" class="login-btn facebook" data-provider="facebook">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg>
+Continue with Facebook</button>
+<button type="button" class="login-btn github" data-provider="github">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>
+Continue with GitHub</button>
+</div>
+<p class="login-msg" id="loginMsg" role="alert" hidden></p>
+<p class="login-fine">By continuing you agree to our <a href="index.html#terms">Terms</a> and <a href="index.html#privacy">Privacy Policy</a>.</p>
+</div>
+
+<div id="loginDone" hidden>
+<h1>You're signed in! 🎉</h1>
+<p class="login-sub">Hi <b id="loginWho"></b>, ready for your next lesson?</p>
+<div class="login-done-btns"><a class="btn yellow" id="loginGo" href="learn.html">Keep learning</a><button type="button" class="btn ghost" id="loginOut">Sign out</button></div>
+</div>
+</div></main>
+<footer><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span><a href="index.html">Home</a></div></div></footer>
+</div>
+<script src="js/site.js"></script>
+<script type="module" src="js/login.js"></script>
+</body>
+</html>

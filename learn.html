@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/learn.css">
 </head>
 <body>
-<div class="top"><a href="index.html" >← semicolon</a><div class="stats"><span>🔥 <span id="st">0</span></span><span>⭐ <span id="xp">0</span> XP</span></div></div>
+<div class="top"><a href="index.html" >← semicolon</a><div class="stats"><a href="login.html?next=learn.html" class="who" data-auth="signin">Sign in</a><span>🔥 <span id="st">0</span></span><span>⭐ <span id="xp">0</span> XP</span></div></div>
 <div class="wrap">
 <div class="tabs"><button class="tab on" id="tb">🐍 Python Beginner</button><button class="tab" id="ta">⚙️ Python Advanced</button></div>
 <div class="hero"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg><div><h2 id="ct">Hi, I’m Bit!</h2><p id="cd"></p></div></div>
@@ -17,5 +17,6 @@
 </div>
 <div class="play" id="play"><div class="ph"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i id="bar"></i></div><b class="b hearts" id="hearts"></b></div><div class="body" id="body"></div><div class="foot" id="foot"><div class="fi"><div class="fm" id="fm"></div><button class="go" id="go" disabled>CHECK</button></div></div></div>
 <script src="js/learn.js"></script>
+<script type="module" src="js/auth.js"></script>
 </body>
 </html>

@@ -53,3 +53,10 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 .conf{position:fixed;top:-30px;font-size:26px;animation:fall 2.4s linear forwards;pointer-events:none;z-index:30}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Sign-in link / user chip in the lesson top bar */
+.top .who{font:700 15px Nunito,sans-serif;border:2px solid var(--ink);border-radius:99px;padding:4px 14px}
+.user-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 3px;border:2px solid var(--ink);border-radius:99px;background:var(--surface);font:700 14px Nunito,sans-serif}
+.user-pic{width:26px;height:26px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--yellow);font-size:11px}
+.user-out{border:0;background:none;color:var(--muted);font:700 12px Nunito,sans-serif;cursor:pointer;padding:2px 8px}
+[hidden]{display:none!important}
+@media (max-width:480px){.user-name{display:none}}

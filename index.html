@@ -17,7 +17,7 @@
 <div class="links" id="menu">
 <a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a>
 </div>
-<div class="right"><a href="learn.html" class="si">Sign In</a><a href="learn.html#beginner" class="btn pink">Join Now</a>
+<div class="right"><a href="login.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=learn.html%23beginner" class="btn pink" data-auth="guest">Join Now</a>
 <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </nav>
 <div class="hero" id="about">
@@ -139,5 +139,6 @@
 <script src="js/site.js"></script>
 <script src="js/catalog.js"></script>
 <script src="js/index.js"></script>
+<script type="module" src="js/auth.js"></script>
 </body>
 </html>

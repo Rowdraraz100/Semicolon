@@ -14,7 +14,7 @@
 <header class="wrap"><nav>
 <a href="index.html" class="brand"><i></i>semicolon</a>
 <div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a class="on" href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></div>
-<div class="right"><a href="learn.html" class="si">Sign In</a><a href="learn.html#beginner" class="btn pink">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<div class="right"><a href="login.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=learn.html%23beginner" class="btn pink" data-auth="guest">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </nav></header>
 <main class="page-main"><div class="page-content">
 <div class="page-heading"><span class="bar"></span><h1>A simple path from curious to confident.</h1><p>Learn a concept, practice it, and use what you know to make something of your own.</p></div>
@@ -29,5 +29,6 @@
 <footer><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span><a href="contact.html">Contact</a></div></div></footer>
 </div>
 <script src="js/site.js"></script>
+<script type="module" src="js/auth.js"></script>
 </body>
 </html>

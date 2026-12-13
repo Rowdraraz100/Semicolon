@@ -200,7 +200,7 @@ flowchart TD
 | ⭐ | **+20 XP** the first time you finish a lesson, **+5 XP** when you replay it |
 | 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
 | 🔥 | Your streak and XP show in the top bar |
-| 💾 | Progress is saved in the browser (`localStorage`), so you don't need an account |
+| 💾 | Progress is saved in the browser (`localStorage`). Sign in with Google, Facebook or GitHub to get a profile |
 
 ---
 
@@ -227,6 +227,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 Semicolon/
 ├── 🏠 index.html            Homepage: hero, program carousel, roadmap
 ├── 🐍 learn.html            Game-style Python lessons
+├── 🔐 login.html            Sign in with Google, Facebook or GitHub
 ├── 🗺️ programs.html         All four worlds and their programs
 ├── ℹ️  about.html            About us
 ├── ⚙️  how-it-works.html     Learn → Practice → Play → Create
@@ -241,6 +242,9 @@ Semicolon/
 │   ├── index.js             Homepage category boxes + carousel
 │   ├── programs.js          Programs page sections
 │   ├── learn.js             Lesson engine (hearts, XP, quizzes)
+│   ├── firebase.js          Firebase setup (Auth + Analytics, via CDN)
+│   ├── auth.js              Shows the signed-in user in the nav
+│   ├── login.js             Google / Facebook / GitHub sign-in
 │   └── site.js              Mobile menu
 └── 🖼️ assets/               README graphics
 ```
