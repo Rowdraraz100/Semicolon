@@ -48,17 +48,19 @@ if(s.t=='teach'){B.innerHTML=`<div class="say">${BOT}<div class="bub">${s.h}</di
 else if(s.t=='mc'){B.innerHTML=`<h2>${s.q}</h2>`+s.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');foot('','','','CHECK',1);B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state!='ask')return;sel=+b.dataset.i;B.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x==b));$('go').disabled=false})}
 else{const k=[...s.k].sort(()=>Math.random()-.5);B.innerHTML=`<h2>${s.q}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${k.map((c,i)=>`<button class="chip" data-i="${i}">${c}</button>`).join('')}</div>`;foot('','','','CHECK',1);
 B.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(state!='ask')return;b.classList.add('used');const e=document.createElement('button');e.className='chip';e.textContent=b.textContent;e.onclick=()=>{if(state!='ask')return;e.remove();b.classList.remove('used');pick.splice(pick.indexOf(b),1);$('go').disabled=!pick.length};$('slot').append(e);pick.push(b);$('go').disabled=false})}}
+// Sound effects (assets/js/pages/sound.js): step = got the idea, correct / wrong = answer checked, complete = lesson done.
+const snd=n=>window.SemicolonSound&&SemicolonSound.play(n);
 $('go').onclick=()=>{const s=lesson.s[idx];
-if(state=='teach'||state=='right'){idx++;return idx>=lesson.s.length?finish():step()}
+if(state=='teach'||state=='right'){if(state=='teach')snd('step');idx++;return idx>=lesson.s.length?finish():step()}
 if(state=='wrong'){if(hearts<=0){$('play').classList.remove('show');return}return next()}
 let ok;if(s.t=='mc'){ok=sel===s.a;document.querySelectorAll('.opt').forEach((b,i)=>{if(i==s.a)b.classList.add('ok');else if(i==sel)b.classList.add('no')})}
 else ok=pick.map(b=>b.textContent).join('')==s.a;
-state=ok?'right':'wrong';if(!ok){hearts--;hr()}
+state=ok?'right':'wrong';snd(ok?'correct':'wrong');if(!ok){hearts--;hr()}
 if(ok)foot('ok','Nice! 🎉',s.e,'CONTINUE');else foot('no',hearts>0?'Oops, try the next one!':'Out of hearts 💔',s.t=='ord'?'Answer: '+s.a:s.e,hearts>0?'GOT IT':'BACK TO MAP');
 if(!ok&&hearts>0)state='wrong2'}
 function next(){idx++;idx>=lesson.s.length?finish():step()}
 const _go=$('go').onclick;$('go').onclick=function(){if(state=='wrong2'){state='right'}_go()};
-function finish(){$('bar').style.width='100%';window.SemicolonSound&&SemicolonSound.play('complete');const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
+function finish(){$('bar').style.width='100%';snd('complete');const first=lesson.k==S.done[cur],gain=first?20:5;if(first)S.done[cur]++;S.xp+=gain;track(gain);save();head();
 $('body').innerHTML=`<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p style="font-size:18px;color:var(--muted)">${lesson.n} — you’re a star!</p><div class="xp">+${gain} XP</div><p>${'❤️'.repeat(hearts)} hearts left</p></div>`;
 foot('ok','Great job!','See you on the next stop','BACK TO MAP');state='end';$('go').onclick=()=>{$('play').classList.remove('show');$('go').onclick=_go2;render()};
 confetti()}

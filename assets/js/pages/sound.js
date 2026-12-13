@@ -1,5 +1,5 @@
 // Lesson sounds, made with the Web Audio API (no audio files to download or license).
-// Use: SemicolonSound.play("complete"). A 🔊/🔇 button (#snd) lets learners mute; the choice is remembered.
+// Use: SemicolonSound.play("step" | "correct" | "wrong" | "complete"). A 🔊/🔇 button (#snd) lets learners mute; the choice is remembered.
 // Browsers only allow sound after a tap or click, and lessons always finish with one, so that's fine.
 (function () {
   const KEY = "semicolon-sound";
@@ -30,6 +30,38 @@
   }
 
   const SOUNDS = {
+    // Teach card understood ("GOT IT"): a soft, short pop.
+    step(ac, out, t) {
+      const osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, t);
+      osc.frequency.exponentialRampToValueAtTime(880, t + 0.08);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.45, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      osc.connect(gain).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    },
+    // Right answer: a bright two-note "ding-ding" going up.
+    correct(ac, out, t) {
+      note(ac, out, 1318.5, t, 0.16, "sine", 0.5);          // E6
+      note(ac, out, 1760, t + 0.09, 0.32, "sine", 0.5);      // A6
+      note(ac, out, 3520, t + 0.09, 0.12, "sine", 0.08);     // a little shine on top
+    },
+    // Wrong answer: a gentle low "bwomp" sliding down (never harsh).
+    wrong(ac, out, t) {
+      const osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.28);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      osc.connect(gain).connect(out);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    },
     // Lesson complete: a rising C-major arpeggio, a warm chord, then two sparkles.
     complete(ac, out, t) {
       const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5;
