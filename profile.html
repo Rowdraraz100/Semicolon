@@ -9,14 +9,9 @@
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/pages.css">
 <link rel="stylesheet" href="assets/css/profile.css">
-<!-- Members only: hide the page until sign-in is checked (assets/js/core/guard.js) -->
+<!-- Members only: semicolon preloader until sign-in is checked (assets/js/core/guard.js) -->
 <script>document.documentElement.classList.add("auth-wait")</script>
-<style>
-.auth-wait body>*,.auth-fail body>*{visibility:hidden}
-.auth-wait body::after,.auth-fail body::after{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:700 18px Nunito,system-ui,sans-serif;color:#8a8a95}
-.auth-wait body::after{content:"🔐 Checking your account…"}
-.auth-fail body::after{content:"Couldn’t reach the sign-in service. Check your connection and refresh the page."}
-</style>
+<link rel="stylesheet" href="assets/css/preloader.css">
 <script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
@@ -33,16 +28,18 @@
 <section class="pf-card">
 <div class="pf-cover" aria-hidden="true"><span>&lt;/&gt;</span><span>π</span><span>✦</span><span>Aa</span><span>⚛</span><span>;</span></div>
 <div class="pf-head">
+<div class="pf-avatar-ring" id="pfRing" title="Level progress">
 <div class="pf-avatar" id="pfAvatar"><span id="pfInitials">🙂</span></div>
+<span class="pf-avatar-lvl" id="pfAvatarLvl">1</span>
+</div>
 <div class="pf-id">
-<h1 id="pfName">Guest learner</h1>
+<h1 id="pfName">Learner</h1>
 <p class="pf-title" id="pfTitle">Curious Beginner</p>
 <div class="pf-tags" id="pfTags"></div>
 </div>
 <div class="pf-actions">
 <a class="btn yellow" href="learn.html">Keep learning</a>
-<button type="button" class="btn ghost" id="pfOut" hidden>Sign out</button>
-<a class="btn ghost" id="pfIn" href="login.html?next=profile.html">Sign in</a>
+<button type="button" class="btn ghost" id="pfOut">Sign out</button>
 </div>
 </div>
 <div class="pf-level">
@@ -55,11 +52,20 @@
 </div>
 </section>
 
-<div class="pf-guest" id="pfGuest" hidden>
-<span>💾</span>
-<p><b>Your progress is only saved in this browser.</b> Sign in with Google, Facebook or GitHub to give it a name and a face.</p>
-<a class="btn pink" href="login.html?next=profile.html">Sign in</a>
-</div>
+<!-- Today: daily goal, this week's streak, next lesson -->
+<section class="pf-today" aria-label="Today">
+<article class="pf-tile pf-goal">
+<svg class="pf-goal-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="pf-goal-bg"/><circle cx="60" cy="60" r="50" class="pf-goal-fg" id="pfGoalArc"/></svg>
+<div class="pf-goal-mid"><b id="pfGoalXp">0</b><small>/ <span id="pfGoalTarget">20</span> XP</small></div>
+<div><h3>🎯 Daily goal</h3><p id="pfGoalText"></p></div>
+</article>
+<article class="pf-tile pf-week">
+<h3><span class="pf-flame" id="pfFlame">🔥</span> <b id="pfStreakNum">0</b> day streak</h3>
+<ol class="pf-week-days" id="pfWeek"></ol>
+<p id="pfWeekText"></p>
+</article>
+<article class="pf-tile pf-next" id="pfNext"></article>
+</section>
 
 <!-- Stats -->
 <section class="pf-stats" id="pfStats" aria-label="Your stats"></section>
@@ -78,10 +84,18 @@
 
 <!-- Activity -->
 <section class="pf-section">
-<div class="pf-sec-head"><h2>🔥 Activity</h2><span class="pf-count" id="pfActiveDays"></span></div>
+<div class="pf-sec-head"><h2>📈 Activity</h2><span class="pf-count" id="pfActiveDays"></span></div>
+<div class="pf-activity">
+<div class="pf-chart-card">
+<div class="pf-chart-head"><h3>Last 7 days</h3><span id="pfWeekXp"></span></div>
+<div class="pf-bars" id="pfBars" role="img" aria-label="XP earned on each of the last 7 days"></div>
+<table class="sr-only" id="pfBarsTable"></table>
+</div>
 <div class="pf-heat-card">
+<h3>Last 20 weeks</h3>
 <div class="pf-heat-scroll"><div class="pf-heat" id="pfHeat" role="img" aria-label="XP earned per day over the last 20 weeks"></div></div>
 <div class="pf-heat-legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+</div>
 </div>
 </section>
 

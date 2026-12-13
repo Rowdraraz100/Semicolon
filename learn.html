@@ -7,14 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/learn.css">
-<!-- Members only: hide the page until sign-in is checked (assets/js/core/guard.js) -->
+<!-- Members only: semicolon preloader until sign-in is checked (assets/js/core/guard.js) -->
 <script>document.documentElement.classList.add("auth-wait")</script>
-<style>
-.auth-wait body>*,.auth-fail body>*{visibility:hidden}
-.auth-wait body::after,.auth-fail body::after{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:700 18px Nunito,system-ui,sans-serif;color:#8a8a95}
-.auth-wait body::after{content:"🔐 Checking your account…"}
-.auth-fail body::after{content:"Couldn’t reach the sign-in service. Check your connection and refresh the page."}
-</style>
+<link rel="stylesheet" href="assets/css/preloader.css">
 <script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
