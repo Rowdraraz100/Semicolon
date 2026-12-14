@@ -5,6 +5,7 @@
 // Firebase is loaded after the progress is drawn, so the page still works if the CDN is slow.
 
 import { PROGRESS_KEY, localDay, readProgress, lessonsDone } from "../core/progress.js";
+import { readAbout, dailyGoal, aboutForm, saveAbout, writeAboutLocal, ROLES, WORLDS, GOALS } from "../core/about.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -19,7 +20,7 @@ const COURSES = window.LESSONS.map(c => ({
 }));
 const totalLessons = COURSES.reduce((n, c) => n + c.L.length, 0);
 const XP_PER_LEVEL = 50;
-const DAILY_GOAL = 20; // one new lesson
+let DAILY_GOAL = dailyGoal(); // XP a day, chosen in "About you" (20 = one new lesson)
 const LEVEL_NAMES = ["Curious Beginner", "Explorer", "Quick Learner", "Skill Builder", "Knowledge Hunter", "Semicolon Hero"];
 
 let user = null;       // Firebase user, once known
@@ -38,7 +39,11 @@ function countUp(el) {
 
 const isEnrolled = (S, c) => !!S.enrolled[c.key] || lessonsDone(S, c) > 0;
 
+// Each new lesson is worth 20 XP.
+const lessonsToGo = xp => { const n = Math.ceil(xp / 20); return n === 1 ? "One new lesson does it." : `About ${n} new lessons do it.`; };
+
 function render() {
+  DAILY_GOAL = dailyGoal();
   const S = readProgress();
   const streak = S.last === dayKey() || S.last === dayKey(-1) ? S.streak : 0;
   const best = Math.max(S.best || 0, S.streak || 0);
@@ -71,7 +76,7 @@ function render() {
   $("pfGoalTarget").textContent = DAILY_GOAL;
   $("pfGoalText").textContent = todayXp >= DAILY_GOAL
     ? "Goal reached! 🎉 Come back tomorrow to keep your streak going."
-    : `${DAILY_GOAL - todayXp} XP to go. One new lesson does it.`;
+    : `${DAILY_GOAL - todayXp} XP to go. ${lessonsToGo(DAILY_GOAL - todayXp)}`;
   document.querySelector(".pf-goal").classList.toggle("met", todayXp >= DAILY_GOAL);
 
   // ---- This week's streak (Monday to Sunday) ----
@@ -268,7 +273,8 @@ const SYNC_HELP = {
 function renderUser() {
   const av = $("pfAvatar");
   const remembered = authReady ? null : window.SemicolonSession?.remembered();
-  const name = user?.displayName || user?.email || remembered?.name || "Learner";
+  const about = readAbout();
+  const name = about?.name || user?.displayName || user?.email || remembered?.name || "Learner";
   $("pfName").textContent = name;
   $("pfInitials").textContent = user || remembered ? name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() : "🙂";
 
@@ -302,6 +308,7 @@ function renderUser() {
     if (since) tags.push(`🗓️ Joined ${since.toLocaleDateString(undefined, { month: "short", year: "numeric" })}`);
   }
   $("pfTags").innerHTML = tags.map(t => `<span>${t}</span>`).join("");
+  renderAbout(about);
 
   let help = $("pfSyncHelp");
   if (user && sync === "error") {
@@ -317,6 +324,51 @@ function renderUser() {
     help.remove();
   }
 }
+
+// ---- About you: the details given when the account was made, editable here ----
+function renderAbout(a) {
+  const box = $("pfAbout");
+  if (!user && !a) { box.innerHTML = ""; return; }
+  if (!a) {
+    box.innerHTML = `<div class="pf-about-empty"><span>📝</span><p><b>Tell us a little about you</b>Your name for certificates, what you want to learn and a daily goal that suits you.</p><button type="button" class="btn yellow" data-about-edit>Add your details</button></div>`;
+    return;
+  }
+  const role = ROLES.find(([, r]) => r === a.role);
+  const goal = GOALS.find(([g]) => g === a.goal);
+  const facts = [
+    role && ["Role", `${role[0]} ${esc(role[1])}`],
+    a.age && ["Age group", esc(a.age)],
+    a.org && ["School / work", esc(a.org)],
+    a.country && ["Country", `📍 ${esc(a.country)}`],
+    goal && ["Daily goal", `🎯 ${goal[1]} · ${goal[0]} XP`]
+  ].filter(Boolean);
+  const likes = WORLDS.filter(([id]) => a.interests.includes(id));
+  box.innerHTML = `<div class="pf-about-head"><h2>About you</h2><button type="button" class="pf-about-edit" data-about-edit>✏️ Edit details</button></div>
+    <dl class="pf-about-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    ${likes.length ? `<div class="pf-about-likes"><small>Wants to learn</small>${likes.map(([, i, n]) => `<span>${i} ${n}</span>`).join("")}</div>` : ""}`;
+}
+
+const dlg = $("pfAboutDlg");
+function openAbout() {
+  const start = readAbout() || { name: user?.displayName || "" };
+  aboutForm($("pfAboutForm"), start, {
+    submitLabel: "Save details",
+    onSubmit: async d => {
+      if (user) {
+        try { await saveAbout(user.uid, d); }
+        catch { throw new Error("Couldn’t save to your account. Check your connection and try again."); }
+      } else writeAboutLocal(d);
+      dlg.close();
+    }
+  });
+  dlg.showModal();
+  dlg.querySelector("input[name=name]")?.focus();
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-about-edit]")) openAbout(); });
+$("pfAboutClose").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+window.addEventListener("semicolon:about", () => { renderUser(); render(); });
+window.addEventListener("storage", e => { if (e.key === "semicolon-about") { renderUser(); render(); } });
 
 render();
 renderUser();

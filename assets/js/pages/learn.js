@@ -3,6 +3,7 @@
 // learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
 // Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
 import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
+import { readAbout, dailyGoal } from "../core/about.js";
 
 const BOT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
@@ -107,6 +108,9 @@ function refreshProgress() {
 }
 window.addEventListener("semicolon:synced", refreshProgress);
 window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY) refreshProgress(); });
+// New name or daily goal from "About you" (this tab or another one).
+window.addEventListener("semicolon:about", () => panel());
+window.addEventListener("storage", e => { if (e.key === "semicolon-about") panel(); });
 
 // ---- Which course is open ----
 const LAST = "semicolon-course";
@@ -131,11 +135,12 @@ function head() {
 }
 
 // ---- Right-hand panel (desktop): you, hearts, daily goal, your courses, completed courses ----
-const XP_PER_LEVEL = 50, DAILY_GOAL = 20;
+const XP_PER_LEVEL = 50;
 function panel() {
   let me = null;
   try { me = JSON.parse(localStorage.getItem("semicolon-user")); } catch (e) {}
-  const name = me?.name || "Learner";
+  const name = readAbout()?.name || me?.name || "Learner";
+  const DAILY_GOAL = dailyGoal();
   $("spName").textContent = name;
   $("spAvatar").innerHTML = me?.photo ? `<img src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer">`
     : esc(name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "🙂");
@@ -145,7 +150,8 @@ function panel() {
   const today = S.days[dayKey()] || 0;
   $("spGoalText").textContent = `${Math.min(today, DAILY_GOAL)} / ${DAILY_GOAL} XP`;
   $("spGoalFill").style.width = Math.min(1, today / DAILY_GOAL) * 100 + "%";
-  $("spGoalNote").textContent = today >= DAILY_GOAL ? "Goal reached! 🎉 See you tomorrow." : "Finish one new lesson to reach today’s goal.";
+  $("spGoalNote").textContent = today >= DAILY_GOAL ? "Goal reached! 🎉 See you tomorrow."
+    : `${DAILY_GOAL - today} XP to go. Each new lesson is worth ${LESSON_XP} XP.`;
 
   const row = (c, done) => `<button type="button" class="sp-course${c.key === cur ? " on" : ""}" data-k="${c.key}" style="--c:${c.color}">` +
     `<span class="sp-ico">${c.icon}</span><span><b>${esc(c.name)}</b>` +

@@ -1,6 +1,7 @@
 import { auth } from "../core/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { OWNER_KEY, PROGRESS_KEY, readProgress, courseComplete } from "../core/progress.js";
+import { readAbout } from "../core/about.js";
 
 const $ = id => document.getElementById(id);
 
@@ -51,10 +52,10 @@ function render() {
     return;
   }
 
-  const name = learner.displayName || learner.email || "Semicolon Learner";
+  const name = readAbout()?.name || learner.displayName || learner.email || "Semicolon Learner";
   $("certName").textContent = name;
   // Long names get a smaller size so they stay on one or two lines.
-  $("certName").style.setProperty("--name-size", name.length > 34 ? "2.3em" : name.length > 24 ? "2.8em" : "3.4em");
+  $("certName").style.setProperty("--name-size", name.length > 34 ? "2.9em" : name.length > 24 ? "3.6em" : "4.4em");
   $("certIcon").textContent = course.icon;
   $("certCourse").textContent = course.name;
   const world = (typeof CATALOG !== "undefined" ? CATALOG : []).find(w => w.id === course.world);

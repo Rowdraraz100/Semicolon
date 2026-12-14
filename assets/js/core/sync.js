@@ -3,6 +3,7 @@ import { app, auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getDatabase, ref, runTransaction, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeCloudProgress, mergeProgress } from "./progress.js";
+import { loadAbout, writeAboutLocal } from "./about.js";
 
 const db = getDatabase(app);
 let user = null, status = "local", revision = 0, timer, queuedProgress;
@@ -51,12 +52,15 @@ onAuthStateChanged(auth, account => {
   user = account;
   queuedProgress = undefined;
   const owner = localStorage.getItem(OWNER_KEY);
-  if (owner && owner !== account?.uid) localStorage.removeItem(PROGRESS_KEY);
+  if (owner && owner !== account?.uid) { localStorage.removeItem(PROGRESS_KEY); writeAboutLocal(null); }
   if (account) {
     localStorage.setItem(OWNER_KEY, account.uid);
     void sync(account, true);
+    // Refresh this account's "about you" details (name, daily goal…) on this device.
+    loadAbout(account.uid).catch(err => console.warn("Semicolon: couldn’t load account details", err));
   } else {
     localStorage.removeItem(OWNER_KEY);
+    writeAboutLocal(null);
     announce("local");
   }
 });

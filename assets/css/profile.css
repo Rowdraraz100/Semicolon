@@ -248,3 +248,27 @@
 .pf-badge-filter button[aria-pressed=true] small{background:#fff}
 .pf-badge-group{display:block;font:800 11px Nunito,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .pf-badge-empty{grid-column:1/-1;margin:0;padding:24px;text-align:center;color:var(--muted);border:2px dashed var(--ink);border-radius:18px}
+
+/* ---- About you ---- */
+.pf-about{margin:22px clamp(20px,4vw,36px) 0}
+.pf-about:empty{display:none}
+.pf-about-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pf-about-head h2{font-size:22px;margin:0}
+.pf-about-edit{font:700 14px "Baloo 2",sans-serif;padding:6px 16px;border:2px solid var(--ink);border-radius:99px;background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s}
+.pf-about-edit:hover{transform:translateY(-2px)}
+.pf-about-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,40%),1fr));gap:10px;margin:0}
+.pf-about-facts div{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;min-width:0}
+.pf-about-facts dt{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pf-about-facts dd{margin:2px 0 0;font-weight:800;overflow-wrap:anywhere}
+.pf-about-likes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.pf-about-likes small{font-weight:700;color:var(--muted);margin-right:4px}
+.pf-about-likes span{font-weight:700;font-size:14px;padding:4px 12px;border:2px solid var(--ink);border-radius:99px;background:var(--yellow);color:#23232b}
+.pf-about-empty{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;border:2px dashed var(--ink);border-radius:20px;background:var(--bg)}
+.pf-about-empty>span{font-size:34px}
+.pf-about-empty p{flex:1 1 240px;margin:0;color:var(--muted)}
+.pf-about-empty p b{display:block;color:var(--ink);font:800 18px "Baloo 2",sans-serif}
+.pf-about-dlg{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:clamp(18px,4vw,30px);border:2px solid var(--ink);border-radius:26px;background:var(--surface);color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.pf-about-dlg::backdrop{background:rgba(20,22,28,.55)}
+.pf-about-dlg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.pf-about-dlg-head h2{margin:0;font-size:26px}
+.pf-about-x{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}

@@ -30,7 +30,7 @@
 .cert-title{position:relative;margin:.3em 0 0;font:500 italic 1.65em/1 "Playfair Display",Georgia,serif;color:var(--gold);display:flex;align-items:center;gap:.7em}
 .cert-title::before,.cert-title::after{content:"";width:4.5em;height:.06em;background:var(--gold)}
 .cert-lead{position:relative;margin:1.5em 0 0;font:600 .98em Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#5d6170}
-.cert-name{position:relative;margin:.3em 0 0;padding:0 .6em .12em;min-width:55%;font:600 italic var(--name-size,3.4em)/1.15 "Playfair Display",Georgia,serif;color:var(--ink);border-bottom:.04em solid var(--gold);overflow-wrap:anywhere}
+.cert-name{position:relative;margin:.15em 0 0;padding:.05em .7em .08em;min-width:55%;font:400 var(--name-size,4.4em)/1.2 "Pinyon Script","Great Vibes","Playfair Display",cursive;color:var(--ink);background:linear-gradient(100deg,#1f2433 20%,#8a6420 50%,#1f2433 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;border-bottom:.025em solid var(--gold);overflow-wrap:anywhere}
 .cert-course{position:relative;margin:.35em 0 0;font:800 1.95em/1.15 "Baloo 2",sans-serif;color:var(--ink)}
 .cert-meta{position:relative;margin:.35em 0 0;font:600 .9em Nunito,sans-serif;color:#5d6170}
 .cert-foot{position:relative;margin-top:auto;width:100%;display:grid;grid-template-columns:1fr 8.2em 1fr;align-items:end;gap:2em}

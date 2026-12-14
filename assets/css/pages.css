@@ -296,3 +296,48 @@
 @media (prefers-reduced-motion:reduce){.hiw-panel,.blog-card,.blog-reader[open],.hiw-timer.run{animation:none}.hiw-road li{opacity:1;transform:none;transition:none}}
 .hiw-copy .hiw-kicker,.blog-card.featured .blog-tag::before{color:var(--pink)}
 .blog-grid{margin-bottom:32px}
+
+/* ---- Create account: mode tabs, steps and the "About you" form (login + profile) ---- */
+.login-card:has(#joinStep1:not([hidden])),.login-card:has(#loginAbout:not([hidden])){max-width:600px}
+.login-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:0 0 20px;background:var(--bg);border:2px solid var(--ink);border-radius:99px}
+.login-mode button{font:700 15px "Baloo 2",sans-serif;padding:8px 10px;border:0;border-radius:99px;background:none;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.login-mode button[aria-selected="true"]{background:var(--yellow);color:#23232b;box-shadow:inset 0 0 0 2px var(--ink)}
+.login-step{font-size:14px;color:var(--muted);margin:0 0 14px}
+.login-step b{color:var(--pink)}
+.login-hello{margin:0 0 18px;line-height:1.5}
+.login-back{margin:16px auto 0;display:block;background:none;border:0;color:var(--muted);font:700 14px "Nunito",sans-serif;text-decoration:underline;cursor:pointer}
+.login-back:hover{color:var(--ink)}
+
+.about-form{display:grid;gap:16px;text-align:left}
+.af-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.af-field{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.af-field>span,.af-field>legend{font:700 15px "Baloo 2",sans-serif;padding:0;margin-bottom:6px}
+.af-field>span{margin:0}
+.af-field em{color:var(--pink);font-style:normal}
+.af-field legend small,.af-field>small{font:600 12px "Nunito",sans-serif;color:var(--muted)}
+.about-form input:not([type=radio]):not([type=checkbox]),.about-form select{width:100%;font:600 15px "Nunito",sans-serif;color:var(--ink);background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;outline:none;transition:box-shadow .15s}
+.about-form input:focus-visible,.about-form select:focus-visible{box-shadow:3px 3px 0 var(--yellow)}
+.af-chips{display:flex;flex-wrap:wrap;gap:8px}
+.af-chip,.af-goal{position:relative;cursor:pointer}
+.af-chip input,.af-goal input{position:absolute;opacity:0;pointer-events:none}
+.af-chip span{display:inline-block;font-weight:700;font-size:14px;padding:6px 14px;border:2px solid var(--ink);border-radius:99px;background:var(--surface);transition:transform .15s,background .15s}
+.af-chip:hover span{transform:translateY(-2px)}
+.af-chip input:checked+span{background:var(--yellow);color:#23232b;box-shadow:3px 3px 0 var(--ink)}
+.af-chip input:focus-visible+span,.af-goal input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.af-goals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.af-goal span{display:grid;gap:2px;height:100%;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--surface);text-align:center;transition:transform .15s,background .15s}
+.af-goal b{font:800 16px "Baloo 2",sans-serif}
+.af-goal small{font-size:12px;color:var(--muted);line-height:1.3}
+.af-goal:hover span{transform:translateY(-2px)}
+.af-goal input:checked+span{background:var(--blue);box-shadow:3px 3px 0 var(--ink)}
+.af-goal input:checked+span,.af-goal input:checked+span small{color:#23232b}
+.af-kid{margin:-6px 0 0;padding:10px 14px;border-radius:14px;background:#fff4d6;color:#6b4a00;border:2px dashed #f9a912;font-weight:700;font-size:14px}
+.af-terms{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600}
+.af-terms input{margin-top:3px;width:18px;height:18px;accent-color:var(--pink)}
+.af-terms a{text-decoration:underline}
+.af-error{margin:0;padding:10px 14px;border-radius:14px;background:#ffe3ea;color:#a3123b;border:2px solid #ec2a5c;font-weight:700;font-size:14px}
+.af-submit{justify-self:stretch;text-align:center;font-size:17px;padding:12px 26px}
+.af-submit:disabled{opacity:.6;cursor:wait}
+@media (max-width:560px){.af-row{grid-template-columns:1fr}.af-goals{grid-template-columns:1fr 1fr}}
+.login-mode button{white-space:nowrap}
+@media (max-width:420px){.login-mode button{font-size:14px;padding:8px 6px}}

@@ -7,6 +7,19 @@
         "progress": {
           ".validate": "newData.hasChildren(['xp'])",
           "xp": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        },
+        "about": {
+          ".validate": "newData.hasChildren(['name'])",
+          "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "age": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "role": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "org": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "country": { ".validate": "newData.isString() && newData.val().length <= 56" },
+          "interests": { "$i": { ".validate": "newData.isString() && newData.val().length <= 20" } },
+          "goal": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 100" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "updatedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
         }
       }
     }
