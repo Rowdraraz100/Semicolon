@@ -20,7 +20,7 @@ const COURSES = window.LESSONS.map(c => ({
 const totalLessons = COURSES.reduce((n, c) => n + c.L.length, 0);
 const XP_PER_LEVEL = 50;
 const DAILY_GOAL = 20; // one new lesson
-const LEVEL_NAMES = ["Curious Beginner", "Code Explorer", "Bug Hunter", "Loop Master", "Function Wizard", "Python Hero"];
+const LEVEL_NAMES = ["Curious Beginner", "Explorer", "Quick Learner", "Skill Builder", "Knowledge Hunter", "Semicolon Hero"];
 
 let user = null;       // Firebase user, once known
 let authReady = false;
@@ -126,7 +126,11 @@ function render() {
   document.querySelectorAll(".pf-stat-num[data-n]").forEach(countUp);
 
   // ---- Courses ----
-  const myCourses = COURSES.filter(c => c.key === "b" || c.key === "a" || isEnrolled(S, c));
+  // Your enrolled courses, still-learning first. With none yet, suggest the first course.
+  const enrolledCourses = COURSES.filter(c => isEnrolled(S, c));
+  const myCourses = enrolledCourses.length
+    ? [...enrolledCourses].sort((a, b) => (lessonsDone(S, a) === a.L.length) - (lessonsDone(S, b) === b.L.length))
+    : COURSES.slice(0, 1);
   $("pfCourses").innerHTML = myCourses.map(c => {
     const done = lessonsDone(S, c), pct = Math.round(done / c.L.length * 100);
     const R = 34, L = 2 * Math.PI * R;
@@ -186,32 +190,71 @@ function render() {
   $("pfActiveDays").textContent = `${activeDays} active day${activeDays === 1 ? "" : "s"}`;
 
   // ---- Badges (earned first, then closest to earning) ----
+  // Badges cover every course and world, not one subject.
+  const isDone = c => lessonsDone(S, c) === c.L.length;
+  const completedCount = COURSES.filter(isDone).length;
+  const worlds = CATALOG.filter(w => COURSES.some(c => c.world === w.id));
+  const worldsTried = worlds.filter(w => COURSES.some(c => c.world === w.id && lessonsDone(S, c) > 0)).length;
+  const worldsDone = worlds.filter(w => COURSES.some(c => c.world === w.id && isDone(c))).length;
+  const goalDays = Object.values(S.days).filter(xp => xp >= DAILY_GOAL).length;
+  const activeDaysTotal = Object.values(S.days).filter(xp => xp > 0).length;
+  const WORLD_BADGES = { technology: ["💻", "Tech Whiz"], "soft-skills": ["💬", "People Person"], "basic-skills": ["🧰", "Tool Master"], subjects: ["🔬", "Science Star"] };
+  // [icon, name, how to earn, have, need, color, group]
   const list = [
-    ["👋", "First Steps", "Finish your first lesson", finishedLessons, 1, "#f9a912"],
-    ["🎯", "Halfway There", "Finish 5 lessons", finishedLessons, 5, "#ff9bb3"],
-    ["🐍", "Python Rookie", "Finish the Python Beginner starter lessons", S.done.b || 0, 5, "#7fe3dc"],
-    ["⚙️", "Python Pro", "Finish the Python Advanced starter lessons", S.done.a || 0, 5, "#b9a3ff"],
-    ["🏆", "Completionist", "Finish every lesson", finishedLessons, totalLessons, "#f9a912"],
-    ["⭐", "XP Hunter", "Earn 100 XP", S.xp, 100, "#ffd24d"],
-    ["💎", "XP Legend", "Earn 250 XP", S.xp, 250, "#7fe3dc"],
-    ["🔥", "On Fire", "Reach a 3-day streak", best, 3, "#ff9bb3"],
-    ["🗓️", "Week Warrior", "Reach a 7-day streak", best, 7, "#b9a3ff"],
-    ["🔐", "Made It Official", "Sign in to your account", user ? 1 : 0, 1, "#9fd8ff"]
+    ["👋", "First Steps", "Finish your first lesson", finishedLessons, 1, "#f9a912", "Lessons"],
+    ["🎯", "Getting Going", "Finish 10 lessons", finishedLessons, 10, "#ff9bb3", "Lessons"],
+    ["📚", "Bookworm", "Finish 50 lessons", finishedLessons, 50, "#7fe3dc", "Lessons"],
+    ["🤖", "Lesson Machine", "Finish 100 lessons", finishedLessons, 100, "#b9a3ff", "Lessons"],
+    ["💯", "Flawless", "Finish a lesson with no mistakes", S.stats.perfect, 1, "#7fe3dc", "Skill"],
+    ["🎯", "Sharpshooter", "Finish 10 lessons with no mistakes", S.stats.perfect, 10, "#ffd24d", "Skill"],
+    ["🔁", "Comeback Kid", "Fix 10 mistakes on the retry", S.stats.fixed, 10, "#ff9bb3", "Skill"],
+    ["🧭", "Explorer", "Enroll in 3 courses", enrolledCourses.length, 3, "#b9a3ff", "Courses"],
+    ["🗂️", "Course Collector", "Enroll in 6 courses", enrolledCourses.length, 6, "#9fd8ff", "Courses"],
+    ["🎓", "Graduate", "Complete your first course", completedCount, 1, "#f9a912", "Courses"],
+    ["🏅", "Triple Crown", "Complete 3 courses", completedCount, 3, "#ffd24d", "Courses"],
+    ["🧑‍🎓", "Scholar", "Complete 10 courses", completedCount, 10, "#7fe3dc", "Courses"],
+    ...worlds.map(w => [...(WORLD_BADGES[w.id] || [w.icon, w.name + " Hero"]), `Complete a ${w.name} course`, COURSES.some(c => c.world === w.id && isDone(c)) ? 1 : 0, 1, w.color, "Worlds"]),
+    ["🌍", "World Traveller", `Finish a lesson in all ${worlds.length} worlds`, worldsTried, worlds.length, "#9fd8ff", "Worlds"],
+    ["🌈", "All-Rounder", `Complete a course in every world`, worldsDone, worlds.length, "#ff9bb3", "Worlds"],
+    ["⭐", "XP Hunter", "Earn 250 XP", S.xp, 250, "#ffd24d", "XP"],
+    ["💎", "XP Legend", "Earn 1,000 XP", S.xp, 1000, "#7fe3dc", "XP"],
+    ["👑", "XP Royalty", "Earn 5,000 XP", S.xp, 5000, "#f9a912", "XP"],
+    ["🔥", "On Fire", "Reach a 3-day streak", best, 3, "#ff9bb3", "Habits"],
+    ["🗓️", "Week Warrior", "Reach a 7-day streak", best, 7, "#b9a3ff", "Habits"],
+    ["🚀", "Unstoppable", "Reach a 30-day streak", best, 30, "#f9a912", "Habits"],
+    ["✅", "Goal Getter", `Hit your daily goal on 7 days`, goalDays, 7, "#7fe3dc", "Habits"],
+    ["📆", "Regular", "Learn on 30 different days", activeDaysTotal, 30, "#ffd24d", "Habits"],
+    ["🔐", "Made It Official", "Sign in to your account", user ? 1 : 0, 1, "#9fd8ff", "Account"]
   ];
-  const earned = list.filter(b => b[3] >= b[4]).length;
-  const closest = list.filter(b => b[3] < b[4]).sort((a, b) => b[3] / b[4] - a[3] / a[4])[0];
-  $("pfBadgeCount").textContent = `${earned} of ${list.length} earned`;
-  $("pfBadges").innerHTML = list.map(b => {
-    const [ico, name, desc, have, need, color] = b;
+  const earned = list.filter(b => b[3] >= b[4]);
+  const locked = list.filter(b => b[3] < b[4]).sort((a, b) => b[3] / b[4] - a[3] / a[4]);
+  const closest = locked[0];
+  $("pfBadgeCount").textContent = `${earned.length} of ${list.length} earned`;
+  // Earned first, then the ones you're closest to.
+  const shown = badgeFilter === "earned" ? earned : badgeFilter === "locked" ? locked : [...earned, ...locked];
+  document.querySelectorAll("[data-badges]").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.badges === badgeFilter);
+    b.querySelector("small").textContent = { all: list.length, earned: earned.length, locked: locked.length }[b.dataset.badges];
+  });
+  $("pfBadges").innerHTML = shown.map(b => {
+    const [ico, name, desc, have, need, color, group] = b;
     const got = have >= need, pct = Math.min(100, Math.round(have / need * 100));
     return `<div class="pf-badge ${got ? "got" : "locked"}${b === closest ? " closest" : ""}" style="--c:${color}">
       ${b === closest ? '<span class="pf-badge-tag">Almost!</span>' : ""}
+      <small class="pf-badge-group">${group}</small>
       <div class="pf-medal"><span>${ico}</span>${got ? "" : '<em aria-hidden="true">🔒</em>'}</div>
       <h3>${name}</h3><p>${desc}</p>
-      ${got ? '<span class="pf-earned">Earned ✓</span>' : `<div class="pf-meter sm"><i style="width:${pct}%"></i></div><small>${Math.min(have, need)} / ${need}</small>`}
+      ${got ? '<span class="pf-earned">Earned ✓</span>' : `<div class="pf-meter sm"><i style="width:${pct}%"></i></div><small>${Math.min(have, need).toLocaleString()} / ${need.toLocaleString()}</small>`}
     </div>`;
-  }).join("");
+  }).join("") || `<p class="pf-badge-empty">${badgeFilter === "earned" ? "No badges yet. Finish a lesson to earn your first one! 👋" : "You’ve earned every badge. Legend! 🏆"}</p>`;
 }
+
+// Badge filter: all, earned or still locked.
+let badgeFilter = "all";
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-badges]");
+  if (b) { badgeFilter = b.dataset.badges; render(); }
+});
 
 // ---- Who you are ----
 const PROVIDERS = { "google.com": "Google", "facebook.com": "Facebook", "github.com": "GitHub" };

@@ -21,19 +21,24 @@
 </nav></header>
 <main class="page-main"><div class="page-content">
 <div class="page-heading"><span class="bar"></span><h1>Notes for curious minds.</h1><p>Ideas, tips, and small guides to help you keep learning anything, from code to communication to chemistry.</p></div>
-<div class="page-grid">
-<article class="article-card"><small>PYTHON · BEGINNER</small><h2>Your first Python program: what does print() do?</h2><p>Meet the command that lets your program display a message, and try changing the message yourself.</p></article>
-<article class="article-card"><small>LEARNING TIPS</small><h2>How to build a learning habit with short lessons</h2><p>A little practice on a regular schedule can make a new skill feel more manageable.</p></article>
-<article class="article-card"><small>AI · EXPLAINED</small><h2>What does it mean for a computer to learn?</h2><p>Start with the idea of patterns in data and see how it connects to machine learning.</p></article>
-<article class="article-card"><small>SOFT SKILLS · COMMUNICATION</small><h2>Three tricks to sound confident in any conversation</h2><p>Small changes in how you listen and speak that make people really hear you.</p></article>
-<article class="article-card"><small>BASIC SKILLS · CANVA</small><h2>Design your first poster in ten minutes</h2><p>Pick a template, change the colors and fonts, and make it look like yours.</p></article>
-<article class="article-card"><small>SUBJECTS · PHYSICS</small><h2>Why does a ball fall down? Gravity in one minute</h2><p>A simple, everyday look at the force that keeps your feet on the ground.</p></article>
+<div class="blog-tools">
+<label class="blog-search"><span aria-hidden="true">🔎</span><span class="sr-only">Search articles</span><input type="search" id="blogSearch" placeholder="Search articles…" autocomplete="off"></label>
+<div class="blog-chips" id="blogChips" role="group" aria-label="Filter by topic"></div>
 </div>
+<p class="blog-count" id="blogCount" aria-live="polite"></p>
+<div class="blog-featured" id="blogFeatured"></div>
+<div class="blog-grid" id="blogGrid"></div>
+<dialog class="blog-reader" id="blogReader" aria-labelledby="readerTitle">
+<div class="reader-progress"><i id="readerBar"></i></div>
+<div class="reader-head"><button type="button" class="reader-x" id="readerClose" aria-label="Close article">✕</button></div>
+<article class="reader-body" id="readerBody"></article>
+</dialog>
 <section class="page-panel"><h2>Start learning while you explore</h2><p>Pick a topic and put your new ideas into practice.</p><a class="btn yellow" href="programs.html">Explore programs</a></section>
 </div></main>
 <footer id="site-footer"><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span></div></div></footer>
 </div>
 <script src="assets/js/core/site.js"></script>
+<script src="assets/js/pages/blog.js"></script>
 <script src="assets/js/core/footer.js"></script>
 <script src="assets/js/core/session.js"></script>
 <script type="module" src="assets/js/core/auth.js"></script>

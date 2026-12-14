@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Semicolon – Course Certificate</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/learn.css">
 <link rel="stylesheet" href="assets/css/certificate.css">
 <script>document.documentElement.classList.add("auth-wait")</script>
@@ -17,24 +17,53 @@
 <main class="certificate-wrap">
   <nav class="certificate-nav" aria-label="Certificate actions">
     <a class="certificate-button" id="certBack" href="programs.html">← All programs</a>
-    <button type="button" class="certificate-button primary" id="certPrint" hidden>Print / Save PDF</button>
+    <span class="certificate-actions">
+      <button type="button" class="certificate-button primary" id="certPrint" hidden>⬇️ Download PDF</button>
+    </span>
   </nav>
   <section id="certStatus" class="certificate-status" aria-live="polite">
     <h1 id="certStatusTitle">Loading certificate</h1>
     <p id="certMessage">Checking your course progress…</p>
     <button type="button" class="certificate-button" id="certRetry" hidden>Try again</button>
   </section>
-  <article class="certificate-paper" id="certPaper" hidden>
-    <span class="certificate-brand"><img src="assets/images/favicon.svg" alt=""> Semicolon</span>
-    <h1>Certificate of Completion</h1>
-    <p>Awarded to</p>
-    <h2 id="certName"></h2>
-    <p>for completing</p>
-    <h3 id="certCourse"></h3>
-    <p id="certLessons"></p>
-    <p class="certificate-date" id="certDate" hidden><span aria-hidden="true">🗓️</span> <time id="certTime"></time></p>
-  </article>
+  <div class="cert-stage" id="certStage" hidden>
+    <article class="cert" id="certPaper" aria-label="Certificate of completion">
+      <div class="cert-frame">
+        <span class="cert-corner tl" aria-hidden="true"></span><span class="cert-corner tr" aria-hidden="true"></span><span class="cert-corner bl" aria-hidden="true"></span><span class="cert-corner br" aria-hidden="true"></span>
+        <span class="cert-watermark" aria-hidden="true">;</span>
+        <header class="cert-top">
+          <span class="cert-logo"><img src="assets/images/favicon.svg" alt=""> Semicolon</span>
+          <span class="cert-no">Certificate No. <b id="certId"></b></span>
+        </header>
+        <p class="cert-kicker">Certificate</p>
+        <h1 class="cert-title">of Completion</h1>
+        <p class="cert-lead">This certificate is proudly presented to</p>
+        <h2 class="cert-name" id="certName"></h2>
+        <p class="cert-lead">for successfully completing the course</p>
+        <h3 class="cert-course"><span id="certIcon" aria-hidden="true"></span> <span id="certCourse"></span></h3>
+        <p class="cert-meta" id="certLessons"></p>
+        <footer class="cert-foot">
+          <div class="cert-sign"><span class="cert-sign-val"><span class="cert-date-ico" aria-hidden="true">🗓️</span><time id="certTime"></time></span><span class="cert-rule"></span><small>Date of completion</small></div>
+          <svg class="cert-seal" viewBox="0 0 200 230" aria-hidden="true">
+            <defs>
+              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d77a"/><stop offset=".5" stop-color="#d4a237"/><stop offset="1" stop-color="#a87412"/></linearGradient>
+              <path id="ring" d="M100 100m-58 0a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/>
+            </defs>
+            <path d="M70 150 52 226l26-14 16 22 14-72z" fill="#ec2a5c"/><path d="M130 150l18 76-26-14-16 22-14-72z" fill="#c41f4c"/>
+            <polygon id="certSealEdge" fill="url(#gold)" stroke="#8a5f0e" stroke-width="2"/>
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#fff6d8" stroke-width="2"/>
+            <circle cx="100" cy="100" r="47" fill="#fffaf0" stroke="#8a5f0e" stroke-width="2"/>
+            <text font-family="Nunito,sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#5c3d05"><textPath href="#ring" startOffset="0" textLength="356" lengthAdjust="spacing">SEMICOLON · COURSE COMPLETE · </textPath></text>
+            <text x="100" y="128" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="78" fill="#23232b">;</text>
+          </svg>
+          <div class="cert-sign"><span class="cert-sign-val cert-script">Semicolon</span><span class="cert-rule"></span><small>Semicolon Learning Team</small></div>
+        </footer>
+      </div>
+    </article>
+  </div>
+  <p class="cert-tip" id="certTip" hidden>Tip: in the print window choose <b>Save as PDF</b>. The page is already set to A4 landscape.</p>
 </main>
+<script src="assets/js/data/catalog.js"></script>
 <script src="assets/js/data/curriculum.js"></script>
 <script src="assets/js/data/lessons/technology.js"></script>
 <script src="assets/js/data/lessons/soft-skills.js"></script>

@@ -16,14 +16,38 @@
 <script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
-<div class="top"><a href="index.html" class="lesson-brand"><img src="assets/images/semicolon-mark.svg" alt="">semicolon</a><div class="stats"><a href="login.html?next=learn.html" class="who" data-auth="signin">Sign in</a><span>🔥 <span id="st">0</span></span><span>⭐ <span id="xp">0</span> XP</span><button type="button" class="snd" id="snd" aria-label="Sound on. Turn sound off">🔊</button></div></div>
+<div class="learn-shell">
+<aside class="side-nav" aria-label="Learning menu">
+<a href="index.html" class="lesson-brand side-brand"><img src="assets/images/semicolon-mark.svg" alt="">semicolon</a>
+<nav>
+<a class="side-link on" href="learn.html" aria-current="page"><span aria-hidden="true">📚</span>Learn</a>
+<button type="button" class="side-link" data-open="all"><span aria-hidden="true">🧭</span>All courses</button>
+<button type="button" class="side-link" data-open="done"><span aria-hidden="true">🎓</span>Completed</button>
+<a class="side-link" href="profile.html"><span aria-hidden="true">👤</span>Profile</a>
+<a class="side-link" href="programs.html"><span aria-hidden="true">🗺️</span>Programs</a>
+<a class="side-link" href="index.html"><span aria-hidden="true">🏠</span>Home</a>
+</nav>
+</aside>
+<main class="learn-main">
+<div class="top"><a href="index.html" class="lesson-brand"><img src="assets/images/semicolon-mark.svg" alt="">semicolon</a><div class="stats"><a href="login.html?next=learn.html" class="who" data-auth="signin">Sign in</a><span class="stat-top" title="Day streak">🔥 <span id="st">0</span></span><span class="stat-top hearts-top" id="heartsTop" title="Hearts">❤️ <span id="hp">5</span><small class="hp-timer" id="hpTimer"></small></span><span class="stat-top" title="Total XP">⭐ <span id="xp">0</span><span class="xp-word"> XP</span></span><button type="button" class="snd" id="snd" aria-label="Sound on. Turn sound off">🔊</button></div></div>
 <div class="wrap">
 <div class="tabs" id="tabs" aria-label="Your courses"></div>
 <div class="hero" id="hero"><div class="hero-bot"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg><span id="heroIco" aria-hidden="true"></span></div><div class="hero-text"><h2 id="ct">Hi, I’m Bit!</h2><p id="cd"></p><div class="hero-meter" id="heroMeter" hidden><i><i id="heroFill"></i></i><small id="heroCount"></small></div></div></div>
 <div class="path" id="path"></div>
 </div>
+</main>
+<aside class="side-panel" aria-label="Your progress">
+<div class="sp-stats"><span title="Day streak">🔥 <b id="spStreak">0</b></span><span title="Hearts">❤️ <b id="spHearts">5</b></span><span title="Total XP">⭐ <b id="spXp">0</b></span></div>
+<a class="sp-card sp-me" href="profile.html"><span class="sp-avatar" id="spAvatar">🙂</span><span><b id="spName">Learner</b><small id="spLevel">Level 1</small></span><span class="sp-arrow" aria-hidden="true">›</span></a>
+<section class="sp-card"><div class="sp-head"><h3>Hearts <span class="sp-hp" id="spHpCount">5/5</span></h3><small class="sp-refill" id="spHeartNote">Full</small></div><div class="sp-hearts" id="spHeartRow"></div><p class="sp-note">Wrong answers cost a heart. One heart comes back every 5 minutes.</p></section>
+<section class="sp-card"><div class="sp-head"><h3>Daily goal</h3><small id="spGoalText">0 / 20 XP</small></div><div class="sp-meter"><i id="spGoalFill"></i></div><p class="sp-note" id="spGoalNote">Finish one new lesson to reach today’s goal.</p></section>
+<section class="sp-card"><div class="sp-head"><h3>My courses</h3><button type="button" class="sp-link" data-open="all">Add</button></div><div class="sp-list" id="spMine"></div></section>
+<section class="sp-card" id="spDoneCard"><div class="sp-head"><h3>Completed</h3><small id="spDoneCount">0</small></div><div class="sp-list" id="spDone"></div></section>
+</aside>
+</div>
+<div class="picker nohearts" id="noHearts" hidden><div class="pk-card" role="alertdialog" aria-modal="true" aria-labelledby="nhTitle" aria-describedby="nhText"><div class="nh-ico" aria-hidden="true">💔</div><h2 id="nhTitle">Out of hearts</h2><p id="nhText">Take a short break. Your next heart comes back in <b id="nhTime">5:00</b>.</p><div class="sp-hearts" id="nhRow"></div><button type="button" class="enroll-go" id="nhOk">OK, I’ll wait</button></div></div>
 <div class="picker" id="picker" hidden><div class="pk-card" role="dialog" aria-modal="true" aria-labelledby="pkTitle"><div class="pk-head"><h2 id="pkTitle">Pick a course</h2><button type="button" class="x" id="pkClose" aria-label="Close">✕</button></div><input type="search" class="pk-search" id="pkSearch" placeholder="Search courses: python, canva, physics…" aria-label="Search courses"><div class="pk-list" id="pkList"></div></div></div>
-<div class="play" id="play"><div class="ph"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i id="bar"></i></div><b class="b hearts" id="hearts"></b></div><div class="body" id="body"></div><div class="foot" id="foot"><div class="fi"><div class="fm" id="fm"></div><button class="go" id="go" disabled>CHECK</button></div></div></div>
+<div class="play" id="play"><div class="ph"><button class="x" id="quit" aria-label="Quit">✕</button><div class="bar"><i id="bar"></i></div><b class="b hearts" id="hearts" aria-live="polite"></b></div><div class="body" id="body"></div><div class="foot" id="foot"><div class="fi"><div class="fm" id="fm"></div><button class="go" id="go" disabled>CHECK</button></div></div></div>
 <script src="assets/js/core/session.js"></script>
 <script src="assets/js/pages/sound.js"></script>
 <script src="assets/js/data/catalog.js"></script>

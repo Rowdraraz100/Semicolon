@@ -39,6 +39,64 @@ function track(gain) {
   S.days[t] = (S.days[t] || 0) + gain;
 }
 
+// ---- Hearts: 5 at most, saved on this device. A wrong answer costs one; one comes back every 5 minutes. ----
+const HEART_KEY = "semicolon-hearts", MAX_HEARTS = 5, REFILL_MS = 5 * 60 * 1000;
+function readHearts() {
+  let h = null;
+  try { h = JSON.parse(localStorage.getItem(HEART_KEY)); } catch (e) {}
+  let n = Number.isInteger(h?.n) ? Math.max(0, Math.min(MAX_HEARTS, h.n)) : MAX_HEARTS;
+  let t = Number.isFinite(h?.t) ? Math.min(h.t, Date.now()) : Date.now();
+  if (n < MAX_HEARTS) {
+    const back = Math.floor((Date.now() - t) / REFILL_MS);
+    if (back > 0) { n = Math.min(MAX_HEARTS, n + back); t += back * REFILL_MS; }
+  }
+  if (n >= MAX_HEARTS) t = Date.now();
+  return { n, t };
+}
+function writeHearts(h) { try { localStorage.setItem(HEART_KEY, JSON.stringify(h)); } catch (e) {} }
+function loseHeart() {
+  const h = readHearts();
+  if (h.n === MAX_HEARTS) h.t = Date.now(); // the refill clock starts with the first lost heart
+  h.n = Math.max(0, h.n - 1);
+  writeHearts(h);
+  return h.n;
+}
+const heartWait = () => { const h = readHearts(); return h.n >= MAX_HEARTS ? 0 : Math.max(0, REFILL_MS - (Date.now() - h.t)); };
+const clock = ms => { const sec = Math.ceil(ms / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
+const heartRow = n => Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < n ? "full" : "lost"}" aria-hidden="true">${i < n ? "❤️" : "🤍"}</i>`).join("") + `<span class="sr-only">${n} of ${MAX_HEARTS} hearts</span>`;
+
+function drawHearts() {
+  const n = readHearts().n, wait = heartWait();
+  $("hp").textContent = n; $("spHearts").textContent = n;
+  $("heartsTop").classList.toggle("empty", !n);
+  $("heartsTop").title = n < MAX_HEARTS ? `${n} hearts · next in ${clock(wait)}` : "Hearts full";
+  // How many hearts you have, and a live 5-minute countdown to the next one.
+  const next = n < MAX_HEARTS ? clock(wait) : "";
+  $("hpTimer").textContent = next;
+  $("spHpCount").textContent = `${n}/${MAX_HEARTS}`;
+  $("spHeartRow").innerHTML = heartRow(n);
+  $("spHeartNote").textContent = next ? `⏱️ +1 in ${next}` : "Full ✓";
+  $("spHeartNote").classList.toggle("ticking", !!next);
+  const inLesson = $("hearts").querySelector(".hp-wait");
+  if (inLesson) { inLesson.textContent = next ? `+1 in ${next}` : ""; $("hearts").querySelector(".hp-num").textContent = n; }
+  if (!$("noHearts").hidden) {
+    $("nhRow").innerHTML = heartRow(n);
+    $("nhTime").textContent = clock(wait);
+    if (n > 0) closeNoHearts();
+  }
+}
+setInterval(drawHearts, 1000);
+window.addEventListener("storage", e => { if (e.key === HEART_KEY) drawHearts(); });
+
+function openNoHearts() {
+  $("noHearts").hidden = false;
+  drawHearts();
+  $("nhOk").focus();
+}
+function closeNoHearts() { $("noHearts").hidden = true; }
+$("nhOk").onclick = closeNoHearts;
+$("noHearts").addEventListener("click", e => { if (e.target === $("noHearts")) closeNoHearts(); });
+
 // Cloud save (assets/js/core/sync.js) merged in progress from the account: reload it and redraw.
 function refreshProgress() {
   const next = readProgress();
@@ -66,38 +124,90 @@ function choose(k) {
 window.addEventListener("hashchange", () => { const k = fromHash(); if (k && k !== cur) { $("play").classList.remove("show"); choose(k); scrollTo(0, 0); } });
 
 // ---- Top bar, course tabs and picker ----
-function head() { $("xp").textContent = S.xp; $("st").textContent = liveStreak(); }
+function head() {
+  $("xp").textContent = S.xp; $("st").textContent = liveStreak();
+  $("spXp").textContent = S.xp; $("spStreak").textContent = liveStreak();
+  drawHearts();
+}
 
+// ---- Right-hand panel (desktop): you, hearts, daily goal, your courses, completed courses ----
+const XP_PER_LEVEL = 50, DAILY_GOAL = 20;
+function panel() {
+  let me = null;
+  try { me = JSON.parse(localStorage.getItem("semicolon-user")); } catch (e) {}
+  const name = me?.name || "Learner";
+  $("spName").textContent = name;
+  $("spAvatar").innerHTML = me?.photo ? `<img src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer">`
+    : esc(name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "🙂");
+  const level = Math.floor(S.xp / XP_PER_LEVEL) + 1;
+  $("spLevel").textContent = `Level ${level} · ${XP_PER_LEVEL - S.xp % XP_PER_LEVEL} XP to next`;
+
+  const today = S.days[dayKey()] || 0;
+  $("spGoalText").textContent = `${Math.min(today, DAILY_GOAL)} / ${DAILY_GOAL} XP`;
+  $("spGoalFill").style.width = Math.min(1, today / DAILY_GOAL) * 100 + "%";
+  $("spGoalNote").textContent = today >= DAILY_GOAL ? "Goal reached! 🎉 See you tomorrow." : "Finish one new lesson to reach today’s goal.";
+
+  const row = (c, done) => `<button type="button" class="sp-course${c.key === cur ? " on" : ""}" data-k="${c.key}" style="--c:${c.color}">` +
+    `<span class="sp-ico">${c.icon}</span><span><b>${esc(c.name)}</b>` +
+    (done ? `<small>Completed ${esc(new Date((S.completed[c.key] || dayKey()) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</small>`
+      : `<i class="sp-bar"><i style="width:${doneIn(c.key) / c.L.length * 100}%"></i></i>`) +
+    `</span><small class="sp-count">${done ? "🎓" : doneIn(c.key) + "/" + c.L.length}</small></button>`;
+  const mine = inProgress(), done = completedCourses();
+  $("spMine").innerHTML = mine.map(c => row(c, false)).join("") || `<p class="sp-note">No courses yet. Enroll in one to start your path.</p>`;
+  $("spDone").innerHTML = done.map(c => row(c, true) + `<a class="sp-cert" href="certificate.html#${c.slug}">View certificate</a>`).join("")
+    || `<p class="sp-note">Finish every lesson in a course to earn your first certificate. 🎓</p>`;
+  $("spDoneCount").textContent = done.length;
+  document.querySelectorAll(".side-panel [data-k]").forEach(b => b.onclick = () => { choose(b.dataset.k); scrollTo(0, 0); });
+}
+
+// Tabs list only the courses you are enrolled in and still learning; finished ones move to Completed.
+const inProgress = () => COURSES.filter(c => isEnrolled(c.key) && !isComplete(c.key));
+const completedCourses = () => COURSES.filter(c => isComplete(c.key));
 function tabs() {
-  const mine = COURSES.filter(c => c.key === cur || isEnrolled(c.key));
+  const mine = inProgress(), done = completedCourses().length;
   $("tabs").innerHTML = mine.map(c => {
     const n = doneIn(c.key), L = c.L.length;
     return `<button type="button" class="tab${c.key === cur ? " on" : ""}" data-k="${c.key}" aria-pressed="${c.key === cur}" style="--c:${c.color}">` +
       `<span class="tab-ico">${c.icon}</span><span class="tab-name">${esc(c.name)}</span>` +
-      `<small>${isComplete(c.key) ? "🎓" : n + "/" + L}</small></button>`;
-  }).join("") + `<button type="button" class="tab more" id="more" aria-haspopup="dialog">＋ All courses</button>`;
+      `<small>${n}/${L}</small></button>`;
+  }).join("") +
+    (done ? `<button type="button" class="tab done-tab${isComplete(cur) ? " on" : ""}" data-open="done" aria-haspopup="dialog">🎓 Completed <small>${done}</small></button>` : "") +
+    `<button type="button" class="tab more" id="more" data-open="all" aria-haspopup="dialog">＋ All courses</button>`;
   $("tabs").querySelectorAll("[data-k]").forEach(b => b.onclick = () => choose(b.dataset.k));
-  $("more").onclick = openPicker;
   const on = $("tabs").querySelector(".on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
-function openPicker() {
+let pickerFrom = null;
+function openPicker(mode) {
+  pickerFrom = document.activeElement;
   const q = $("pkSearch").value = "";
+  $("pkTitle").textContent = mode === "done" ? "Completed courses" : "Pick a course";
   drawPicker(q);
   $("picker").hidden = false;
   document.body.style.overflow = "hidden";
-  setTimeout(() => $("pkSearch").focus(), 30);
+  setTimeout(() => {
+    const target = mode === "done" && $("pkDone");
+    if (target) { target.scrollIntoView({ block: "start" }); target.querySelector("a,button")?.focus(); }
+    else $("pkSearch").focus();
+  }, 30);
 }
-function closePicker() { $("picker").hidden = true; document.body.style.overflow = ""; $("more")?.focus(); }
+function closePicker() { $("picker").hidden = true; document.body.style.overflow = ""; pickerFrom?.focus?.(); }
+// Any [data-open] button opens the picker: "all" courses or the "done" (completed) list.
+document.addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) openPicker(b.dataset.open); });
 function drawPicker(q) {
   q = q.trim().toLowerCase();
   let html = "";
+  const done = completedCourses().filter(c => !q || (c.name + " " + c.blurb).toLowerCase().includes(q));
+  if (done.length) html += `<section id="pkDone"><h3><span>🎓</span>Completed</h3><div class="pk-grid">` + done.map(c =>
+    `<div class="pk-course pk-done" style="--c:${c.color}"><span class="pk-ico">${c.icon}</span><b>${esc(c.name)}</b>` +
+    `<small>Completed ${esc(new Date((S.completed[c.key] || dayKey()) + "T12:00").toLocaleDateString(undefined, { dateStyle: "medium" }))}</small>` +
+    `<span class="pk-actions"><a href="certificate.html#${c.slug}">🎓 Certificate</a><button type="button" data-k="${c.key}">Review</button></span></div>`).join("") + `</div></section>`;
   for (const w of WORLDS) {
     const list = COURSES.filter(c => c.world === w.id && (!q || (c.name + " " + c.blurb).toLowerCase().includes(q)));
     if (!list.length) continue;
     html += `<section><h3><span>${w.icon}</span>${esc(w.name)}</h3><div class="pk-grid">` + list.map(c => {
-      const n = doneIn(c.key), L = c.L.length, st = isComplete(c.key) ? "🎓 Complete" : isEnrolled(c.key) ? `${n} of ${L} done` : "New";
+      const n = doneIn(c.key), L = c.L.length, st = isComplete(c.key) ? "🎓 Complete" : isEnrolled(c.key) ? `${n} of ${L} done` : `New · ${L} lessons`;
       return `<button type="button" class="pk-course${c.key === cur ? " on" : ""}" data-k="${c.key}" style="--c:${c.color}">` +
         `<span class="pk-ico">${c.icon}</span><b>${esc(c.name)}</b><small>${st}</small>` +
         `<i class="pk-meter"><i style="width:${n / L * 100}%"></i></i></button>`;
@@ -161,6 +271,7 @@ function render() {
   head();
   const c = byKey[cur];
   tabs();
+  panel();
   $("hero").style.setProperty("--c", c.color);
   $("heroIco").textContent = c.icon;
   $("ct").textContent = c.name;
@@ -183,12 +294,26 @@ function trophy(c, won) {
 
 // ---- Playing a lesson ----
 const snd = n => window.SemicolonSound && SemicolonSound.play(n); // assets/js/pages/sound.js
-let lesson, idx, hearts, sel, pick, state;
+let lesson, idx, sel, pick, state;
+// The lesson plays a queue of step numbers. A wrong answer goes back to the end of the queue,
+// so every mistake is answered again before the lesson is complete.
+let lessonIndex, queue, cleared, retried;
 
-let lessonIndex;
-function open(i) { lesson = byKey[cur].L[i]; lessonIndex = i; idx = 0; hearts = 3; $("play").classList.add("show"); step(); $("quit").focus(); }
+function open(i) {
+  if (readHearts().n <= 0) return openNoHearts();
+  lesson = byKey[cur].L[i]; lessonIndex = i;
+  queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
+  $("play").classList.add("show"); step(); $("quit").focus();
+}
 function closePlay() { $("play").classList.remove("show"); render(); }
-const hr = () => $("hearts").textContent = "❤️".repeat(hearts) + "🖤".repeat(3 - hearts);
+function hr(lost) {
+  const n = readHearts().n;
+  $("hearts").innerHTML = `<span class="hp-ico" aria-hidden="true">${n ? "❤️" : "💔"}</span><span class="hp-num">${n}</span><span class="sr-only"> of ${MAX_HEARTS} hearts left</span><small class="hp-wait">${n < MAX_HEARTS ? "+1 in " + clock(heartWait()) : ""}</small>` +
+    (lost ? `<span class="hp-lost" aria-hidden="true">−1</span>` : "");
+  $("hearts").classList.toggle("hit", !!lost);
+  if (lost) { void $("hearts").offsetWidth; $("hearts").classList.add("hit"); }
+  drawHearts();
+}
 function foot(cls, msg, sub, btn, dis) {
   $("foot").className = "foot " + cls;
   $("fm").innerHTML = msg ? msg + "<small>" + esc(sub || "") + "</small>" : "";
@@ -197,16 +322,19 @@ function foot(cls, msg, sub, btn, dis) {
 
 function step() {
   hr(); state = "ask"; sel = null; pick = [];
+  idx = queue[0];
   const c = byKey[cur], s = lesson.s[idx], B = $("body");
-  $("bar").style.width = idx / lesson.s.length * 100 + "%";
+  $("bar").style.width = cleared / lesson.s.length * 100 + "%";
   B.classList.toggle("words", !c.code);
+  // Questions you got wrong come back at the end, marked like this.
+  const again = retried.has(idx) ? `<p class="again"><span aria-hidden="true">🔁</span> Previous mistake: try it again</p>` : "";
   if (s.t === "teach") {
     const ex = s.c ? (c.code ? `<pre>${esc(s.c)}</pre>` : `<div class="ex"><span>Example</span>${esc(s.c)}</div>`) : "";
     B.innerHTML = `<div class="say">${BOT}<div class="bub">${esc(s.h)}</div></div><p class="teach">${esc(s.b)}</p>${ex}`;
     foot("", "", "", "GOT IT!"); state = "teach";
   } else if (s.t === "mc") {
     // Options are shuffled; data-i keeps each option's original index.
-    B.innerHTML = `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
+    B.innerHTML = again + `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
     foot("", "", "", "CHECK", 1);
     B.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       if (state !== "ask") return;
@@ -215,13 +343,14 @@ function step() {
       $("go").disabled = false;
     });
   } else if (s.t === "type") {
-    B.innerHTML = `<h2>${esc(s.q)}</h2><pre>${esc(s.a)}</pre><label for="typeAnswer">Your answer</label>
+    B.innerHTML = again + `<h2>${esc(s.q)}</h2><pre>${esc(s.a)}</pre><label for="typeAnswer">Your answer</label>
       <input id="typeAnswer" class="type-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">`;
     foot("", "", "", "CHECK", 1);
-    $("typeAnswer").oninput = e => { sel = e.target.value; $("go").disabled = !sel; };
+    $("typeAnswer").oninput = e => { sel = e.target.value; $("go").disabled = !sel.trim(); };
     $("typeAnswer").onkeydown = e => { if (e.key === "Enter" && state === "ask" && sel) check(); };
+    $("typeAnswer").focus();
   } else {
-    B.innerHTML = `<h2>${esc(s.q)}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${shuffle(s.k).map(k => `<button class="chip">${esc(k)}</button>`).join("")}</div>`;
+    B.innerHTML = again + `<h2>${esc(s.q)}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${shuffle(s.k).map(k => `<button class="chip">${esc(k)}</button>`).join("")}</div>`;
     foot("", "", "", "CHECK", 1);
     B.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => {
       if (state !== "ask") return;
@@ -241,35 +370,35 @@ function check() {
     ok = sel === s.a;
     document.querySelectorAll(".opt").forEach(b => { const i = +b.dataset.i; if (i === s.a) b.classList.add("ok"); else if (i === sel) b.classList.add("no"); });
   } else if (s.t === "type") {
-    ok = sel === s.a;
+    ok = sel.trim() === s.a;
     $("typeAnswer").readOnly = true;
   } else {
     const got = pick.map(b => b.textContent);
     ok = Array.isArray(s.a) ? got.join("\u0001") === s.a.join("\u0001") : got.join("") === s.a;
   }
   snd(ok ? "correct" : "wrong");
-  if (ok) { state = "right"; return foot("ok", "Nice! 🎉", s.e || "", "CONTINUE"); }
-  hearts--; hr();
+  if (ok) { state = "right"; return foot("ok", retried.has(idx) ? "You got it this time! 💪" : "Nice! 🎉", s.e || "", "CONTINUE"); }
+  // Wrong: lose a heart (saved, so leaving the lesson doesn't bring it back) and see this one again later.
+  const left = loseHeart();
+  retried.add(idx);
+  hr(true);
   const answer = s.t === "mc" ? s.e : "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a);
-  if (hearts > 0) { state = "wrong"; foot("no", "Oops, try the next one!", answer, "GOT IT"); }
-  else { state = "out"; foot("no", "Out of hearts 💔", answer, "BACK TO MAP"); }
+  if (left > 0) { state = "wrong"; foot("no", `Not quite. −1 ❤️ (${left} left)`, answer + " You’ll get another try at the end.", "GOT IT"); }
+  else { state = "out"; foot("no", "Out of hearts 💔", `${answer} Next heart in ${clock(heartWait())}.`, "BACK TO MAP"); }
 }
 
-function advance() {
-  idx++;
-  if (idx < lesson.s.length) return step();
-  // Don't award completion for a single-question lesson with no correct answers.
-  if (hearts === 3 - lesson.s.filter(s => s.t !== "teach").length) {
-    state = "out";
-    return foot("no", "Try this lesson again", "Get at least one answer right to finish the lesson.", "BACK TO MAP");
-  }
+function advance(wrong) {
+  const k = queue.shift();
+  if (wrong) queue.push(k); else cleared++;
+  if (queue.length) return step();
   finish();
 }
 
 $("go").onclick = () => {
   if (state === "teach") { snd("step"); return advance(); }
   if (state === "ask") return check();
-  if (state === "right" || state === "wrong") return advance();
+  if (state === "right") return advance();
+  if (state === "wrong") return advance(true);
   if (state === "out" || state === "end") return closePlay();
 };
 
@@ -285,12 +414,15 @@ function finish() {
     S.completed[cur] = dayKey();
     S.bonuses[cur] = S.completed[cur];
   }
+  // Badge records: a lesson with no mistakes, and mistakes fixed on the retry.
+  if (!retried.size) S.stats.perfect++;
+  S.stats.fixed += retried.size;
   const gain = (first ? LESSON_XP : REPLAY_XP) + (justCompleted ? COURSE_XP : 0);
   track(gain); save(); head();
   $("body").innerHTML = justCompleted
     ? `<div class="win">${BOT}<h2>Course complete! 🎓</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div><p class="win-sub">${LESSON_XP} lesson XP + ${COURSE_XP} course bonus</p>` +
       `<p><a class="cert-go" href="certificate.html#${c.slug}">🎓 Get your certificate</a></p></div>`
-    : `<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${"❤️".repeat(hearts)} hearts left</p></div>`;
+    : `<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${readHearts().n} ❤️ left${retried.size ? ` · ${retried.size} mistake${retried.size === 1 ? "" : "s"} fixed` : " · no mistakes!"}</p></div>`;
   foot("ok", justCompleted ? "Amazing work!" : "Great job!", justCompleted ? "Your certificate is ready" : "See you on the next stop", "BACK TO MAP");
   state = "end";
   confetti();

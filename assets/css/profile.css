@@ -239,3 +239,12 @@
 .pf-stops{grid-template-columns:repeat(auto-fit,minmax(min(100%,70px),1fr));row-gap:14px}
 .pf-stops::before{display:none}
 .pf-stop small{overflow-wrap:anywhere}
+/* Badge filter and groups */
+.pf-badge-filter{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
+.pf-badge-filter button{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:2px solid var(--ink);border-radius:99px;background:var(--surface);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;transition:transform .15s}
+.pf-badge-filter button:hover{transform:translateY(-2px)}
+.pf-badge-filter button small{padding:0 7px;border-radius:99px;background:var(--bg);font-size:12px}
+.pf-badge-filter button[aria-pressed=true]{background:var(--yellow);color:#23232b;box-shadow:3px 3px 0 var(--ink)}
+.pf-badge-filter button[aria-pressed=true] small{background:#fff}
+.pf-badge-group{display:block;font:800 11px Nunito,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.pf-badge-empty{grid-column:1/-1;margin:0;padding:24px;text-align:center;color:var(--muted);border:2px dashed var(--ink);border-radius:18px}

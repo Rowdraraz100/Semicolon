@@ -17,7 +17,7 @@ const awardsXP = (done, bonuses) => Object.values(done).reduce((sum, n) => sum +
   + Object.keys(bonuses).length * COURSE_XP;
 
 export function cleanProgress(value) {
-  const { xp, baseXp, done, streak, best, last, days, enrolled, completed, bonuses } = value || {};
+  const { xp, baseXp, done, streak, best, last, days, enrolled, completed, bonuses, stats } = value || {};
   const lessonCounts = countMap(done);
   const courseBonuses = dateMap(bonuses);
   const awards = awardsXP(lessonCounts, courseBonuses);
@@ -26,7 +26,9 @@ export function cleanProgress(value) {
   return {
     xp: base + awards, baseXp: base, done: lessonCounts,
     streak: count(streak), best: count(best), last: validDay(last) ? last : "",
-    days: countMap(days), enrolled: dateMap(enrolled), completed: dateMap(completed), bonuses: courseBonuses
+    days: countMap(days), enrolled: dateMap(enrolled), completed: dateMap(completed), bonuses: courseBonuses,
+    // Lesson records for badges: perfect = lessons finished with no mistakes, fixed = mistakes answered right on the retry.
+    stats: { perfect: 0, fixed: 0, ...countMap(stats) }
   };
 }
 
@@ -59,7 +61,8 @@ export function mergeProgress(left, right) {
     days: combine(a.days, b.days, max),
     enrolled: combine(a.enrolled, b.enrolled, earliest),
     completed: combine(a.completed, b.completed, earliest),
-    bonuses: combine(a.bonuses, b.bonuses, earliest)
+    bonuses: combine(a.bonuses, b.bonuses, earliest),
+    stats: combine(a.stats, b.stats, max)
   });
 }
 

@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
 .tab{padding:12px;border-radius:18px;border:2px solid var(--line);background:var(--surface);font:700 18px "Baloo 2"}
 .tab.on{background:var(--yellow);color:#23232b;box-shadow:4px 4px 0 var(--line)}
-.hero{display:flex;gap:14px;align-items:center;background:var(--yellow);color:#23232b;border:2px solid #23232b;border-radius:24px;box-shadow:6px 6px 0 #23232b;padding:16px 18px;margin-bottom:32px}
+.hero{display:flex;gap:14px;align-items:center;background:var(--c,var(--yellow));color:#23232b;border:2px solid #23232b;border-radius:24px;box-shadow:6px 6px 0 #23232b;padding:16px 18px;margin-bottom:32px}
 .hero svg{width:74px;flex:none}.hero h2{font-size:24px}.hero p{margin:2px 0 0;font-weight:600;font-size:15px}
 .path{display:flex;flex-direction:column;align-items:center;gap:26px}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -136,3 +136,94 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
   .module summary{padding-inline:10px;gap:7px}
   .module summary strong{font-size:18px}
 }
+
+/* ---- Hearts (top bar, lesson header, panel, out-of-hearts dialog) ---- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.stat-top{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.hearts-top{color:var(--red)}
+.hearts-top.empty{color:var(--muted)}
+.hearts{position:relative;display:inline-flex;align-items:center;gap:5px;font:800 22px "Baloo 2",sans-serif;color:var(--red);min-width:52px;justify-content:flex-end}
+.hearts .hp-ico{font-size:24px;line-height:1}
+.hearts.hit .hp-ico{animation:heart-hit .55s ease}
+.hp-lost{position:absolute;right:-4px;top:-6px;font:800 16px "Baloo 2",sans-serif;color:var(--red);animation:heart-float 1s ease forwards;pointer-events:none}
+@keyframes heart-hit{0%,100%{transform:scale(1)}30%{transform:scale(1.35) rotate(-10deg)}60%{transform:scale(.85) rotate(8deg)}}
+@keyframes heart-float{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.sp-hearts{display:flex;gap:6px;font-size:22px;line-height:1}
+.sp-hearts i{font-style:normal;transition:transform .2s}
+.sp-hearts i.lost{opacity:.45;filter:grayscale(1)}
+.again{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 12px;border-radius:99px;background:#ffe9b3;color:#7a4b00;font:800 14px Nunito,sans-serif;border:2px solid #f9a912}
+.teach{font-size:18px;font-weight:600;margin:18px 0 0}
+.win-sub{font-size:18px;color:var(--muted)}
+.nohearts .pk-card{max-width:400px;text-align:center;align-items:center;padding:26px 22px}
+.nh-ico{font-size:54px;animation:heart-hit 1s ease}
+.nohearts p{margin:0;color:var(--muted)}
+.nohearts p b{color:var(--ink)}
+.nohearts .sp-hearts{justify-content:center;font-size:26px}
+
+/* ---- Completed courses in the picker and tabs ---- */
+.done-tab{background:var(--surface)}
+.done-tab.on{background:#7fe3dc;color:#23232b}
+.pk-done{cursor:default}
+.pk-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pk-actions a,.pk-actions button{padding:3px 10px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:800 13px Nunito,sans-serif;text-decoration:none}
+.pk-actions a{background:var(--yellow);color:#23232b;border-color:#23232b}
+.pk-empty{color:var(--muted);text-align:center}
+
+/* ---- Desktop: menu on the left, path in the middle, progress panel on the right ---- */
+.side-nav,.side-panel{display:none}
+@media (min-width:1100px){
+  .learn-shell{display:grid;grid-template-columns:230px minmax(0,1fr) 330px;gap:clamp(20px,3vw,48px);max-width:1440px;margin:0 auto;padding:0 clamp(16px,2vw,32px)}
+  .learn-main{min-width:0;max-width:680px;width:100%;justify-self:center}
+  .learn-main .top,.learn-main .wrap{max-width:none;padding-inline:0}
+  .learn-main .top .lesson-brand,.learn-main .top .stat-top{display:none}
+  .learn-main .top{justify-content:flex-end}
+  .side-nav,.side-panel{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 0 28px;scrollbar-width:thin}
+  .side-nav{gap:26px;border-right:2px solid color-mix(in srgb,var(--line) 18%,transparent);padding-right:18px}
+  .side-brand{text-decoration:none;color:var(--ink);font:800 28px "Baloo 2",sans-serif;padding:4px 12px}
+  .side-nav nav{display:grid;gap:6px}
+  .side-link{display:flex;align-items:center;gap:14px;width:100%;padding:11px 14px;border:2px solid transparent;border-radius:14px;background:none;color:var(--ink);text-decoration:none;text-align:left;font:800 16px Nunito,sans-serif;letter-spacing:.3px;transition:background .15s,border-color .15s,transform .15s}
+  .side-link span{font-size:24px;width:30px;text-align:center}
+  .side-link:hover{background:var(--surface);transform:translateX(3px)}
+  .side-link.on{border-color:var(--line);background:var(--surface);box-shadow:3px 3px 0 var(--line)}
+  .side-panel{gap:16px}
+  .sp-stats{display:flex;justify-content:space-between;gap:10px;padding:8px 4px;font:800 19px "Baloo 2",sans-serif}
+  .sp-stats span{display:inline-flex;align-items:center;gap:6px}
+  .sp-stats span:nth-child(2){color:var(--red)}
+  .sp-card{display:grid;gap:10px;padding:16px;border:2px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);text-decoration:none}
+  .sp-me{grid-template-columns:auto 1fr auto;align-items:center;gap:12px;transition:transform .15s,box-shadow .15s}
+  .sp-me:hover{transform:translateY(-2px);box-shadow:4px 4px 0 var(--line)}
+  .sp-me b{display:block;font:800 17px "Baloo 2",sans-serif}
+  .sp-me small,.sp-head small,.sp-note{color:var(--muted);font-size:13px}
+  .sp-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--yellow);color:#23232b;border:2px solid var(--line);font:800 16px "Baloo 2",sans-serif}
+  .sp-avatar img{width:100%;height:100%;object-fit:cover}
+  .sp-arrow{font-size:26px;color:var(--muted)}
+  .sp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sp-head h3{font-size:19px}
+  .sp-note{margin:0;font-weight:600}
+  .sp-meter,.sp-bar{display:block;height:12px;border-radius:99px;background:var(--bg);border:2px solid var(--line);overflow:hidden}
+  .sp-meter i,.sp-bar i{display:block;height:100%;background:var(--yellow);border-radius:99px;transition:width .5s}
+  .sp-bar{height:8px;border-width:1px;margin-top:4px}
+  .sp-bar i{background:var(--green)}
+  .sp-link{border:0;background:none;color:#1cb0f6;font:800 13px Nunito,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:0}
+  .sp-list{display:grid;gap:8px}
+  .sp-course{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;padding:8px 10px;border:2px solid transparent;border-radius:12px;background:var(--bg);text-align:left}
+  .sp-course:hover{border-color:var(--line)}
+  .sp-course.on{border-color:var(--line);background:color-mix(in srgb,var(--c) 30%,var(--bg))}
+  .sp-course b{display:block;font:800 14px Nunito,sans-serif;line-height:1.2}
+  .sp-course small{color:var(--muted);font-size:12px}
+  .sp-ico{font-size:22px}
+  .sp-count{font:800 12px Nunito,sans-serif}
+  .sp-cert{justify-self:end;margin-top:-4px;font:800 12px Nunito,sans-serif;color:#1cb0f6;text-decoration:none}
+  .sp-cert:hover{text-decoration:underline}
+}
+@media (min-width:1100px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .again{background:#3b2f14;color:#ffd27a}}
+/* Live heart refill timer */
+.hp-timer{font:800 12px Nunito,sans-serif;color:var(--muted);margin-left:2px}
+.hp-timer:empty{display:none}
+.hearts .hp-wait{font:800 12px Nunito,sans-serif;color:var(--muted);white-space:nowrap}
+.hearts .hp-wait:empty{display:none}
+.sp-hp{margin-left:6px;font:800 15px Nunito,sans-serif;color:var(--red)}
+.sp-refill.ticking{color:var(--red);font-weight:800;font-variant-numeric:tabular-nums}
+.hp-timer,.hearts .hp-wait{font-variant-numeric:tabular-nums}
+@media (max-width:440px){.xp-word{display:none}}
+@media (max-width:400px){.top .lesson-brand{font-size:0!important;gap:0}}

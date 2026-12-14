@@ -21,17 +21,52 @@
 </nav></header>
 <main class="page-main"><div class="page-content">
 <div class="page-heading"><span class="bar"></span><h1>A simple path from curious to confident.</h1><p>Learn a concept, practice it, and use what you know to make something of your own.</p></div>
-<div class="page-grid page-steps">
-<article class="page-card"><span class="icon">📖</span><h2>Learn</h2><p>Understand a new idea through a short, friendly lesson.</p></article>
-<article class="page-card"><span class="icon">⌨️</span><h2>Practice</h2><p>Try it out with small exercises, puzzles and real-life tasks.</p></article>
-<article class="page-card"><span class="icon">🎮</span><h2>Play</h2><p>Use quizzes and activities to strengthen what you have learned.</p></article>
-<article class="page-card"><span class="icon">🚀</span><h2>Create</h2><p>Put the pieces together in projects you can share and build on.</p></article>
+<section class="hiw-steps" aria-label="The four steps">
+<div class="hiw-tabs" role="tablist" aria-label="Steps">
+<button type="button" role="tab" id="hiwTab0" aria-controls="hiwPanel" aria-selected="true" style="--c:#f9a912"><span aria-hidden="true">📖</span><b>Learn</b><small>Step 1</small></button>
+<button type="button" role="tab" id="hiwTab1" aria-controls="hiwPanel" aria-selected="false" tabindex="-1" style="--c:#ff9bb3"><span aria-hidden="true">⌨️</span><b>Practice</b><small>Step 2</small></button>
+<button type="button" role="tab" id="hiwTab2" aria-controls="hiwPanel" aria-selected="false" tabindex="-1" style="--c:#b9a3ff"><span aria-hidden="true">🎮</span><b>Play</b><small>Step 3</small></button>
+<button type="button" role="tab" id="hiwTab3" aria-controls="hiwPanel" aria-selected="false" tabindex="-1" style="--c:#7fe3dc"><span aria-hidden="true">🚀</span><b>Create</b><small>Step 4</small></button>
+<i class="hiw-timer" id="hiwTimer" aria-hidden="true"></i>
 </div>
-<section class="page-panel"><h2>Your progress, one lesson at a time</h2><p>Pick any topic, unlock more lessons as you go, and return whenever you are ready for the next step. There is no need to rush—learning is self-paced.</p><a class="btn yellow" href="programs.html">Choose a topic</a></section>
+<div class="hiw-panel" id="hiwPanel" role="tabpanel" aria-labelledby="hiwTab0" tabindex="0"></div>
+</section>
+
+<section class="hiw-try" aria-labelledby="tryTitle">
+<div class="hiw-try-head"><div><span class="hiw-kicker">Try it now · no sign-in</span><h2 id="tryTitle">A 60-second sample lesson</h2><p>Three quick questions from three different worlds. Get one wrong? It comes back at the end, just like in real lessons.</p></div>
+<div class="hiw-try-stats" aria-live="polite"><span class="hiw-hearts" id="tryHearts" title="Hearts">❤️ 3</span><span id="tryXp">⭐ 0 XP</span></div></div>
+<div class="hiw-bar"><i id="tryBar"></i></div>
+<div class="hiw-quiz" id="tryQuiz"></div>
+</section>
+
+<section class="hiw-journey" aria-labelledby="journeyTitle">
+<h2 id="journeyTitle">From first tap to certificate</h2>
+<ol class="hiw-road">
+<li style="--c:#f9a912"><span aria-hidden="true">🧭</span><b>Pick a course</b><small>24 courses across 4 worlds: tech, soft skills, everyday tools and school subjects.</small></li>
+<li style="--c:#ff9bb3"><span aria-hidden="true">✍️</span><b>Enroll for free</b><small>Sign in once and your progress is saved to your account on every device.</small></li>
+<li style="--c:#b9a3ff"><span aria-hidden="true">🧩</span><b>Clear the modules</b><small>Short lessons unlock one by one. Each finished lesson gives +20 XP.</small></li>
+<li style="--c:#7fe3dc"><span aria-hidden="true">🔥</span><b>Keep your streak</b><small>Learn a little every day, hit your daily goal and collect badges.</small></li>
+<li style="--c:#ffd24d"><span aria-hidden="true">🎓</span><b>Earn a certificate</b><small>Finish every lesson for +100 XP and an A4 certificate you can download.</small></li>
+</ol>
+</section>
+
+<section class="hiw-faq" aria-labelledby="faqTitle">
+<h2 id="faqTitle">Questions learners ask</h2>
+<details name="faq" open><summary>Is Semicolon free?</summary><p>Yes. Every course, lesson and certificate is free.</p></details>
+<details name="faq"><summary>Do I need an account?</summary><p>You can explore the site and try the sample lesson above without one. To enroll in courses and save your progress, sign in with Google, Facebook or GitHub.</p></details>
+<details name="faq"><summary>How do hearts work?</summary><p>You have 5 hearts. Each wrong answer costs one. Hearts come back on their own: one every 5 minutes, up to 5. Leaving a lesson doesn’t refill them.</p></details>
+<details name="faq"><summary>What happens when I get an answer wrong?</summary><p>You see the right answer straight away, and the same question comes back at the end of the lesson so you can get it right.</p></details>
+<details name="faq"><summary>How do I get a certificate?</summary><p>Finish every lesson in a course. Your certificate appears in <b>Completed</b> on the lessons page and on your profile, ready to download as an A4 PDF.</p></details>
+<details name="faq"><summary>Can I learn on my phone?</summary><p>Yes. Semicolon works on phones, tablets and computers, and your progress follows you when you sign in.</p></details>
+</section>
+
+<section class="page-panel"><h2>Your progress, one lesson at a time</h2><p>Pick any topic, unlock more lessons as you go, and return whenever you are ready for the next step. There is no need to rush: learning is self-paced.</p><a class="btn yellow" href="programs.html">Choose a topic</a></section>
 </div></main>
 <footer id="site-footer"><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span></div></div></footer>
 </div>
 <script src="assets/js/core/site.js"></script>
+<script src="assets/js/pages/sound.js"></script>
+<script src="assets/js/pages/how-it-works.js"></script>
 <script src="assets/js/core/footer.js"></script>
 <script src="assets/js/core/session.js"></script>
 <script type="module" src="assets/js/core/auth.js"></script>
