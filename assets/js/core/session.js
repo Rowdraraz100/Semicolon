@@ -42,6 +42,24 @@
     return link;
   }
 
+  function learningLink() {
+    const link = document.createElement("a");
+    link.href = "learn.html";
+    link.textContent = "My Learning";
+    link.setAttribute("data-member-only", "");
+    if (location.pathname.endsWith("/learn.html")) link.setAttribute("aria-current", "page");
+    return link;
+  }
+
+  function profileShortcut(u) {
+    const link = profileLink();
+    link.className = "user-shortcut";
+    link.dataset.auth = "user";
+    link.setAttribute("aria-label", "My profile");
+    link.replaceChildren(avatar(u));
+    return link;
+  }
+
   function signOutButton(onClick) {
     const out = document.createElement("button");
     out.type = "button";
@@ -72,7 +90,7 @@
     link.replaceChildren(avatar(u), name);
     const menu = document.createElement("div");
     menu.className = "user-menu";
-    menu.append(profileLink(), signOutButton(() => { details.open = false; }));
+    menu.append(profileLink(), learningLink(), signOutButton(() => { details.open = false; }));
     details.append(trigger, menu);
     wrap.append(link, details);
     details.addEventListener("keydown", e => {
@@ -85,15 +103,18 @@
     return wrap;
   }
 
-  function mobileAccount(u) {
+  function mobileAccount(u, hasProfileLink) {
     const group = document.createElement("div");
     group.className = "mobile-account";
     group.dataset.auth = "user";
-    const profile = profileLink();
-    const name = document.createElement("small");
-    name.textContent = u.name;
-    profile.append(name);
-    group.append(profile, signOutButton());
+    if (!hasProfileLink) {
+      const profile = profileLink();
+      const name = document.createElement("small");
+      name.textContent = u.name;
+      profile.append(name);
+      group.append(profile);
+    }
+    group.append(signOutButton());
     return group;
   }
 
@@ -103,17 +124,21 @@
     document.querySelectorAll('[data-auth="user"]').forEach(el => el.remove());
     if (u) {
       const menu = document.getElementById("menu");
-      menu?.append(mobileAccount(u));
+      if (menu) {
+        if (!menu.querySelector("[data-learning-nav]")) {
+          const learning = learningLink();
+          learning.className = "learning-nav-link";
+          learning.dataset.auth = "user";
+          menu.prepend(learning);
+        }
+        menu.append(mobileAccount(u, !!menu.querySelector('a[href="profile.html"]')));
+      }
+      const shortcutSlot = document.querySelector("[data-profile-shortcut]");
+      if (shortcutSlot) shortcutSlot.prepend(profileShortcut(u));
       document.querySelectorAll('[data-auth="signin"]').forEach(el => {
         const account = chip(u);
         el.after(account);
-        if (!menu || !el.closest("header")) return;
-        const shortcut = profileLink();
-        shortcut.className = "user-shortcut";
-        shortcut.dataset.auth = "user";
-        shortcut.setAttribute("aria-label", "My profile");
-        shortcut.replaceChildren(avatar(u));
-        account.after(shortcut);
+        if (menu && el.closest("header .right")) account.after(profileShortcut(u));
       });
     }
     const who = document.getElementById("loginWho"); // login page "You're signed in" panel
@@ -127,6 +152,7 @@
   window.SemicolonSession = {
     // Called with the Firebase user (or null) whenever sign-in state is known.
     set(user) {
+      document.documentElement.dataset.signedIn = user ? "yes" : "no";
       const u = user ? {
         name: user.displayName || user.email || "Learner",
         photo: user.photoURL || "",

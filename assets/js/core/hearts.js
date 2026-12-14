@@ -24,4 +24,6 @@ export function loseHeart() {
 }
 export const heartWait = () => { const h = readHearts(); return h.n >= MAX_HEARTS ? 0 : Math.max(0, REFILL_MS - (Date.now() - h.t)); };
 export const clock = ms => { const sec = Math.ceil(ms / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
-export const heartRow = n => Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < n ? "full" : "lost"}" aria-hidden="true">${i < n ? "❤️" : "🤍"}</i>`).join("") + `<span class="sr-only">${n} of ${MAX_HEARTS} hearts</span>`;
+export const heartRow = (n, drawHeart = full => full ? "❤️" : "🤍") =>
+  Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < n ? "full" : "lost"}" aria-hidden="true">${drawHeart(i < n)}</i>`).join("") +
+  `<span class="sr-only">${n} of ${MAX_HEARTS} hearts</span>`;

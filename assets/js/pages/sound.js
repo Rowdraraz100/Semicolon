@@ -86,7 +86,7 @@
   // Mute toggle in the top bar.
   function syncButton(btn) {
     const off = muted();
-    btn.textContent = off ? "🔇" : "🔊";
+    if (!btn.hasAttribute("data-custom-icon")) btn.textContent = off ? "🔇" : "🔊";
     btn.setAttribute("aria-label", off ? "Sound off. Turn sound on" : "Sound on. Turn sound off");
     btn.setAttribute("aria-pressed", String(!off));
   }

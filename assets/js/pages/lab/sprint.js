@@ -17,10 +17,9 @@ export function renderSprint(main) {
       <nav class="crumbs"><a href="#">← The Lab</a></nav>
       <section class="sprint-intro">
         <h1>⚡ Bug Sprint</h1>
-        <p>You get <b>${st.SPRINT_SECONDS} seconds</b>. Each snippet has exactly one buggy line: click it. A right answer is +1, a wrong click costs <b>${st.SPRINT_PENALTY} seconds</b>. ${SPOTS.length} snippets in Python and JavaScript.</p>
+        <p>Read the goal and tap the line that needs fixing. You have <b>${st.SPRINT_SECONDS} seconds</b>; a wrong answer costs ${st.SPRINT_PENALTY} seconds.</p>
         <div class="sprint-records"><span>🏆 Personal best <b>${s.sprintBest}</b></span><span>Today <b>${todayRec ? todayRec.b : 0}</b></span><span>XP today <b>${todayRec ? todayRec.x : 0} / ${st.sprintXP(99)}</b></span></div>
         <button type="button" class="btn-submit big" id="spStart">Start sprint</button>
-        <p class="note">Scores are your own personal records. A shared leaderboard needs scores checked by a server first, so it isn’t switched on yet.</p>
       </section>
     </div>`;
     $("#spStart", main).onclick = start;
@@ -33,7 +32,7 @@ export function renderSprint(main) {
     main.innerHTML = `
     <div class="ws sprint">
       <div class="sprint-hud"><span class="sp-score" aria-live="polite">Score <b id="spScore">0</b></span><div class="sp-time" aria-hidden="true"><i id="spBar"></i></div><b class="sp-left" id="spLeft">${st.SPRINT_SECONDS}s</b><button type="button" class="btn-quiet" id="spStop">End</button></div>
-      <p class="sp-ask">Click the line with the bug <span class="pill" id="spLang"></span></p>
+      <p class="sp-ask"><span id="spGoal"></span> <span class="pill" id="spLang"></span></p>
       <ol class="spot-code" id="spCode"></ol>
       <p class="run-status" id="spMsg" role="status"></p>
     </div>`;
@@ -57,6 +56,7 @@ export function renderSprint(main) {
     cur = deck.pop();
     locked = false;
     $("#spLang", main).textContent = langName(cur.lang);
+    $("#spGoal", main).textContent = cur.ask;
     const lines = highlight(cur.code, cur.lang).split("\n");
     $("#spCode", main).innerHTML = lines.map((html, i) => `<li><button type="button" data-l="${i + 1}"><span class="ln">${i + 1}</span><code>${html || " "}</code></button></li>`).join("");
     $$("#spCode button", main).forEach(b => b.onclick = () => pick(+b.dataset.l, b));
@@ -104,7 +104,7 @@ export function renderSprint(main) {
         <h1>${score > before ? "🏆 New personal best!" : "⏱️ Time!"}</h1>
         <p class="sprint-big"><b>${score}</b> bug${score === 1 ? "" : "s"} spotted</p>
         <div class="sprint-records"><span>Best <b>${best}</b></span><span>XP <b>+${gained}</b>${gained ? "" : " (today’s XP is from your best run)"}</span></div>
-        ${missed.length ? `<details class="missed" open><summary>Review the ${missed.length} you missed</summary>${missed.map(s => `<div class="missed-item"><pre class="code-snip">${s.code.split("\n").map((l, i) => `<span class="${s.lines.includes(i + 1) ? "bad" : ""}">${esc(l) || " "}</span>`).join("\n")}</pre><p>Line ${s.lines.join(" or ")}: ${esc(s.why)}</p></div>`).join("")}</details>` : ""}
+        ${missed.length ? `<details class="missed" open><summary>Review the ${missed.length} you missed</summary>${missed.map(s => `<div class="missed-item"><p>${esc(s.ask)}</p><pre class="code-snip">${s.code.split("\n").map((l, i) => `<span class="${s.lines.includes(i + 1) ? "bad" : ""}">${esc(l) || " "}</span>`).join("\n")}</pre><p>Line ${s.lines.join(" or ")}: ${esc(s.why)}</p></div>`).join("")}</details>` : ""}
         <div class="debrief-actions"><button type="button" class="btn-submit" id="spAgain">Sprint again</button><a class="btn-quiet" href="#">Back to the Lab</a></div>
       </section>
     </div>`;

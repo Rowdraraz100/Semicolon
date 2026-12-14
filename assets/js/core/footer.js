@@ -53,7 +53,7 @@
       <h4>Your account</h4>
       <a href="login.html" data-auth="guest">Sign in / Join</a>
       ${link("profile.html", "My Profile")}
-      <a href="learn.html">My Lessons</a>
+      <a href="learn.html" data-member-only>My Learning</a>
     </nav>
   </div>
 
@@ -65,5 +65,8 @@
   </div>
 </div>`;
 
-  el.querySelector(".ft-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  el.querySelector(".ft-top").addEventListener("click", () => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
 })();

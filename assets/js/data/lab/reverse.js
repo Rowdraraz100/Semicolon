@@ -7,6 +7,30 @@
 // output: what the code prints with vars · solution: one correct program · starter: editor's first text
 export const REVERSE = [
   {
+    id: "rv-start-double", lang: "python", level: "easy", beginner: true, concepts: ["numbers", "print"],
+    title: "Print double the number",
+    prompt: "Print twice the value of n.",
+    vars: { n: 4 }, variants: [{ n: 7 }, { n: 0 }],
+    output: "8", starter: "print(n)\n", solution: "print(n * 2)",
+    hints: ["The editor already prints n.", "Use * to multiply n by 2.", "Try print(n * 2)."]
+  },
+  {
+    id: "rv-start-name", lang: "javascript", level: "easy", beginner: true, concepts: ["strings", "console"],
+    title: "Say hello by name",
+    prompt: 'Print "Hello, " followed by the value of name.',
+    vars: { name: "Mia" }, variants: [{ name: "Ada" }, { name: "Leo" }],
+    output: "Hello, Mia", starter: "console.log(name);\n", solution: 'console.log("Hello, " + name);',
+    hints: ["console.log prints what you put inside the parentheses.", "Use + to join the text and the name.", 'Try console.log("Hello, " + name).']
+  },
+  {
+    id: "rv-start-length", lang: "python", level: "easy", beginner: true, concepts: ["lists", "length"],
+    title: "Count the fruits",
+    prompt: "Print how many items are in fruits.",
+    vars: { fruits: ["apple", "mango", "pear"] }, variants: [{ fruits: [] }, { fruits: ["orange"] }],
+    output: "3", starter: "print(fruits)\n", solution: "print(len(fruits))",
+    hints: ["You want the number of fruits, not their names.", "len(fruits) counts the items in the list.", "Try print(len(fruits))."]
+  },
+  {
     id: "rv-1", lang: "python", level: "easy", concepts: ["loops", "strings"],
     title: "Star staircase",
     prompt: "Each line has one more star than the line before. n sets how many lines.",

@@ -4,7 +4,7 @@
 import { readProgress, writeProgress, recordActivity, localDay } from "../../core/progress.js";
 import { CASES, LEVELS } from "../../data/lab/bug-cases.js";
 import { REVERSE } from "../../data/lab/reverse.js";
-import { MYSTERIES } from "../../data/lab/mysteries.js";
+import { MYSTERIES, STARTER_MYSTERIES } from "../../data/lab/mysteries.js";
 
 export const today = () => localDay();
 // Whole days since 1 Jan 1970 for a local YYYY-MM-DD date: the same number on every device that day.
@@ -76,18 +76,27 @@ export function recordSolve(id, record) {
 }
 
 // ---------- Daily picks ----------
-// Bug of the Day: walks the case list from a date-based starting point to the first case this
-// learner hasn't solved (or solved today as the Bug of the Day), so it's always something new.
+// Keep a daily case already solved today. Otherwise rotate through short starter cases first.
 export function bugOfTheDay(p = readProgress()) {
-  const day = today(), n = CASES.length, start = (dayNumber(day) * 7) % n;
-  for (let k = 0; k < n; k++) {
-    const c = CASES[(start + k) % n], rec = p.lab[c.id];
-    if (!rec || (rec.b && rec.d === day)) return c;
+  const day = today();
+  const solvedToday = CASES.find(c => p.lab[c.id]?.b && p.lab[c.id].d === day);
+  if (solvedToday) return solvedToday;
+  const easy = CASES.filter(c => c.level === "easy");
+  for (const pool of [easy.filter(c => c.starter), easy.filter(c => !c.starter)]) {
+    const start = dayNumber(day) % pool.length;
+    const next = [...pool.slice(start), ...pool.slice(0, start)].find(c => !p.lab[c.id]);
+    if (next) return next;
   }
   return null;
 }
 
-export const mysteryFor = day => MYSTERIES[((dayNumber(day) % MYSTERIES.length) + MYSTERIES.length) % MYSTERIES.length];
+const STARTER_MYSTERY_DAY = "2026-12-15";
+export function mysteryFor(day) {
+  const useStarter = day >= STARTER_MYSTERY_DAY;
+  const pool = useStarter ? STARTER_MYSTERIES : MYSTERIES;
+  const offset = dayNumber(day) - (useStarter ? dayNumber(STARTER_MYSTERY_DAY) : 0);
+  return pool[((offset % pool.length) + pool.length) % pool.length];
+}
 
 export function mysteryStreak(p = readProgress()) {
   let day = p.mystery[today()]?.ok ? today() : addDays(today(), -1), n = 0;

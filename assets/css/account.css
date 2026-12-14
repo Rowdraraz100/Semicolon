@@ -1,5 +1,6 @@
+:root:not([data-signed-in="yes"]) [data-member-only]{display:none!important}
 .user-chip{position:relative;display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:800 14px/1.3 Nunito,sans-serif}
-.user-link,.top .user-link{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 5px;font:inherit;text-decoration:none;border-radius:99px}
+.user-link{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 5px;font:inherit;text-decoration:none;border-radius:99px}
 .user-link:hover .user-name{color:var(--pink)}
 .user-trigger{display:grid;place-items:center;min-width:32px;min-height:40px;padding:0 8px;border-radius:99px;cursor:pointer;list-style:none}
 .user-trigger::-webkit-details-marker{display:none}
@@ -10,7 +11,7 @@
 .user-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .user-name{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-menu{position:absolute;z-index:8;top:calc(100% + 7px);right:0;min-width:148px;padding:5px;background:var(--surface);border:2px solid var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--line)}
-.user-menu a,.user-menu button,.top .user-menu a{display:block;width:100%;padding:9px 11px;border:0;border-radius:10px;color:var(--ink);background:transparent;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}
+.user-menu a,.user-menu button{display:block;width:100%;padding:9px 11px;border:0;border-radius:10px;color:var(--ink);background:transparent;text-align:left;text-decoration:none;font:inherit;white-space:nowrap;cursor:pointer}
 .user-menu :is(a,button):hover,.user-menu :is(a,button):focus-visible{background:var(--bg)}
 .user-menu .user-out{color:var(--muted)}
 @media(max-width:600px){

@@ -73,6 +73,19 @@ document.getElementById("road").innerHTML = R.map((r, i) =>
   `<div class="node" style="--step:${i}"><div class="c" style="background:${r[2]}">${r[0]}</div><b>${r[1]}</b><small>${r[3]}</small></div>`
 ).join("");
 
+// Play short entrance and chart animations as learners reach the sections below the hero.
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const target = entry.target;
+      target.classList.add(target.matches(".learning-chart") ? "home-chart-start" : "home-enter");
+      observer.unobserve(target);
+    }
+  }, { threshold: .2 });
+  document.querySelectorAll(".home-page main :is(#programs h2, #how h2, .lab-promo-copy, .home-adventure h2, .journey-message, .learning-chart, .brew-text)").forEach(el => observer.observe(el));
+}
+
 // Hero: type out a rotating "Learn anything" topic from the catalog.
 (() => {
   const el = document.getElementById("topic");

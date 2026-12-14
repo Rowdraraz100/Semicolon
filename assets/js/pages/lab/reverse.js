@@ -37,17 +37,17 @@ export function renderReverse(main, r) {
   <div class="ws">
     <nav class="crumbs"><a href="#reverse">← Reverse Learning</a></nav>
     <header class="ws-head">
-      <div class="ws-tags"><span class="case-id">${r.id.toUpperCase()}</span><span class="pill lvl" style="--c:${level.color}">${level.name}</span><span class="pill">🔁 Reverse</span><span class="pill">${langName(r.lang)}</span>${solvedBefore ? `<span class="pill done">✓ Solved</span>` : ""}</div>
+      <div class="ws-tags">${r.beginner ? "" : `<span class="case-id">${r.id.toUpperCase()}</span>`}<span class="pill lvl" style="--c:${level.color}">${level.name}</span><span class="pill">🔁 Reverse</span><span class="pill">${langName(r.lang)}</span>${solvedBefore ? `<span class="pill done">✓ Solved</span>` : ""}</div>
       <h1>${esc(r.title)}</h1>
     </header>
-    <p class="ws-lede">${esc(r.prompt)} <b>Write the code that printed this.</b></p>
+    <p class="ws-lede">${esc(r.prompt)}${r.beginner ? "" : " <b>Write the code that printed this.</b>"}</p>
     <div class="ws-grid rev">
       <div class="rev-target">
         <h2 class="panel-title">🎯 Target output</h2>
         <pre class="term-out target">${esc(r.output)}</pre>
         <h2 class="panel-title">📦 Already set before your code runs</h2>
         <pre class="given">${esc(given(r.vars, r.lang))}</pre>
-        <p class="note">Your code must work for <b>any</b> value${Object.keys(r.vars).length > 1 ? "s" : ""} of ${Object.keys(r.vars).map(k => `<code>${k}</code>`).join(", ")}. <b>Check</b> also tries ${r.variants.length} other value${r.variants.length > 1 ? "s" : ""} you can’t see, so printing the answer by hand won’t pass.</p>
+        <p class="note">Use the given variable in your code. <b>Check</b> tries other values too.</p>
       </div>
       <div class="ws-code">
         <div class="ed-bar"><span class="ed-file">${fileName(r.lang)}</span><div class="ed-actions">

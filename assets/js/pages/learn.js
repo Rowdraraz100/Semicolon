@@ -6,12 +6,34 @@ import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, 
 import { readAbout, dailyGoal } from "../core/about.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRow } from "../core/hearts.js";
 
-const BOT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
+const BOT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
+const icon = name => `<svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#${name}"></use></svg>`;
+const heartIcon = full => icon(full ? "heart" : "heart-empty");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const STICKERS = {
+  "✅": ["yes-sticker", "Correct"], "✔": ["yes-sticker", "Correct"], "❌": ["no-sticker", "Incorrect"],
+  "🚩": ["flag", "Red flag"], "⚠": ["caution", "Watch out"], "🍕": ["pizza", "Pizza"],
+  "💓": ["heart", "Heart"], "🫁": ["lungs", "Lungs"], "🧠": ["brain", "Brain"]
+};
+function lessonText(text) {
+  return esc(text).replace(/[✅✔❌🚩⚠🍕💓🫁🧠]\uFE0F?/gu, mark => {
+    const [name, label] = STICKERS[mark.replace("\uFE0F", "")];
+    return `<span class="lesson-sticker" role="img" aria-label="${label}">${icon(name)}</span>`;
+  });
+}
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---- Courses ----
+const WORLD_ICONS = { technology: "code", "soft-skills": "talk", "basic-skills": "compass", subjects: "book" };
+const COURSE_ICONS = {
+  beginner: "snake", advanced: "snake", "web-development": "code", "ai-explorer": "robot",
+  "machine-learning": "chart", "deep-learning": "robot", "generative-ai": "spark",
+  "ms-word": "page", canva: "paint", "ms-excel": "chart", powerpoint: "play",
+  typing: "keyboard", "email-internet": "talk", leadership: "compass", "time-management": "clock",
+  "critical-thinking": "spark", physics: "compass", chemistry: "flask", math: "numbers", biology: "flask"
+};
+const courseIcon = course => icon(COURSE_ICONS[course.slug] || WORLD_ICONS[course.world] || "book");
 const WORLDS = typeof CATALOG !== "undefined" ? CATALOG : [];
 const COURSES = (window.LESSONS || []).map(c => ({
   color: WORLDS.find(w => w.id === c.world)?.color || "#f9a912",
@@ -42,6 +64,13 @@ function track(gain) {
 }
 
 // ---- Hearts (assets/js/core/hearts.js): drawn in the top bar, the side panel and the lesson ----
+function drawHeartRow(id, count) {
+  const row = $(id);
+  if (row.dataset.count === String(count)) return;
+  row.dataset.count = String(count);
+  row.innerHTML = heartRow(count, heartIcon);
+}
+
 function drawHearts() {
   const n = readHearts().n, wait = heartWait();
   $("hp").textContent = n; $("spHearts").textContent = n;
@@ -51,13 +80,13 @@ function drawHearts() {
   const next = n < MAX_HEARTS ? clock(wait) : "";
   $("hpTimer").textContent = next;
   $("spHpCount").textContent = `${n}/${MAX_HEARTS}`;
-  $("spHeartRow").innerHTML = heartRow(n);
-  $("spHeartNote").textContent = next ? `⏱️ +1 in ${next}` : "Full ✓";
+  drawHeartRow("spHeartRow", n);
+  $("spHeartNote").textContent = next ? `+1 in ${next}` : "Full";
   $("spHeartNote").classList.toggle("ticking", !!next);
   const inLesson = $("hearts").querySelector(".hp-wait");
   if (inLesson) { inLesson.textContent = next ? `+1 in ${next}` : ""; $("hearts").querySelector(".hp-num").textContent = n; }
   if (!$("noHearts").hidden) {
-    $("nhRow").innerHTML = heartRow(n);
+    drawHeartRow("nhRow", n);
     $("nhTime").textContent = clock(wait);
     if (n > 0) closeNoHearts();
   }
@@ -119,25 +148,25 @@ function panel() {
   const DAILY_GOAL = dailyGoal();
   $("spName").textContent = name;
   $("spAvatar").innerHTML = me?.photo ? `<img src="${esc(me.photo)}" alt="" referrerpolicy="no-referrer">`
-    : esc(name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "🙂");
+    : esc(name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase()) || icon("user");
   const level = Math.floor(S.xp / XP_PER_LEVEL) + 1;
   $("spLevel").textContent = `Level ${level} · ${XP_PER_LEVEL - S.xp % XP_PER_LEVEL} XP to next`;
 
   const today = S.days[dayKey()] || 0;
   $("spGoalText").textContent = `${Math.min(today, DAILY_GOAL)} / ${DAILY_GOAL} XP`;
   $("spGoalFill").style.width = Math.min(1, today / DAILY_GOAL) * 100 + "%";
-  $("spGoalNote").textContent = today >= DAILY_GOAL ? "Goal reached! 🎉 See you tomorrow."
+  $("spGoalNote").textContent = today >= DAILY_GOAL ? "Goal reached! See you tomorrow."
     : `${DAILY_GOAL - today} XP to go. Each new lesson is worth ${LESSON_XP} XP.`;
 
   const row = (c, done) => `<button type="button" class="sp-course${c.key === cur ? " on" : ""}" data-k="${c.key}" style="--c:${c.color}">` +
-    `<span class="sp-ico">${c.icon}</span><span><b>${esc(c.name)}</b>` +
+    `<span class="sp-ico">${courseIcon(c)}</span><span><b>${esc(c.name)}</b>` +
     (done ? `<small>Completed ${esc(new Date((S.completed[c.key] || dayKey()) + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</small>`
       : `<i class="sp-bar"><i style="width:${doneIn(c.key) / c.L.length * 100}%"></i></i>`) +
-    `</span><small class="sp-count">${done ? "🎓" : doneIn(c.key) + "/" + c.L.length}</small></button>`;
+    `</span><small class="sp-count">${done ? icon("cap") : doneIn(c.key) + "/" + c.L.length}</small></button>`;
   const mine = inProgress(), done = completedCourses();
   $("spMine").innerHTML = mine.map(c => row(c, false)).join("") || `<p class="sp-note">No courses yet. Enroll in one to start your path.</p>`;
   $("spDone").innerHTML = done.map(c => row(c, true) + `<a class="sp-cert" href="certificate.html#${c.slug}">View certificate</a>`).join("")
-    || `<p class="sp-note">Finish every lesson in a course to earn your first certificate. 🎓</p>`;
+    || `<p class="sp-note">Finish every lesson in a course to earn your first certificate.</p>`;
   $("spDoneCount").textContent = done.length;
   document.querySelectorAll(".side-panel [data-k]").forEach(b => b.onclick = () => { choose(b.dataset.k); scrollTo(0, 0); });
 }
@@ -150,19 +179,19 @@ function tabs() {
   $("tabs").innerHTML = mine.map(c => {
     const n = doneIn(c.key), L = c.L.length;
     return `<button type="button" class="tab${c.key === cur ? " on" : ""}" data-k="${c.key}" aria-pressed="${c.key === cur}" style="--c:${c.color}">` +
-      `<span class="tab-ico">${c.icon}</span><span class="tab-name">${esc(c.name)}</span>` +
+      `<span class="tab-ico">${courseIcon(c)}</span><span class="tab-name">${esc(c.name)}</span>` +
       `<small>${n}/${L}</small></button>`;
   }).join("") +
-    (done ? `<button type="button" class="tab done-tab${isComplete(cur) ? " on" : ""}" data-open="done" aria-haspopup="dialog">🎓 Completed <small>${done}</small></button>` : "") +
-    `<button type="button" class="tab more" id="more" data-open="all" aria-haspopup="dialog">＋ All courses</button>`;
+    (done ? `<button type="button" class="tab done-tab${isComplete(cur) ? " on" : ""}" data-open="done" aria-haspopup="dialog">${icon("cap")} Completed <small>${done}</small></button>` : "");
   $("tabs").querySelectorAll("[data-k]").forEach(b => b.onclick = () => choose(b.dataset.k));
   const on = $("tabs").querySelector(".on");
   if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
 let pickerFrom = null;
-function openPicker(mode) {
-  pickerFrom = document.activeElement;
+function openPicker(mode, trigger) {
+  const burger = $("burger");
+  pickerFrom = trigger.closest("#menu") && burger.getClientRects().length ? burger : trigger;
   const q = $("pkSearch").value = "";
   $("pkTitle").textContent = mode === "done" ? "Completed courses" : "Pick a course";
   drawPicker(q);
@@ -176,22 +205,22 @@ function openPicker(mode) {
 }
 function closePicker() { $("picker").hidden = true; document.body.style.overflow = ""; pickerFrom?.focus?.(); }
 // Any [data-open] button opens the picker: "all" courses or the "done" (completed) list.
-document.addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) openPicker(b.dataset.open); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (b) openPicker(b.dataset.open, b); });
 function drawPicker(q) {
   q = q.trim().toLowerCase();
   let html = "";
   const done = completedCourses().filter(c => !q || (c.name + " " + c.blurb).toLowerCase().includes(q));
-  if (done.length) html += `<section id="pkDone"><h3><span>🎓</span>Completed</h3><div class="pk-grid">` + done.map(c =>
-    `<div class="pk-course pk-done" style="--c:${c.color}"><span class="pk-ico">${c.icon}</span><b>${esc(c.name)}</b>` +
+  if (done.length) html += `<section id="pkDone"><h3>${icon("cap")}Completed</h3><div class="pk-grid">` + done.map(c =>
+    `<div class="pk-course pk-done" style="--c:${c.color}"><span class="pk-ico">${courseIcon(c)}</span><b>${esc(c.name)}</b>` +
     `<small>Completed ${esc(new Date((S.completed[c.key] || dayKey()) + "T12:00").toLocaleDateString(undefined, { dateStyle: "medium" }))}</small>` +
-    `<span class="pk-actions"><a href="certificate.html#${c.slug}">🎓 Certificate</a><button type="button" data-k="${c.key}">Review</button></span></div>`).join("") + `</div></section>`;
+    `<span class="pk-actions"><a href="certificate.html#${c.slug}">${icon("cap")} Certificate</a><button type="button" data-k="${c.key}">Review</button></span></div>`).join("") + `</div></section>`;
   for (const w of WORLDS) {
     const list = COURSES.filter(c => c.world === w.id && (!q || (c.name + " " + c.blurb).toLowerCase().includes(q)));
     if (!list.length) continue;
-    html += `<section><h3><span>${w.icon}</span>${esc(w.name)}</h3><div class="pk-grid">` + list.map(c => {
-      const n = doneIn(c.key), L = c.L.length, st = isComplete(c.key) ? "🎓 Complete" : isEnrolled(c.key) ? `${n} of ${L} done` : `New · ${L} lessons`;
+    html += `<section><h3>${icon(WORLD_ICONS[w.id] || "book")}${esc(w.name)}</h3><div class="pk-grid">` + list.map(c => {
+      const n = doneIn(c.key), L = c.L.length, st = isComplete(c.key) ? "Complete" : isEnrolled(c.key) ? `${n} of ${L} done` : `New · ${L} lessons`;
       return `<button type="button" class="pk-course${c.key === cur ? " on" : ""}" data-k="${c.key}" style="--c:${c.color}">` +
-        `<span class="pk-ico">${c.icon}</span><b>${esc(c.name)}</b><small>${st}</small>` +
+        `<span class="pk-ico">${courseIcon(c)}</span><b>${esc(c.name)}</b><small>${st}</small>` +
         `<i class="pk-meter"><i style="width:${n / L * 100}%"></i></i></button>`;
     }).join("") + `</div></section>`;
   }
@@ -205,9 +234,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("picker
 
 // ---- Course page: enrol card, or the path of lessons ----
 function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (let i = 0; i < 28; i++) {
     const c = document.createElement("span");
-    c.className = "conf"; c.textContent = ["🎉", "⭐", "✨", "🟡", "🩷"][i % 5];
+    c.className = "conf";
+    c.innerHTML = icon(["cap", "star", "spark", "trophy", "heart"][i % 5]);
     c.style.left = Math.random() * 100 + "vw"; c.style.animationDelay = Math.random() * .8 + "s";
     document.body.append(c); setTimeout(() => c.remove(), 3500);
   }
@@ -215,8 +246,8 @@ function confetti() {
 
 function enrollView(c) {
   const n = c.L.length;
-  $("path").innerHTML = `<div class="enroll"><div class="enroll-ico" style="background:${c.color}">${c.icon}</div><h2>Ready to start ${esc(c.name)}?</h2>` +
-    `<div class="enroll-facts"><span>📚 ${c.modules.length} modules · ${n} lessons</span><span>⭐ +${COURSE_XP} XP on completion</span><span>🎓 Certificate</span></div>` +
+  $("path").innerHTML = `<div class="enroll"><div class="enroll-ico" style="background:${c.color}">${courseIcon(c)}</div><h2>Ready to start ${esc(c.name)}?</h2>` +
+    `<div class="enroll-facts"><span>${icon("book")} ${c.modules.length} modules · ${n} lessons</span><span>${icon("star")} +${COURSE_XP} XP on completion</span><span>${icon("cap")} Certificate</span></div>` +
     `<button class="enroll-go" id="enroll">Enroll for free</button>` +
     `<div class="modules preview">${c.modules.map((m, i) => moduleCard(c, m, i, 0, true)).join("")}</div></div>`;
   $("enroll").onclick = () => {
@@ -232,7 +263,7 @@ function lessonNode(l, i, done) {
   const offset = [0, 50, 0, -50][i % 4];
   const exercises = l.s.filter(s => s.t !== "teach").length;
   return `<li class="lesson-stop" style="--offset:${offset}px"><button class="node ${st}" data-i="${i}" ${st === "lock" ? "disabled" : ""} aria-label="${esc(l.n)}${st === "lock" ? " (locked)" : st === "done" ? " (done)" : ""}">` +
-    `<span aria-hidden="true">${st === "done" ? "✓" : st === "lock" ? "🔒" : l.i}</span>` +
+    icon(st === "done" ? "check" : st === "lock" ? "lock" : "play") +
     `${st === "cur" ? '<small class="start" aria-hidden="true">START</small>' : ""}</button>` +
     `<div class="lab">${esc(l.n)}<small>${exercises} ${exercises === 1 ? "exercise" : "exercises"}</small></div></li>`;
 }
@@ -241,11 +272,12 @@ function moduleCard(course, module, index, progress, preview = false) {
   const { name, start, end } = module;
   const current = progress >= start && progress < end;
   const total = end - start, done = Math.max(0, Math.min(total, progress - start));
-  const status = preview ? `${total} lessons` : done === total ? "Complete" : progress < start ? "Locked" : `${done}/${total} complete`;
-  return `<details class="module${current && !preview ? " current" : ""}" ${current ? "open" : ""}>
+  const completed = !preview && done === total;
+  const status = preview ? `${total} lessons` : completed ? `${icon("check")} Completed` : progress < start ? "Locked" : `${done}/${total} complete`;
+  return `<details class="module${completed ? " completed" : current && !preview ? " current" : ""}" ${current ? "open" : ""}>
     <summary><span><small>Module ${index + 1}</small><strong>${esc(name)}</strong></span><span class="module-status">${status}</span></summary>
     <ol class="module-lessons${preview ? "" : " lesson-path"}">${course.L.slice(start, end).map((l, i) => preview
-      ? `<li class="module-preview"><span aria-hidden="true">${l.i}</span>${esc(l.n)}</li>` : lessonNode(l, start + i, progress)).join("")}</ol>
+      ? `<li class="module-preview">${icon("book")}${esc(l.n)}</li>` : lessonNode(l, start + i, progress)).join("")}</ol>
   </details>`;
 }
 
@@ -255,21 +287,26 @@ function render() {
   tabs();
   panel();
   $("hero").style.setProperty("--c", c.color);
-  $("heroIco").textContent = c.icon;
+  $("heroIco").innerHTML = courseIcon(c);
   $("ct").textContent = c.name;
   $("cd").textContent = c.blurb;
   const n = doneIn(cur), L = c.L.length;
-  $("heroMeter").hidden = !isEnrolled(cur);
+  const enrolled = isEnrolled(cur);
+  $("heroMeter").hidden = !enrolled;
   $("heroFill").style.width = n / L * 100 + "%";
   $("heroCount").textContent = `${n} of ${L} lessons`;
-  if (!isEnrolled(cur)) return enrollView(c);
+  const next = $("heroNext");
+  next.hidden = !enrolled || n >= L;
+  next.innerHTML = (n ? "Next lesson" : "Start lesson") + icon("next");
+  next.onclick = next.hidden ? null : () => open(n);
+  if (!enrolled) return enrollView(c);
   $("path").innerHTML = `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + trophy(c, n >= L);
   $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
 }
 
 // The last stop on every path: the course certificate.
 function trophy(c, won) {
-  return `<div class="trophy${won ? " won" : ""}"><div class="trophy-ico">${won ? "🎓" : "🏆"}</div>` +
+  return `<div class="trophy${won ? " won" : ""}"><div class="trophy-ico">${icon(won ? "cap" : "trophy")}</div>` +
     `<b>${won ? "Course complete!" : "Course rewards"}</b><small>${won ? "You earned your certificate" : `Finish every lesson for +${COURSE_XP} XP and a certificate`}</small>` +
     (won ? `<a class="trophy-go" href="certificate.html#${c.slug}">View certificate</a>` : "") + `</div>`;
 }
@@ -290,7 +327,7 @@ function open(i) {
 function closePlay() { $("play").classList.remove("show"); render(); }
 function hr(lost) {
   const n = readHearts().n;
-  $("hearts").innerHTML = `<span class="hp-ico" aria-hidden="true">${n ? "❤️" : "💔"}</span><span class="hp-num">${n}</span><span class="sr-only"> of ${MAX_HEARTS} hearts left</span><small class="hp-wait">${n < MAX_HEARTS ? "+1 in " + clock(heartWait()) : ""}</small>` +
+  $("hearts").innerHTML = `<span class="hp-ico" aria-hidden="true">${heartIcon(n > 0)}</span><span class="hp-num">${n}</span><span class="sr-only"> of ${MAX_HEARTS} hearts left</span><small class="hp-wait">${n < MAX_HEARTS ? "+1 in " + clock(heartWait()) : ""}</small>` +
     (lost ? `<span class="hp-lost" aria-hidden="true">−1</span>` : "");
   $("hearts").classList.toggle("hit", !!lost);
   if (lost) { void $("hearts").offsetWidth; $("hearts").classList.add("hit"); }
@@ -298,7 +335,7 @@ function hr(lost) {
 }
 function foot(cls, msg, sub, btn, dis) {
   $("foot").className = "foot " + cls;
-  $("fm").innerHTML = msg ? msg + "<small>" + esc(sub || "") + "</small>" : "";
+  $("fm").innerHTML = msg ? msg + "<small>" + lessonText(sub || "") + "</small>" : "";
   $("go").textContent = btn; $("go").disabled = !!dis;
 }
 
@@ -306,22 +343,26 @@ function step() {
   hr(); state = "ask"; sel = null; pick = [];
   idx = queue[0];
   const c = byKey[cur], s = lesson.s[idx], B = $("body");
+  B.scrollTop = 0;
   $("bar").style.width = cleared / lesson.s.length * 100 + "%";
   B.classList.toggle("words", !c.code);
   // Questions you got wrong come back at the end, marked like this.
-  const again = retried.has(idx) ? `<p class="again"><span aria-hidden="true">🔁</span> Previous mistake: try it again</p>` : "";
+  const again = retried.has(idx) ? `<p class="again">${icon("again")} Previous mistake: try it again</p>` : "";
   if (s.t === "teach") {
-    const ex = s.c ? (c.code ? `<pre>${esc(s.c)}</pre>` : `<div class="ex"><span>Example</span>${esc(s.c)}</div>`) : "";
-    B.innerHTML = `<div class="say">${BOT}<div class="bub">${esc(s.h)}</div></div><p class="teach">${esc(s.b)}</p>${ex}`;
+    const ex = s.c ? (c.code ? `<pre>${lessonText(s.c)}</pre>` : `<div class="ex"><span>Example</span>${lessonText(s.c)}</div>`) : "";
+    B.innerHTML = `<div class="say">${BOT}<div class="bub">${lessonText(s.h)}</div></div><p class="teach">${lessonText(s.b)}</p>${ex}`;
     foot("", "", "", "GOT IT!"); state = "teach";
   } else if (s.t === "mc") {
     // Options are shuffled; data-i keeps each option's original index.
-    B.innerHTML = again + `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
+    B.innerHTML = again + `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("");
     foot("", "", "", "CHECK", 1);
     B.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       if (state !== "ask") return;
       sel = +b.dataset.i;
-      B.querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === b));
+      B.querySelectorAll(".opt").forEach(x => {
+        x.classList.toggle("sel", x === b);
+        x.setAttribute("aria-pressed", x === b);
+      });
       $("go").disabled = false;
     });
   } else if (s.t === "type") {
@@ -359,14 +400,14 @@ function check() {
     ok = Array.isArray(s.a) ? got.join("\u0001") === s.a.join("\u0001") : got.join("") === s.a;
   }
   snd(ok ? "correct" : "wrong");
-  if (ok) { state = "right"; return foot("ok", retried.has(idx) ? "You got it this time! 💪" : "Nice! 🎉", s.e || "", "CONTINUE"); }
+  if (ok) { state = "right"; return foot("ok", `${icon("check")} ${retried.has(idx) ? "You got it this time!" : "Nice!"}`, s.e || "", "CONTINUE"); }
   // Wrong: lose a heart (saved, so leaving the lesson doesn't bring it back) and see this one again later.
   const left = loseHeart();
   retried.add(idx);
   hr(true);
   const answer = s.t === "mc" ? s.e : "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a);
-  if (left > 0) { state = "wrong"; foot("no", `Not quite. −1 ❤️ (${left} left)`, answer + " You’ll get another try at the end.", "GOT IT"); }
-  else { state = "out"; foot("no", "Out of hearts 💔", `${answer} Next heart in ${clock(heartWait())}.`, "BACK TO MAP"); }
+  if (left > 0) { state = "wrong"; foot("no", `Not quite. ${left} hearts left.`, answer + " You’ll get another try at the end.", "GOT IT"); }
+  else { state = "out"; foot("no", "Out of hearts", `${answer} Next heart in ${clock(heartWait())}.`, "BACK TO MAP"); }
 }
 
 function advance(wrong) {
@@ -402,9 +443,9 @@ function finish() {
   const gain = (first ? LESSON_XP : REPLAY_XP) + (justCompleted ? COURSE_XP : 0);
   track(gain); save(); head();
   $("body").innerHTML = justCompleted
-    ? `<div class="win">${BOT}<h2>Course complete! 🎓</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div><p class="win-sub">${LESSON_XP} lesson XP + ${COURSE_XP} course bonus</p>` +
-      `<p><a class="cert-go" href="certificate.html#${c.slug}">🎓 Get your certificate</a></p></div>`
-    : `<div class="win">${BOT}<h2>Lesson complete! 🎉</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${readHearts().n} ❤️ left${retried.size ? ` · ${retried.size} mistake${retried.size === 1 ? "" : "s"} fixed` : " · no mistakes!"}</p></div>`;
+    ? `<div class="win">${BOT}<h2>Course complete!</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div><p class="win-sub">${LESSON_XP} lesson XP + ${COURSE_XP} course bonus</p>` +
+      `<p><a class="cert-go" href="certificate.html#${c.slug}">${icon("cap")} Get your certificate</a></p></div>`
+    : `<div class="win">${BOT}<h2>Lesson complete!</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${readHearts().n} hearts left${retried.size ? ` · ${retried.size} mistake${retried.size === 1 ? "" : "s"} fixed` : " · no mistakes!"}</p></div>`;
   foot("ok", justCompleted ? "Amazing work!" : "Great job!", justCompleted ? "Your certificate is ready" : "See you on the next stop", "BACK TO MAP");
   state = "end";
   confetti();

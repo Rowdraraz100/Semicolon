@@ -27,6 +27,59 @@ export const KINDS = {
 };
 
 export const CASES = [
+  {
+    id: "bh-start-add", lang: "javascript", level: "easy", starter: true, kind: "logic", concepts: ["numbers", "operators"],
+    title: "Add two numbers",
+    ticket: { text: "Fix add so that add(2, 3) gives 5. Only one operator needs to change." },
+    code: "function add(a, b) {\n  return a - b;\n}",
+    fix: "function add(a, b) {\n  return a + b;\n}",
+    bugs: [[2]], demo: "console.log(add(2, 3));",
+    tests: [
+      { name: "2 plus 3 is 5", call: "add(2, 3)", expect: "5" },
+      { name: "4 plus 0 is 4", call: "add(4, 0)", expect: "4" }
+    ],
+    hints: ["Read the line that starts with return.", "A minus sign subtracts.", "Change a - b to a + b."],
+    why: "The minus sign subtracts b from a.", fixWhy: "The plus sign adds the two numbers."
+  },
+  {
+    id: "bh-start-hello", lang: "python", level: "easy", starter: true, kind: "syntax", concepts: ["strings", "quotes"],
+    title: "Close the quotation marks",
+    ticket: { text: "Make greet() give back the word Hello. One quotation mark is missing." },
+    code: 'def greet():\n    return "Hello',
+    fix: 'def greet():\n    return "Hello"',
+    bugs: [[2]], demo: "print(greet())",
+    tests: [{ name: "greet() returns Hello", call: "greet()", expect: '"Hello"' }],
+    hints: ["Look at the word Hello.", "A string needs a quotation mark at both ends.", 'Add a closing " after Hello.'],
+    why: "Python reached the end of the line before the string ended.", fixWhy: "Matching quotation marks tell Python where the text starts and ends."
+  },
+  {
+    id: "bh-start-double", lang: "python", level: "easy", starter: true, kind: "logic", concepts: ["numbers", "multiplication"],
+    title: "Double a number",
+    ticket: { text: "Fix double so that double(4) gives 8 and double(7) gives 14." },
+    code: "def double(n):\n    return n + 2",
+    fix: "def double(n):\n    return n * 2",
+    bugs: [[2]], demo: "print(double(4))",
+    tests: [
+      { name: "Double 4 is 8", call: "double(4)", expect: "8" },
+      { name: "Double 7 is 14", call: "double(7)", expect: "14" }
+    ],
+    hints: ["Double means two copies of the same number.", "Which operator multiplies?", "Change n + 2 to n * 2."],
+    why: "Adding 2 gives 6 when n is 4, not 8.", fixWhy: "Multiplying by 2 doubles the number."
+  },
+  {
+    id: "bh-start-first", lang: "javascript", level: "easy", starter: true, kind: "logic", concepts: ["arrays", "indexes"],
+    title: "Pick the first colour",
+    ticket: { text: 'Make firstColor(["red", "blue"]) give back "red" instead of "blue".' },
+    code: "function firstColor(colors) {\n  return colors[1];\n}",
+    fix: "function firstColor(colors) {\n  return colors[0];\n}",
+    bugs: [[2]], demo: 'console.log(firstColor(["red", "blue"]));',
+    tests: [
+      { name: "Red is first", call: 'firstColor(["red", "blue"])', expect: '"red"' },
+      { name: "Green is first", call: 'firstColor(["green"])', expect: '"green"' }
+    ],
+    hints: ["The number in square brackets picks a position.", "Arrays in JavaScript start at position 0.", "Change colors[1] to colors[0]."],
+    why: "Position 1 is the second item.", fixWhy: "Position 0 is the first item."
+  },
   // ---------------- Easy ----------------
   {
     id: "bh-e1", lang: "python", level: "easy", kind: "syntax", concepts: ["conditions", "syntax"],

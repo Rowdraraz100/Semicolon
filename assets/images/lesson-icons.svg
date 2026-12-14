@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="book" viewBox="0 0 24 24">
+    <path d="M12 6c-3-2.4-6.2-3-9-2v14c3-1 6-.2 9 2 3-2.2 6-3 9-2V4c-2.8-1-6-.4-9 2Z" fill="#d7c0ff" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M12 6v14M6 8l3 1M6 12l3 1m6-4 3-1m-3 5 3-1" fill="none" stroke="#6438a3" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="#a5eee3" stroke="#382b49" stroke-width="1.7"/>
+    <path d="m16 7-2 7-6 3 2-7 6-3Z" fill="#ffaf67" stroke="#382b49" stroke-width="1.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="cap" viewBox="0 0 24 24">
+    <path d="M6 11v6c3.7 3.2 8.3 3.2 12 0v-6" fill="#a88cef" stroke="#382b49" stroke-width="1.7"/>
+    <path d="m2 9 10-4 10 4-10 4-10-4Zm19 1v6" fill="#d7c0ff" stroke="#382b49" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="21" cy="17" r="1.4" fill="#f19b1f"/>
+  </symbol>
+  <symbol id="flask" viewBox="0 0 24 24">
+    <path d="M9 3h6m-5 0v7l-5 7a2 2 0 0 0 1.5 3.2h11a2 2 0 0 0 1.5-3.2l-5-7V3" fill="#a5eee3" stroke="#382b49" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7 15c2-1.4 3.5 1.4 6 .2 1.5-.7 2.5-.8 4-.2" fill="none" stroke="#3c8a89" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="1" fill="#3c8a89"/>
+  </symbol>
+  <symbol id="user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4" fill="#ffd27a" stroke="#382b49" stroke-width="1.7"/>
+    <path d="M4 20v-2c0-3 3.2-5 8-5s8 2 8 5v2Z" fill="#ffb8d2" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="map" viewBox="0 0 24 24">
+    <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z" fill="#a5eee3" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M9 3v16m6-14v16" stroke="#3c8a89" stroke-width="1.5"/>
+    <path d="m6 9 4 3 3-2 4 3" fill="none" stroke="#6438a3" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2"/>
+  </symbol>
+  <symbol id="home" viewBox="0 0 24 24">
+    <path d="M5 10v10h14V10" fill="#ffd27a" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="m2.5 11 9.5-8 9.5 8" fill="none" stroke="#a8427a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 20v-6h4v6" fill="#ffb8d2" stroke="#382b49" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="flame" viewBox="0 0 24 24">
+    <path d="M13 2.5c.5 4-2.3 5.8-2.7 8.3C9 10 8 9.1 7.7 7.3 2.5 13 4 21 12 21c6.2 0 10-5.4 6.8-10.5-.5 1-1.3 1.3-2 1.2.3-3.5-1-6-3.8-9.2Z" fill="#ff9a58" stroke="#893e3a" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M13 11.7c.4 2.2 3.3 4 2 6.1-1.6 2.7-6 1.3-5.4-1.4.4-1.7 2.5-2.1 3.4-4.7Z" fill="#ffe08a"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 24 24">
+    <path d="M12 20.5 4.4 13A5.4 5.4 0 0 1 12 5.5a5.4 5.4 0 0 1 7.6 7.5L12 20.5Z" fill="#ff7aa9" stroke="#8d345c" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M6.3 9c0-.9.7-1.8 1.5-2" fill="none" stroke="#ffdeec" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="heart-empty" viewBox="0 0 24 24">
+    <path d="M12 20.5 4.4 13A5.4 5.4 0 0 1 12 5.5a5.4 5.4 0 0 1 7.6 7.5L12 20.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="star" viewBox="0 0 24 24">
+    <path d="m12 2.8 2.8 5.6 6.2 1-4.5 4.3 1 6.3-5.5-3-5.5 3 1-6.3L3 9.4l6.2-1L12 2.8Z" fill="#ffc557" stroke="#8d5124" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="m11.8 6.8-1.5 3-3.4.5" fill="none" stroke="#fff1bf" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="sound" viewBox="0 0 24 24">
+    <path d="M4 9h4l5-4v14l-5-4H4Z" fill="#a5eee3" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M16 8c2.5 2 2.5 6 0 8m3-11c4 3.5 4 10.5 0 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="muted" viewBox="0 0 24 24">
+    <path d="M3 9h4l5-4v14l-5-4H3Z" fill="#d7c0ff" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 24 24">
+    <path d="m6.5 6.5 11 11m0-11-11 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="next" viewBox="0 0 24 24">
+    <path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 24 24">
+    <path d="m5 12 4.6 5.2L19.5 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="lock" viewBox="0 0 24 24">
+    <path d="M8 11V7a4 4 0 1 1 8 0v4" fill="none" stroke="#382b49" stroke-width="1.8"/>
+    <rect x="5" y="10" width="14" height="11" rx="3" fill="#d7c0ff" stroke="#382b49" stroke-width="1.7"/>
+    <path d="M12 14v3" stroke="#6438a3" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 24 24">
+    <path d="M8 5.2c0-.9 1-1.4 1.7-.9l10 6.8c.7.5.7 1.3 0 1.8l-10 6.8c-.7.5-1.7 0-1.7-.9Z" fill="#fff0d5" stroke="#382b49" stroke-width="1.8" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="trophy" viewBox="0 0 24 24">
+    <path d="M8 5H3v2c0 4 3 5 6 5m7-7h5v2c0 4-3 5-6 5" fill="none" stroke="#8d5124" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M7 3h10v5a5 5 0 0 1-4 5v4l3 2v2H8v-2l3-2v-4a5 5 0 0 1-4-5Z" fill="#ffc557" stroke="#8d5124" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="again" viewBox="0 0 24 24">
+    <path d="M5 11a7 7 0 0 1 12-4l2 2m0-5v5h-5M19 13a7 7 0 0 1-12 4l-2-2m0 5v-5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="code" viewBox="0 0 24 24">
+    <rect x="2.5" y="4" width="19" height="16" rx="3" fill="#d7c0ff" stroke="#382b49" stroke-width="1.7"/>
+    <path d="m9 9-3 3 3 3m6-6 3 3-3 3m-2-7-2 8" fill="none" stroke="#6438a3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="snake" viewBox="0 0 24 24">
+    <path d="M4 17h11a2.4 2.4 0 1 0 0-4.8H9a4.5 4.5 0 0 1 0-9h6a2 2 0 0 1 2 2v2H9a.7.7 0 1 0 0 1.4h6a6 6 0 0 1 0 12H4a1.8 1.8 0 0 1 0-3.6Z" fill="#a5eee3" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <circle cx="14" cy="5.5" r="1" fill="#382b49"/>
+  </symbol>
+  <symbol id="page" viewBox="0 0 24 24">
+    <path d="M5 3h10l4 4v14H5Z" fill="#fff0c2" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M14 3v5h5M8 12h8m-8 4h6" fill="none" stroke="#a8427a" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="paint" viewBox="0 0 24 24">
+    <path d="M12 3a9 9 0 1 0 0 18h1.4c1.3 0 2-1.2 1.5-2.3-.5-1.2.4-2.6 1.8-2.6h1.1C23 16 23 3 12 3Z" fill="#ffd27a" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <circle cx="7" cy="10" r="1.6" fill="#a8427a"/><circle cx="11" cy="7" r="1.6" fill="#6438a3"/><circle cx="16" cy="8" r="1.6" fill="#3c8a89"/><circle cx="7" cy="15" r="1.6" fill="#dd6b38"/>
+  </symbol>
+  <symbol id="chart" viewBox="0 0 24 24">
+    <path d="M3 4v16h18" fill="none" stroke="#382b49" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M6 14h3v4H6Zm5-4h3v8h-3Zm5-5h3v13h-3Z" fill="#a5eee3" stroke="#382b49" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="talk" viewBox="0 0 24 24">
+    <path d="M20 5H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2v4l5-4h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z" fill="#ffb8d2" stroke="#382b49" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M7 10h10m-10 4h6" stroke="#a8427a" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="#ffd27a" stroke="#382b49" stroke-width="1.7"/>
+    <path d="M12 7v5l3 2" fill="none" stroke="#382b49" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="robot" viewBox="0 0 24 24">
+    <path d="M12 6V3" stroke="#382b49" stroke-width="1.7"/><circle cx="12" cy="2.9" r="1.5" fill="#ff7aa9"/>
+    <rect x="3" y="7" width="18" height="13" rx="5" fill="#ffd27a" stroke="#382b49" stroke-width="1.7"/>
+    <path d="M10 15q2 3 4 0" fill="none" stroke="#382b49" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="8" cy="12" r="1.4" fill="#6438a3"/><circle cx="16" cy="12" r="1.4" fill="#6438a3"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 24 24">
+    <path d="M11.5 3c.8 5.6 2.2 7.5 8 8.5-5.8 1-7.2 2.9-8 8.5-.9-5.6-2.4-7.5-8-8.5 5.6-1 7.1-2.9 8-8.5Z" fill="#d7c0ff" stroke="#6438a3" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M20 2v5m-2.5-2.5h5" stroke="#c45e58" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="numbers" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="18" height="18" rx="4" fill="#a5eee3" stroke="#382b49" stroke-width="1.7"/>
+    <path d="M6.5 10h5m-2.5-2.5v5m4 3h4m-4 3h4" stroke="#382b49" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="keyboard" viewBox="0 0 24 24">
+    <rect x="2" y="6" width="20" height="12" rx="3" fill="#d7c0ff" stroke="#382b49" stroke-width="1.7"/>
+    <path d="M6 10h1m4 0h1m4 0h1m-10 4h10" stroke="#6438a3" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="yes-sticker" viewBox="0 0 24 24">
+    <path d="M12 2.5c5.5 0 9.5 4.1 9.5 9.5s-4 9.5-9.5 9.5S2.5 17.4 2.5 12s4-9.5 9.5-9.5Z" fill="#a0edbd" stroke="#286548" stroke-width="1.7"/>
+    <path d="m7.5 12 3 3.1 6-6.3" fill="none" stroke="#286548" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="no-sticker" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.5" fill="#ffb8d2" stroke="#8d345c" stroke-width="1.7"/>
+    <path d="m8 8 8 8m0-8-8 8" stroke="#8d345c" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="flag" viewBox="0 0 24 24">
+    <path d="M5 21V4c4-3 9 3 14 0v10c-5 3-10-3-14 0" fill="#ff7aa9" stroke="#8d345c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="caution" viewBox="0 0 24 24">
+    <path d="m10.6 4-8 13.4a1.7 1.7 0 0 0 1.4 2.6h16a1.7 1.7 0 0 0 1.4-2.6L13.4 4a1.6 1.6 0 0 0-2.8 0Z" fill="#ffd27a" stroke="#8d5124" stroke-width="1.7"/>
+    <path d="M12 9v4" stroke="#8d5124" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.1" fill="#8d5124"/>
+  </symbol>
+  <symbol id="pizza" viewBox="0 0 24 24">
+    <path d="m12 21-9-14c4.3-5 13.7-5 18 0l-9 14Z" fill="#ffe293" stroke="#8d5124" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M4 8c4-4 12-4 16 0" fill="none" stroke="#c9793e" stroke-width="2.2"/>
+    <circle cx="9" cy="11" r="1.4" fill="#b54663"/><circle cx="14" cy="10" r="1.4" fill="#b54663"/><circle cx="12" cy="15" r="1.4" fill="#b54663"/>
+  </symbol>
+  <symbol id="lungs" viewBox="0 0 24 24">
+    <path d="M9.5 7C7 5 3 11 3 16c0 4 6.5 4.3 7.5 1.5V7.8m4-0.8C17 5 21 11 21 16c0 4-6.5 4.3-7.5 1.5V7.8" fill="#ffb8d2" stroke="#8d345c" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M12 3v8m0 0-4 3m4-3 4 3" fill="none" stroke="#8d345c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="brain" viewBox="0 0 24 24">
+    <path d="M12 5C8 1 4 5 4.5 8 1 9 1.5 16 5 16.5 5 21 10 22 12 18c2 4 7 3 7-1.5 3.5-.5 4-7.5.5-8.5C20 5 16 1 12 5Z" fill="#d7c0ff" stroke="#6438a3" stroke-width="1.6"/>
+    <path d="M12 5v13M5 9c2 0 3 1 3 3m11-3c-2 0-3 1-3 3" fill="none" stroke="#6438a3" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+</svg>

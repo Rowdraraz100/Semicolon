@@ -1,0 +1,9 @@
+/* Shared Semicolon wordmark: site navigation, learning navigation and footer. */
+.brand{--brand-ink:var(--ink);font-size:30px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:6px;font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+.brand-name{color:transparent;background:linear-gradient(100deg,var(--brand-ink) 0%,var(--brand-ink) 35%,var(--yellow) 50%,var(--orange) 65%,var(--brand-ink) 80%);background-size:220% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;animation:brand-name-sweep 4s ease-in-out .4s infinite}
+.brand i{flex:none;width:26px;height:30px;background:url("../images/semicolon-mark.svg") center / contain no-repeat;color-scheme:var(--brand-scheme,light dark);transform-origin:50% 75%;animation:brand-mark-bounce 3.2s ease-in-out infinite}
+@keyframes brand-name-sweep{0%,15%{background-position:100% 0}70%,100%{background-position:0 0}}
+@keyframes brand-mark-bounce{0%,82%,100%{transform:translateY(0) rotate(0)}88%{transform:translateY(-4px) rotate(-7deg)}94%{transform:translateY(0) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.brand-name,.brand i{animation:none}}
+:root[data-theme="light"]{--brand-scheme:light}
+:root[data-theme="dark"]{--brand-scheme:dark}

@@ -3,7 +3,7 @@
 //   2 Locate:    flag the line(s) you think are wrong, before touching the code.
 //   3 Fix:       edit, run, read the errors.
 //   4 Verify:    submit; real tests run in the sandbox. All green closes the case.
-import { CASES, LEVELS, KINDS } from "../../data/lab/bug-cases.js";
+import { CASES, KINDS } from "../../data/lab/bug-cases.js";
 import { createEditor } from "../../core/code-editor.js";
 import { runCode } from "../../core/sandbox.js";
 import * as st from "./state.js";
@@ -18,8 +18,9 @@ export const caseById = id => CASES.find(c => c.id === id);
 
 export function nextCase(afterId) {
   const p = st.progress();
-  const i = CASES.findIndex(c => c.id === afterId);
-  return [...CASES.slice(i + 1), ...CASES.slice(0, i)].find(c => !p.lab[c.id]) || null;
+  const pool = caseById(afterId)?.starter ? CASES.filter(c => c.starter) : CASES;
+  const i = pool.findIndex(c => c.id === afterId);
+  return [...pool.slice(i + 1), ...pool.slice(0, i)].find(c => !p.lab[c.id]) || null;
 }
 
 export function renderCase(main, c) {
@@ -30,39 +31,39 @@ export function renderCase(main, c) {
   const botd = st.bugOfTheDay(p);
   const isDaily = botd?.id === c.id;
   let hintsShown = tries.h, located = !!tries.k, diagnosed = !!tries.d || !!solvedBefore;
-  let flags = [], phase = diagnosed ? "fix" : "locate", ran = false, solved = false, busy = false, lastTests = null;
+  let flags = [], phase = c.starter || diagnosed ? "fix" : "locate", ran = false, solved = false, busy = false, lastTests = null;
 
   main.innerHTML = `
-  <div class="ws">
-    <nav class="crumbs"><a href="#">← Case board</a><span class="ws-timer" title="Time on this case (pauses when you leave the tab)">⏱️ <b id="wsClock">0:00</b></span></nav>
+  <div class="ws${c.starter ? " ws-starter" : ""}">
+    <nav class="crumbs"><a href="#cases">← Case board</a><span class="ws-timer" title="Time on this case (pauses when you leave the tab)">⏱️ <b id="wsClock">0:00</b></span></nav>
     <header class="ws-head">
       <div class="ws-tags">
-        <span class="case-id">${c.id.toUpperCase()}</span>
+        ${c.starter ? "" : `<span class="case-id">${c.id.toUpperCase()}</span>`}
         <span class="pill lvl" style="--c:${level.color}">${level.name}</span>
-        <span class="pill">${kind.icon} ${kind.name}</span>
+        ${c.starter ? "" : `<span class="pill">${kind.icon} ${kind.name}</span>`}
         <span class="pill">${langName(c.lang)}</span>
         ${isDaily ? `<span class="pill daily">☀️ Bug of the Day · +${st.DAILY_BONUS} XP</span>` : ""}
         ${solvedBefore ? `<span class="pill done">✓ Solved</span>` : ""}
       </div>
       <h1>${esc(c.title)}</h1>
     </header>
-    <section class="ticket" aria-label="Bug report">
-      <div class="ticket-meta"><b>🐞 Bug report</b><span>From: ${esc(c.ticket.from)}</span><span class="sev sev-${esc(c.ticket.severity.toLowerCase())}">${esc(c.ticket.severity)}</span></div>
+    <section class="ticket" aria-label="${c.starter ? "What to fix" : "Bug report"}">
+      <div class="ticket-meta">${c.starter ? "<b>🎯 What to fix</b>" : `<b>🐞 Bug report</b><span>From: ${esc(c.ticket.from)}</span><span class="sev sev-${esc(c.ticket.severity.toLowerCase())}">${esc(c.ticket.severity)}</span>`}</div>
       <p>${esc(c.ticket.text)}</p>
     </section>
-    <ol class="stepper" aria-label="Debugging steps">
+    ${c.starter ? "" : `<ol class="stepper" aria-label="Debugging steps">
       <li data-step="reproduce"><b>1</b>Reproduce<small>Run it, watch it fail</small></li>
       <li data-step="locate"><b>2</b>Locate<small>Flag the bad line</small></li>
       <li data-step="fix"><b>3</b>Fix<small>Change the code</small></li>
       <li data-step="verify"><b>4</b>Verify<small>Pass every test</small></li>
-    </ol>
+    </ol>`}
     <div class="ws-grid">
       <div class="ws-code">
         <div class="ed-bar">
           <span class="ed-file">${fileName(c.lang)}</span>
           <div class="ed-actions">
             <button type="button" class="btn-run" id="bhRun">▶ Run</button>
-            <button type="button" class="btn-submit" id="bhSubmit">Submit fix</button>
+            <button type="button" class="btn-submit" id="bhSubmit">${c.starter ? "Check fix" : "Submit fix"}</button>
             <button type="button" class="btn-quiet" id="bhReset" title="Put the original broken code back">↺ Reset</button>
           </div>
         </div>
@@ -79,7 +80,7 @@ export function renderCase(main, c) {
         <div class="side-panel term" data-panel="console" role="tabpanel" id="bhConsole" aria-live="polite">${consoleHTML(null)}</div>
         <div class="side-panel" data-panel="tests" role="tabpanel" id="bhTests" hidden>${testsHTML(null)}</div>
         <div class="side-panel" data-panel="hints" role="tabpanel" id="bhHints" hidden></div>
-        <details class="demo-peek"><summary>What does Run do?</summary><p>It runs your code, then this to reproduce the report:</p><pre>${esc(c.demo)}</pre><p>Submit fix runs ${c.tests.length} tests instead (${c.tests.filter(t => t.hidden).length} of them hidden).</p></details>
+        ${c.starter ? "" : `<details class="demo-peek"><summary>What does Run do?</summary><p>It runs your code, then this to reproduce the report:</p><pre>${esc(c.demo)}</pre><p>Submit fix runs ${c.tests.length} tests instead (${c.tests.filter(t => t.hidden).length} of them hidden).</p></details>`}
       </div>
     </div>
     <section class="debrief" id="bhDebrief" hidden tabindex="-1"></section>
@@ -94,7 +95,7 @@ export function renderCase(main, c) {
       if (phase !== "locate" && ed?.marks.flags.length) ed.mark({ flags: [] });
       if (!solved) writeDraft(c.id, same(code, c.code) ? null : code);
     },
-    onLineClick: n => {
+    onLineClick: c.starter ? undefined : n => {
       if (phase !== "locate") return;
       flags = flags.includes(n) ? flags.filter(x => x !== n) : [...flags, n].sort((a, b) => a - b);
       ed.mark({ flags });
@@ -231,8 +232,8 @@ export function renderCase(main, c) {
         </article>
       </div>
       <div class="debrief-actions">
-        ${next ? `<a class="btn-submit" href="#case/${next.id}">Next case: ${esc(next.title)} →</a>` : `<span class="all-done">🏆 You’ve closed every case!</span>`}
-        <a class="btn-quiet" href="#">Back to the case board</a>
+        ${next ? `<a class="btn-submit" href="#case/${next.id}">Next case: ${esc(next.title)} →</a>` : `<span class="all-done">🏆 ${c.starter ? "You’ve finished the starter cases!" : "You’ve closed every case!"}</span>`}
+        <a class="btn-quiet" href="#cases">Back to the case board</a>
       </div>`;
     const orig = createEditor($("#bhOrig", box), { value: c.code, lang: c.lang, readOnly: true, label: "Original code" });
     orig.mark({ flags: [...new Set(c.bugs.map(g => g[0]))] });

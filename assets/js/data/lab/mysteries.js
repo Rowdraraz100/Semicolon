@@ -5,6 +5,42 @@
 // answer: accepted answers. Typed answers are compared after trimming, lower-casing,
 //         removing spaces and treating " and ' the same. choices: show buttons instead of a text box
 //         (answer then holds the right choice's exact text).
+export const STARTER_MYSTERIES = [
+  { id: "start-01", kind: "code", lang: "python", title: "Add the scores",
+    ask: "What does this print?", code: "print(4 + 3)",
+    choices: ["43", "7", "1"], answer: ["7"],
+    hint: "Both values are numbers.", explain: "The + sign adds 4 and 3 to make 7." },
+  { id: "start-02", kind: "math", title: "Equal shares",
+    ask: "You share 12 stickers equally among 3 people. How many does each person get?",
+    choices: ["3", "4", "6"], answer: ["4"],
+    hint: "Find which number multiplied by 3 gives 12.", explain: "12 ÷ 3 = 4 stickers each." },
+  { id: "start-03", kind: "logic", title: "One more pair",
+    ask: "What comes next: 2, 4, 6, 8, …?",
+    choices: ["9", "10", "12"], answer: ["10"],
+    hint: "Compare 4 with 2, then 6 with 4.", explain: "Each number is 2 more than the last, so 8 becomes 10." },
+  { id: "start-04", kind: "code", lang: "javascript", title: "Join two words",
+    ask: "What does this print?", code: 'console.log("Hi " + "Mia");',
+    choices: ["HiMia", "Hi + Mia", "Hi Mia"], answer: ["Hi Mia"],
+    hint: 'Look for the space inside "Hi ".', explain: "With text, + joins both parts and keeps the space after Hi." },
+  { id: "start-05", kind: "code", lang: "python", title: "Count the items",
+    ask: "What does this print?", code: 'colors = ["red", "blue", "green"]\nprint(len(colors))',
+    choices: ["2", "3", "4"], answer: ["3"],
+    hint: "Each colour is one item.", explain: "len(colors) counts the three items in the list." },
+  { id: "start-06", kind: "math", title: "Change for a snack",
+    ask: "You have 20 taka and spend 7. How many taka are left?",
+    choices: ["12", "13", "27"], answer: ["13"],
+    hint: "Subtract the cost from what you had.", explain: "20 − 7 = 13 taka." },
+  { id: "start-07", kind: "logic", title: "First in line",
+    ask: "Mia is ahead of Leo. Ada is ahead of Mia. Who is first?",
+    choices: ["Mia", "Leo", "Ada"], answer: ["Ada"],
+    hint: "Mia is between two people.", explain: "From front to back the line is Ada, Mia, Leo." },
+  { id: "start-08", kind: "code", lang: "javascript", title: "The first colour",
+    ask: "What does this print?", code: 'const colors = ["red", "blue"];\nconsole.log(colors[0]);',
+    choices: ["red", "blue", "0"], answer: ["red"],
+    hint: "Array positions start at 0.", explain: "colors[0] is the first item, red." }
+];
+
+// Keep the old date-to-puzzle mapping for previous results and today's in-progress puzzle.
 export const MYSTERIES = [
   { id: "m01", kind: "code", lang: "python", title: "Two names, one list",
     ask: "What does this print?", code: `x = [1, 2, 3]

@@ -1,0 +1,33 @@
+/* Shared site menu and profile shortcut, including the Learning navbar. */
+.burger,.right .user-shortcut{width:44px;height:44px;flex:none}
+.burger{background:none;border:2px solid transparent;border-radius:14px;cursor:pointer;color:var(--ink)}
+.burger span{display:block;height:3px;background:currentColor;margin:5px 8px;border-radius:2px;transition:transform .18s,opacity .18s}
+.burger[aria-expanded="true"]{border-color:var(--line);background:var(--surface)}
+.burger[aria-expanded="true"] span:first-child{transform:translateY(8px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:last-child{transform:translateY(-8px) rotate(-45deg)}
+.right .user-shortcut{place-items:center;border:2px solid var(--line);border-radius:50%;background:var(--surface);text-decoration:none}
+.right .user-shortcut:hover{background:var(--bg)}
+
+.links.open{
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;position:absolute;
+  top:calc(100% + 10px);left:0;right:0;z-index:5;max-height:calc(100dvh - 90px);
+  overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:2px solid var(--line);
+  border-radius:20px;padding:8px;box-shadow:5px 5px 0 var(--line);animation:mobile-menu-in .18s ease-out;
+}
+.links.open :is(a,button),.links .mobile-account button{
+  display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:10px 12px;
+  border:0;border-radius:12px;font:800 15px/1.35 Nunito,sans-serif;text-align:left;
+  color:var(--ink);background:transparent;text-decoration:none;white-space:normal;
+}
+.links.open a::after{content:"→";font-weight:800;margin-left:8px;opacity:.55}
+.links.open :is(a,button):is(:hover,:focus-visible),.links .mobile-account button:is(:hover,:focus-visible){background:var(--bg)}
+.links.open .learning-nav-link{background:color-mix(in srgb,var(--yellow) 25%,var(--surface))}
+.links.open a[aria-current="page"],.links.open a.menu-auth{background:var(--yellow);color:#23232b}
+.links .mobile-account{display:grid;gap:4px;margin-top:4px;padding-top:8px;border-top:1px solid var(--muted)}
+.links.open .mobile-account a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px}
+.mobile-account a::after{grid-column:2;grid-row:1 / span 2}
+.mobile-account a small{grid-column:1;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.mobile-account a[aria-current="page"] small{color:#4a3514}
+.links .mobile-account button{cursor:pointer;color:var(--muted)}
+@keyframes mobile-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}

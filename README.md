@@ -212,10 +212,10 @@ flowchart TD
 
 | | Mode | What happens |
 |:-:|---|---|
-| 🐞 | **Bug Hunter** | 16 cases (Easy → Expert): syntax, runtime, logic, edge-case and performance bugs. A bug report, then **Reproduce → Locate → Fix → Verify** against real tests (some hidden), with 3 progressive hints and a debrief |
-| 🔁 | **Reverse Learning** | 11 challenges: see the output, write the program. Your code is re-run with other inputs, so hard-coding the answer fails |
-| 🕵️ | **Daily Mystery** | One code, maths or logic puzzle a day (the same for everyone), 3 tries, mystery streak |
-| ⚡ | **Bug Sprint** | 90 seconds to spot buggy lines; personal best and daily XP |
+| 🐞 | **Bug Hunter** | Start by editing one line and checking the fix. More cases cover syntax, runtime, logic, and performance and include a bug report and line diagnosis |
+| 🔁 | **Reverse Learning** | Start with one-line Python and JavaScript exercises. Write code to match the output; checks also use other inputs |
+| 🕵️ | **Daily Mystery** | One short multiple-choice code, maths, or logic question a day, with 3 tries and a streak |
+| ⚡ | **Bug Sprint** | Read a short goal and tap the line to fix. Score as many as you can in 90 seconds |
 
 **Code really runs, safely, in the learner's browser.** Python runs on [Pyodide](https://pyodide.org) (loaded from jsDelivr on first use); JavaScript on the browser's own engine. Both run in a Web Worker inside a sandboxed `<iframe>` with an opaque origin ([`assets/sandbox/`](assets/sandbox/)), so learner code can't touch the page, storage or sign-in tokens, and endless loops are stopped by a timeout. Nothing is executed on a server.
 

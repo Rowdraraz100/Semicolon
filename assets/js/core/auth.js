@@ -20,8 +20,8 @@ document.addEventListener("click", e => {
 
 onAuthStateChanged(auth, user => {
   signedIn = !!user;
-  window.SemicolonSession?.set(user);
-  document.documentElement.dataset.signedIn = user ? "yes" : "no";
+  if (window.SemicolonSession) window.SemicolonSession.set(user);
+  else document.documentElement.dataset.signedIn = user ? "yes" : "no";
 });
 
 window.addEventListener("semicolon:signout", () => signOut(auth));
