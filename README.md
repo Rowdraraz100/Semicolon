@@ -206,6 +206,25 @@ flowchart TD
 
 ---
 
+## 🧪 The Lab
+
+[`lab.html`](lab.html) is where learners **break code, debug it and understand why it works**. It follows Semicolon's cycle: *Learn → Experiment → Break → Debug → Understand → Build → Prove*.
+
+| | Mode | What happens |
+|:-:|---|---|
+| 🐞 | **Bug Hunter** | 16 cases (Easy → Expert): syntax, runtime, logic, edge-case and performance bugs. A bug report, then **Reproduce → Locate → Fix → Verify** against real tests (some hidden), with 3 progressive hints and a debrief |
+| 🔁 | **Reverse Learning** | 11 challenges: see the output, write the program. Your code is re-run with other inputs, so hard-coding the answer fails |
+| 🕵️ | **Daily Mystery** | One code, maths or logic puzzle a day (the same for everyone), 3 tries, mystery streak |
+| ⚡ | **Bug Sprint** | 90 seconds to spot buggy lines; personal best and daily XP |
+
+**Code really runs, safely, in the learner's browser.** Python runs on [Pyodide](https://pyodide.org) (loaded from jsDelivr on first use); JavaScript on the browser's own engine. Both run in a Web Worker inside a sandboxed `<iframe>` with an opaque origin ([`assets/sandbox/`](assets/sandbox/)), so learner code can't touch the page, storage or sign-in tokens, and endless loops are stopped by a timeout. Nothing is executed on a server.
+
+**Progress** (solves, submits, hints, time, diagnosis accuracy) is saved in the same progress object as lessons, so Lab XP counts towards levels, streaks and the daily goal and syncs to the account. XP is derived from per-challenge records, so merging devices never counts a solve twice.
+
+> 💡 **Adding a case?** Add an entry to [`assets/js/data/lab/bug-cases.js`](assets/js/data/lab/bug-cases.js) with broken `code`, a correct `fix` and `tests`, and make sure the broken code fails at least one test and the fix passes them all.
+
+---
+
 ## 🚀 Getting started
 
 There's no build step and nothing to install. It's plain HTML, CSS and JavaScript.
@@ -242,6 +261,7 @@ Semicolon/
 ├── ✉️  contact.html            Get started / contact
 ├── 🔐 login.html              Sign in with Google, Facebook or GitHub
 ├── 🐍 learn.html              Lessons (members only: enroll, then practice)
+├── 🧪 lab.html                The Lab: Bug Hunter, Reverse Learning, Daily Mystery, Bug Sprint
 ├── 👤 profile.html            Level, stats, courses, badges, activity (members only)
 │
 ├── 🎨 assets/
@@ -249,6 +269,7 @@ Semicolon/
 │   │   ├── main.css           Design tokens, nav, homepage, dark mode (every page)
 │   │   ├── pages.css          Inner pages + login card
 │   │   ├── learn.css          Lesson app
+│   │   ├── lab.css            The Lab
 │   │   ├── preloader.css      Semicolon preloader for members-only pages
 │   │   └── profile.css        Profile page
 │   ├── js/
@@ -258,13 +279,17 @@ Semicolon/
 │   │   │   ├── auth.js        Confirms sign-in with Firebase; sends guests to login
 │   │   │   ├── guard.js       Members-only pages: redirect to login if signed out
 │   │   │   ├── sync.js        Cloud save of progress (Realtime Database)
+│   │   │   ├── sandbox.js     Runs learner code in the sandboxed runner (assets/sandbox/)
+│   │   │   ├── code-editor.js Small code editor: line numbers, colours, line marks
 │   │   │   └── site.js        Mobile menu
 │   │   ├── data/
-│   │   │   └── catalog.js     Single source of truth for all 24 programs
+│   │   │   ├── catalog.js     Single source of truth for all 24 programs
+│   │   │   └── lab/           Bug cases, reverse challenges, mysteries, sprint snippets
 │   │   └── pages/             One script per page
 │   │       ├── home.js        Homepage category boxes + carousel
 │   │       ├── programs.js    Programs page sections
 │   │       ├── learn.js       Lesson engine (enroll, hearts, XP, streaks)
+│   │       ├── lab.js + lab/  The Lab: hub, router and one module per mode
 │   │       ├── login.js       Google / Facebook / GitHub sign-in
 │   │       └── profile.js     Profile page
 │   └── images/                favicon.svg + readme/ graphics

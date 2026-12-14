@@ -61,7 +61,7 @@ section{padding:56px 0}
 @keyframes journey-title-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes journey-title-color{to{background-position:220% center}}
 @media (prefers-reduced-motion:reduce){.journey-title{animation:none;background-position:center}}
-.how-sub{margin:0 auto 34px;text-align:center}
+.sub.how-sub{margin:0 auto 38px;text-align:center}
 .adventure-sub{margin:0 auto 30px;text-align:center}
 .journey-message{font:700 clamp(24px,3.3vw,38px)/1.2 Outfit,Nunito,system-ui,sans-serif;text-align:center;max-width:850px;margin:0 auto 42px;color:var(--ink)}
 .white{background:var(--surface)}
@@ -85,11 +85,40 @@ h2 b{font-weight:800}
 .arrows button.a{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer}
 .dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.4}.dots i.on{opacity:1;background:var(--pink)}
 .grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.step{background:var(--surface);border:2px solid var(--ink);border-radius:22px;padding:24px;text-align:center;position:relative}
-.step .n{position:absolute;top:-14px;left:18px;background:var(--ink);color:var(--bg);border-radius:99px;padding:0 12px;font:700 14px "Baloo 2"}
-.step .e{font-size:54px;display:block}
-.step:nth-child(1){background:#ffe9a8;color:#23232b}.step:nth-child(2){background:#ffd1dc;color:#23232b}.step:nth-child(3){background:#d9ccff;color:#23232b}.step:nth-child(4){background:#c4f3f0;color:#23232b}
-.step p{margin:6px 0 0;font-size:15px}
+/* "Four simple steps": sticker cards joined by arrows (a vertical path on phones) */
+.steps{list-style:none;margin:0;padding:0;gap:34px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.step{--tone:#ffe9a8;--deep:#f9a912;background:var(--tone);color:#23232b;border:2px solid #23232b;border-radius:24px;padding:34px 22px 24px;text-align:center;position:relative;box-shadow:6px 6px 0 var(--line);transition:transform .2s ease,box-shadow .2s ease;animation:step-in .6s cubic-bezier(.2,.8,.2,1.15) both}
+.step:nth-child(2){--tone:#ffd1dc;--deep:#ec2a5c;animation-delay:.08s}
+.step:nth-child(3){--tone:#ddd2ff;--deep:#7b4fd6;animation-delay:.16s}
+.step:nth-child(4){--tone:#c4f3f0;--deep:#0fb5c6;animation-delay:.24s}
+.step:hover{transform:translate(-2px,-4px);box-shadow:8px 10px 0 var(--line)}
+.step .n{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:#23232b;color:#fff;border:2px solid #23232b;border-radius:99px;padding:1px 14px;font:800 13px/1.5 "Baloo 2",sans-serif;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.step .n::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--deep);margin-right:7px;vertical-align:1px}
+.step .e{display:grid;place-items:center;width:78px;height:78px;margin:4px auto 16px;font-size:40px;line-height:1;background:#fff;border:2px solid #23232b;border-radius:20px;box-shadow:3px 3px 0 #23232b;transform:rotate(-4deg);transition:transform .25s ease}
+.step:nth-child(even) .e{transform:rotate(4deg)}
+.step:hover .e{transform:rotate(0) scale(1.06)}
+.step h3{font-size:24px;font-weight:800}
+.step p{margin:6px 0 0;font-size:15px;line-height:1.5}
+/* arrows between the cards (wide screens) */
+.step:not(:last-child)::after{content:"→";position:absolute;right:-29px;top:50%;transform:translateY(-50%);width:24px;text-align:center;font:800 24px/1 "Baloo 2",sans-serif;color:var(--muted)}
+.steps-loop{display:table;margin:30px auto 0;padding:8px 18px;border:2px dashed var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font-size:15px;text-align:center}
+.steps-loop b{font-weight:800}
+@keyframes step-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step,.step .e{animation:none;transition:none}}
+@media (max-width:1060px) and (min-width:601px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2)::after{display:none}}
+@media (max-width:600px){
+  .steps{grid-template-columns:1fr;gap:22px;position:relative}
+  /* the path: a dashed line running behind the icon tiles */
+  .steps::before{content:"";position:absolute;left:52px;top:40px;bottom:40px;border-left:3px dashed var(--line);opacity:.35}
+  .step{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:14px;text-align:left;padding:22px 16px 16px;border-radius:20px;box-shadow:4px 4px 0 var(--line)}
+  .step:hover{transform:none;box-shadow:4px 4px 0 var(--line)}
+  .step .n{left:18px;transform:none;font-size:11.5px;padding:0 10px}
+  .step .e{width:62px;height:62px;margin:0;font-size:31px;border-radius:17px}
+  .step h3{font-size:21px}
+  .step p{font-size:14.5px;margin-top:2px}
+  .step:not(:last-child)::after{content:none}
+  .steps-loop{display:block;border-radius:18px;margin-top:22px}
+}
 .feat{background:var(--surface);border-radius:20px;padding:20px;border:2px solid var(--ink);transition:transform .2s}
 .feat:hover{transform:translateY(-5px)}
 .feat>span{font-size:32px}.feat>h3{font-size:19px;margin:6px 0 2px}.feat>p{margin:0;color:var(--muted);font-size:14px}
@@ -410,3 +439,20 @@ header>nav{z-index:6}
 .fd-idea.roll span{animation:fd-roll .5s ease}
 @keyframes fd-roll{from{transform:rotate(-200deg) scale(.4)}}
 @media (prefers-reduced-motion:reduce){.feat.flippable,.feat-face{transition:none}.fd-road .cur button{animation:none}}
+
+/* Homepage: the Lab (lab.html) */
+.lab-promo{padding-top:8px}
+.lab-promo-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center;padding:clamp(22px,4vw,42px);background:#1c2133;color:#f6f2ea;border:2px solid #23232b;border-radius:28px;box-shadow:8px 8px 0 var(--line)}
+.lab-promo-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:800 14px Nunito,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#7fe3dc}
+.lab-promo-eyebrow span{padding:1px 9px;border-radius:99px;background:var(--pink);color:#fff;letter-spacing:.5px}
+.lab-promo h2{color:#fff;font-size:clamp(28px,3.6vw,42px)}
+.lab-promo h2 b{color:var(--yellow)}
+.lab-promo-copy p:not(.lab-promo-eyebrow){color:#c9cfdf;margin:12px 0 22px;max-width:480px}
+.lab-promo-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lab-promo-list a{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;height:100%;padding:14px;border:2px solid #3a4163;border-radius:18px;background:#232a40;transition:transform .15s,border-color .15s}
+.lab-promo-list a:hover{transform:translateY(-3px);border-color:var(--yellow)}
+.lp-ico{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#fff;border:2px solid #23232b;font-size:21px}
+.lab-promo-list b{display:block;font:800 18px "Baloo 2",sans-serif;color:#fff}
+.lab-promo-list small{display:block;color:#b3bad0;font-size:13.5px;line-height:1.45;margin-top:2px}
+@media (max-width:900px){.lab-promo-card{grid-template-columns:1fr}}
+@media (max-width:520px){.lab-promo-list{grid-template-columns:1fr}}

@@ -22,6 +22,9 @@
 .pf-title{margin:2px 0 10px;color:var(--pink);font:700 17px "Baloo 2",sans-serif}
 .pf-tags{display:flex;flex-wrap:wrap;gap:8px}
 .pf-tags span{font-size:13px;font-weight:700;color:var(--muted);background:var(--bg);border:1.5px solid var(--ink);border-radius:99px;padding:2px 12px;overflow-wrap:anywhere}
+.pf-tags .pf-account{display:inline-flex;align-items:center;gap:7px;padding-left:5px}
+.pf-account svg{flex:none;width:20px;height:20px;padding:2px;border-radius:50%;background:#fff;color:#24292f;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.pf-tags .pf-account .sr-only{padding:0;border:0}
 .pf-actions{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:6px}
 
 /* Level */

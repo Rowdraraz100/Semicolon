@@ -36,6 +36,7 @@
       ${link("how-it-works.html", "How It Works")}
       <a href="learn.html#beginner">🐍 Python Beginner</a>
       <a href="learn.html#advanced">⚙️ Python Advanced</a>
+      ${link("lab.html", "🧪 The Lab: debug real code")}
     </nav>
     <nav class="ft-col" aria-label="Company">
       <h4>Company</h4>

@@ -227,3 +227,6 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 .hp-timer,.hearts .hp-wait{font-variant-numeric:tabular-nums}
 @media (max-width:440px){.xp-word{display:none}}
 @media (max-width:400px){.top .lesson-brand{font-size:0!important;gap:0}}
+
+/* Link to the Lab (lab.html) in the top bar on phones and tablets; the side menu has it on desktop */
+.lab-link{text-decoration:none;color:var(--ink);padding:2px 10px;border:2px solid var(--line);border-radius:99px;background:var(--surface);font-size:15px}

@@ -8,7 +8,7 @@ import "./sync.js"; // cloud save of learning progress
 // Lessons, certificates and the profile are for members. Links to them open the login page
 // first and come back afterwards. (Works for links added later too, like the homepage carousel.)
 let signedIn = null; // null until Firebase knows
-const MEMBERS_ONLY = /^(learn|profile|certificate)\.html(#[\w-]*)?$/;
+const MEMBERS_ONLY = /^(learn|lab|profile|certificate)\.html(#[\w/-]*)?$/;
 document.addEventListener("click", e => {
   const a = e.target.closest("a[href]");
   if (!a || signedIn !== false) return;

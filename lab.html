@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Lab – Semicolon</title>
+<meta name="description" content="Break code, fix it and understand why: Bug Hunter debugging cases, Reverse Learning, a Daily Mystery and timed Bug Sprints, with real Python and JavaScript running in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<!-- Remembered sign-in: hide "Sign In" before first paint (assets/js/core/session.js) -->
+<script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/lab.css">
+<!-- Members only: semicolon preloader until sign-in is checked (assets/js/core/guard.js) -->
+<script>document.documentElement.classList.add("auth-wait")</script>
+<link rel="stylesheet" href="assets/css/preloader.css">
+<script type="module" src="assets/js/core/guard.js"></script>
+</head>
+<body>
+<a class="skip" href="#labMain">Skip to content</a>
+<header class="wrap"><nav>
+<a href="index.html" class="brand"><i></i><span class="brand-name">semicolon</span></a>
+<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="lab.html" class="on">The Lab</a><a href="blog.html">Blog</a><a href="team.html">Our Team</a><a href="login.html" class="menu-auth" data-auth="guest">Sign In / Join</a></div>
+<div class="right"><a href="login.html?next=lab.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=lab.html" class="btn pink" data-auth="guest">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</nav></header>
+<!-- The Lab's own bar: where you are, streak, XP and sound -->
+<div class="lab-bar">
+  <a href="#" class="lab-home"><span aria-hidden="true">🧪</span> The Lab</a>
+  <div class="lab-stats">
+    <span class="stat" title="Day streak">🔥 <b id="labStreak">0</b><span class="sr-only"> day streak</span></span>
+    <span class="stat" title="Total XP">⭐ <b id="labXp">0</b><span class="xp-word"> XP</span></span>
+    <button type="button" class="snd" id="snd" aria-label="Sound on. Turn sound off">🔊</button>
+  </div>
+</div>
+<main id="labMain" class="lab-main" tabindex="-1"></main>
+<noscript><p class="noscript">The Lab runs code in your browser, so it needs JavaScript turned on.</p></noscript>
+<script src="assets/js/core/site.js"></script>
+<script src="assets/js/core/session.js"></script>
+<script src="assets/js/pages/sound.js"></script>
+<script type="module" src="assets/js/pages/lab.js"></script>
+<script type="module" src="assets/js/core/auth.js"></script>
+</body>
+</html>
