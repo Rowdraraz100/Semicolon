@@ -107,6 +107,23 @@ h2 b{font-weight:800}
 @media (prefers-reduced-motion:reduce){.road .node .c{animation:none;transition:none}}
 .final{margin:0 clamp(12px,3vw,40px) 40px;border-radius:32px;background:var(--yellow);border:2px solid #23232b;box-shadow:8px 8px 0 #23232b;color:#23232b;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);align-items:center;gap:clamp(16px,3vw,38px);padding:clamp(24px,5vw,56px)}
 .final h2{font-size:clamp(26px,4vw,46px);font-weight:800}.final p{margin:8px 0 22px;font-size:18px}
+.final .daily-learning{margin:10px 0 18px;font-size:clamp(18px,2vw,22px);line-height:1.35}
+.learning-chart{max-width:650px;margin:26px 0 0;padding:16px 18px;background:rgba(255,255,255,.62);border:2px solid #23232b;border-radius:20px;box-shadow:4px 4px 0 #23232b;text-align:left}
+.learning-chart figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.learning-chart figcaption span{display:grid;gap:2px}
+.learning-chart figcaption b{font:800 19px/1.2 "Baloo 2",sans-serif}
+.learning-chart figcaption small{font-size:12px;font-weight:700;color:#5d5d68}
+.learning-chart figcaption>strong{flex:none;background:#23232b;color:#fff;padding:7px 12px;border-radius:99px;font:800 15px "Baloo 2",sans-serif}
+.chart-plot{display:grid;grid-template-columns:36px 1fr;gap:8px;height:142px;margin-top:12px}
+.chart-axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;padding:0 0 18px;color:#5d5d68;font-size:10px;font-weight:800}
+.chart-bars{position:relative;list-style:none;padding:0 0 0 4px;margin:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,9px);align-items:stretch;border-bottom:2px solid #23232b}
+.chart-bars::before{content:"";position:absolute;inset:0 0 18px;pointer-events:none;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),rgba(35,35,43,.14) calc(25% - 1px) 25%)}
+.chart-bars li{min-width:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr) 18px;justify-items:center}
+.chart-bars li:nth-child(1) i{height:6.46%}.chart-bars li:nth-child(2) i{height:12.29%}.chart-bars li:nth-child(3) i{height:18.75%}.chart-bars li:nth-child(4) i{height:25%}.chart-bars li:nth-child(5) i{height:31.46%}.chart-bars li:nth-child(6) i{height:37.71%}.chart-bars li:nth-child(7) i{height:44.17%}.chart-bars li:nth-child(8) i{height:50.63%}.chart-bars li:nth-child(9) i{height:56.88%}.chart-bars li:nth-child(10) i{height:63.33%}.chart-bars li:nth-child(11) i{height:69.58%}.chart-bars li:nth-child(12) i{height:76.04%}
+.chart-bars i{position:relative;z-index:1;align-self:end;display:block;width:min(100%,22px);min-height:4px;border:1.5px solid #23232b;border-bottom:0;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#ec2a5c,#f47b20 55%,#f9a912);transform-origin:bottom;animation:chart-rise .7s cubic-bezier(.2,.8,.2,1) calc(var(--month)*55ms) both}
+.chart-bars small{align-self:end;color:#5d5d68;font-size:10px;font-weight:800;line-height:1}
+.chart-note{margin:2px 0 0 44px!important;text-align:center;font-size:11px!important;font-weight:800;color:#5d5d68!important}
+@keyframes chart-rise{from{transform:scaleY(.05);opacity:.4}to{transform:scaleY(1);opacity:1}}
 .final>svg{display:block;width:100%;max-width:240px;height:auto;justify-self:center}
 @media (max-width:860px){
 .hero{grid-template-columns:1fr;text-align:center;padding-top:36px}.hero p{margin-inline:auto}.cta{justify-content:center}.bar{margin-inline:auto}
