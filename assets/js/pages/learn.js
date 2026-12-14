@@ -4,6 +4,7 @@
 // Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
 import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
 import { readAbout, dailyGoal } from "../core/about.js";
+import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRow } from "../core/hearts.js";
 
 const BOT = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
@@ -40,32 +41,7 @@ function track(gain) {
   S.days[t] = (S.days[t] || 0) + gain;
 }
 
-// ---- Hearts: 5 at most, saved on this device. A wrong answer costs one; one comes back every 5 minutes. ----
-const HEART_KEY = "semicolon-hearts", MAX_HEARTS = 5, REFILL_MS = 5 * 60 * 1000;
-function readHearts() {
-  let h = null;
-  try { h = JSON.parse(localStorage.getItem(HEART_KEY)); } catch (e) {}
-  let n = Number.isInteger(h?.n) ? Math.max(0, Math.min(MAX_HEARTS, h.n)) : MAX_HEARTS;
-  let t = Number.isFinite(h?.t) ? Math.min(h.t, Date.now()) : Date.now();
-  if (n < MAX_HEARTS) {
-    const back = Math.floor((Date.now() - t) / REFILL_MS);
-    if (back > 0) { n = Math.min(MAX_HEARTS, n + back); t += back * REFILL_MS; }
-  }
-  if (n >= MAX_HEARTS) t = Date.now();
-  return { n, t };
-}
-function writeHearts(h) { try { localStorage.setItem(HEART_KEY, JSON.stringify(h)); } catch (e) {} }
-function loseHeart() {
-  const h = readHearts();
-  if (h.n === MAX_HEARTS) h.t = Date.now(); // the refill clock starts with the first lost heart
-  h.n = Math.max(0, h.n - 1);
-  writeHearts(h);
-  return h.n;
-}
-const heartWait = () => { const h = readHearts(); return h.n >= MAX_HEARTS ? 0 : Math.max(0, REFILL_MS - (Date.now() - h.t)); };
-const clock = ms => { const sec = Math.ceil(ms / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
-const heartRow = n => Array.from({ length: MAX_HEARTS }, (_, i) => `<i class="${i < n ? "full" : "lost"}" aria-hidden="true">${i < n ? "❤️" : "🤍"}</i>`).join("") + `<span class="sr-only">${n} of ${MAX_HEARTS} hearts</span>`;
-
+// ---- Hearts (assets/js/core/hearts.js): drawn in the top bar, the side panel and the lesson ----
 function drawHearts() {
   const n = readHearts().n, wait = heartWait();
   $("hp").textContent = n; $("spHearts").textContent = n;

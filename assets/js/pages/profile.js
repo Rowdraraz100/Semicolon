@@ -5,6 +5,7 @@
 // Firebase is loaded after the progress is drawn, so the page still works if the CDN is slow.
 
 import { PROGRESS_KEY, localDay, readProgress, lessonsDone } from "../core/progress.js";
+import { HEART_KEY, MAX_HEARTS, readHearts, heartWait, clock, heartRow } from "../core/hearts.js";
 import { readAbout, dailyGoal, aboutForm, saveAbout, writeAboutLocal, ROLES, WORLDS, GOALS } from "../core/about.js";
 
 const $ = id => document.getElementById(id);
@@ -369,6 +370,22 @@ $("pfAboutClose").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 window.addEventListener("semicolon:about", () => { renderUser(); render(); });
 window.addEventListener("storage", e => { if (e.key === "semicolon-about") { renderUser(); render(); } });
+
+// ---- Hearts: same as on the learn page, with a live countdown to the next one ----
+function drawHearts() {
+  const n = readHearts().n, wait = heartWait();
+  $("pfHpCount").textContent = `${n}/${MAX_HEARTS}`;
+  const row = heartRow(n);
+  if ($("pfHpRow").dataset.n !== String(n)) { $("pfHpRow").dataset.n = n; $("pfHpRow").innerHTML = row; }
+  $("pfHpNote").textContent = n >= MAX_HEARTS ? "Full ✓ Every wrong answer in a lesson costs one heart."
+    : n ? `⏱️ +1 heart in ${clock(wait)} · one comes back every 5 minutes.`
+    : `💔 Out of hearts. Next one in ${clock(wait)}.`;
+  $("pfHearts").classList.toggle("empty", !n);
+  $("pfHearts").classList.toggle("ticking", n < MAX_HEARTS);
+}
+drawHearts();
+setInterval(drawHearts, 1000);
+window.addEventListener("storage", e => { if (e.key === HEART_KEY) drawHearts(); });
 
 render();
 renderUser();

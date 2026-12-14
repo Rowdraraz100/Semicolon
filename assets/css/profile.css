@@ -272,3 +272,24 @@
 .pf-about-dlg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .pf-about-dlg-head h2{margin:0;font-size:26px}
 .pf-about-x{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:16px;cursor:pointer}
+
+/* ---- Hearts ---- */
+.pf>.pf-hearts,.pf-hearts{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"head row go" "head note go";align-items:center;column-gap:22px;row-gap:4px;margin-top:18px;background:var(--surface);border:2px solid var(--ink);border-radius:24px;padding:16px 22px;box-shadow:5px 5px 0 var(--ink);animation:pf-rise .6s cubic-bezier(.2,.8,.2,1.1) both}
+.pf-hearts-head{grid-area:head;display:grid;justify-items:start}
+.pf-hearts-head h3{font-size:20px;font-weight:800;margin:0}
+.pf-hearts-head b{font:800 30px/1 "Baloo 2",sans-serif;color:var(--pink)}
+.pf-hearts-row{grid-area:row;display:flex;gap:6px;font-size:28px;line-height:1}
+.pf-hearts-row i{font-style:normal;animation:pf-heart-in .4s cubic-bezier(.2,.8,.2,1.4) both}
+.pf-hearts-row i:nth-child(2){animation-delay:.05s}.pf-hearts-row i:nth-child(3){animation-delay:.1s}.pf-hearts-row i:nth-child(4){animation-delay:.15s}.pf-hearts-row i:nth-child(5){animation-delay:.2s}
+.pf-hearts-row i.lost{opacity:.45}
+.pf-hearts-note{grid-area:note;margin:0;color:var(--muted);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.pf-hearts.ticking .pf-hearts-note{color:var(--ink)}
+.pf-hearts.empty .pf-hearts-note{color:var(--pink)}
+.pf-hearts-go{grid-area:go}
+.pf-hearts .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes pf-heart-in{from{transform:scale(.4);opacity:0}}
+@media (max-width:640px){
+  .pf>.pf-hearts,.pf-hearts{grid-template-columns:1fr auto;grid-template-areas:"head go" "row row" "note note";row-gap:10px;padding:16px}
+  .pf-hearts-row{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){.pf-hearts-row i{animation:none}}
