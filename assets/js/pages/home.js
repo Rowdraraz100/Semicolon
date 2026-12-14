@@ -58,19 +58,19 @@ t.addEventListener("scroll", upd, { passive: true });
 document.getElementById("prev").onclick = () => t.scrollBy({ left: -step(), behavior: "smooth" });
 document.getElementById("next").onclick = () => t.scrollBy({ left: step(), behavior: "smooth" });
 
-// Roadmap: works for any topic. First two stops are open, the rest unlock as you go.
+// Roadmap: show every step as an inviting part of the learning journey.
 const R = [
-  ["🧭", "Pick a World", "#ffd24d", 0],
-  ["🌱", "Learn the Basics", "#ff9f5a", 0],
-  ["💪", "Daily Practice", "#ffb3c7", 1],
-  ["🎯", "Take Challenges", "#c9b6ff", 1],
-  ["🧩", "Mix Your Skills", "#9eeaf0", 1],
-  ["🏅", "Earn Badges", "#ffd24d", 1],
-  ["🛠️", "Real Projects", "#ffb3c7", 1],
-  ["🏆", "Become a Creator", "#ff9f5a", 1]
+  ["🧭", "Pick a World", "#ffd24d", "Start here"],
+  ["🌱", "Learn the Basics", "#ff9f5a", "Up next"],
+  ["💪", "Daily Practice", "#ffb3c7", "Keep growing"],
+  ["🎯", "Take Challenges", "#c9b6ff", "Give it a go"],
+  ["🧩", "Mix Your Skills", "#9eeaf0", "Build your skills"],
+  ["🏅", "Earn Badges", "#ffd24d", "Celebrate progress"],
+  ["🛠️", "Real Projects", "#ffb3c7", "Make something"],
+  ["🏆", "Become a Creator", "#ff9f5a", "Create with confidence"]
 ];
 document.getElementById("road").innerHTML = R.map((r, i) =>
-  `<div class="node ${r[3] ? "lock" : ""}"><div class="c" style="background:${r[2]}">${r[3] ? "🔒" : r[0]}</div><b>${r[1]}</b><small>${r[3] ? "Locked" : i ? "Up next" : "Start here"}</small></div>`
+  `<div class="node" style="--step:${i}"><div class="c" style="background:${r[2]}">${r[0]}</div><b>${r[1]}</b><small>${r[3]}</small></div>`
 ).join("");
 
 // Hero: type out a rotating "Learn anything" topic from the catalog.

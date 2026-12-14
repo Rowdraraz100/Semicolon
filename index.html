@@ -9,28 +9,26 @@
 <!-- Remembered sign-in: hide "Sign In" before first paint (assets/js/core/session.js) -->
 <script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body>
 <div class="site">
 <header class="wrap">
 <nav>
-<a href="index.html" class="brand" id="top"><i></i>semicolon</a>
+<a href="index.html" class="brand" id="top"><i></i><span class="brand-name">semicolon</span></a>
 <div class="links" id="menu">
 <a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a>
 <a href="login.html" class="menu-auth" data-auth="guest">Sign In / Join</a>
 </div>
 <div class="right"><a href="login.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=learn.html%23beginner" class="btn pink" data-auth="guest">Join Now</a>
-<button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+<button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </nav>
-<div class="hero" id="about">
+<div class="hero hero-home" id="about">
 <div>
 <span class="bar"></span>
 <h1>Learn Anything. One Fun Step at a Time.</h1>
-<p>Coding and AI, communication and leadership, everyday tools like Word and Canva, and subjects like Physics and Math. All in fun, organized, bite-sized lessons.</p>
 <p class="now">Learn anything: <b id="topic">Coding</b><i class="caret"></i></p>
-<div class="tag-chips" aria-label="Learn. Practice. Play. Create."><span class="tc tc-learn">📖 Learn</span><span class="tc tc-practice">⌨️ Practice</span><span class="tc tc-play">🎮 Play</span><span class="tc tc-create">🚀 Create</span></div>
 <div class="cta"><a href="learn.html#beginner"  class="btn yellow">Start Learning</a><a href="programs.html" class="btn ghost">Explore Programs</a></div>
 </div>
 <div class="stage" aria-hidden="true">
@@ -69,9 +67,9 @@
 <p class="sub">Pick a box to step inside: Technology &amp; Software, Soft Skills, Basic Skills, or Science &amp; Subjects.</p>
 <div class="cats" id="cats"></div>
 <div class="cat-open" id="catOpen" hidden>
-<div class="cat-bar"><button class="chip" id="back">← All categories</button><h3 id="catTitle"></h3></div>
+<div class="cat-bar"><button type="button" class="chip" id="back">← All categories</button><h3 id="catTitle">Learning programs</h3></div>
 <div class="car"><div class="track" id="track"></div>
-<div class="arrows"><button class="a" id="prev" aria-label="Previous">‹</button><div class="dots" id="dots"></div><button class="a" id="next" aria-label="Next">›</button></div></div>
+<div class="arrows"><button type="button" class="a" id="prev" aria-label="Previous">‹</button><div class="dots" id="dots"></div><button type="button" class="a" id="next" aria-label="Next">›</button></div></div>
 </div>
 </div></section>
 
@@ -98,7 +96,7 @@
 </div></div></section>
 
 <section><div class="wrap">
-<h2 class="section-title">Your Journey From <b>Curious to Confident</b></h2><p class="sub journey-sub">Finish each stop to unlock the next one.</p>
+<h2 class="section-title journey-title">Your Journey From <b>Curious to Confident</b></h2><p class="journey-message">Learning is the first step to achieve anything</p>
 <div class="road" id="road"></div>
 </div></section>
 
