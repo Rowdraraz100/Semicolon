@@ -54,8 +54,14 @@ const CATALOG = [
 
 // A category box: big colored card showing what's inside. Used on the homepage and programs page.
 function catBox(s, tag, attrs) {
-  return `<${tag} class="cat" style="--sec:${s.color}" ${attrs}>` +
-    `<span class="cat-ico">${s.icon}</span><h3>${s.name}</h3><p>${s.blurb}</p>` +
-    `<span class="cat-peek">${s.programs.slice(0, 5).map(c => c[0]).join(" ")}</span>` +
-    `<span class="cat-foot"><b>${s.programs.length} programs</b><span class="cat-go">Open →</span></span></${tag}>`;
+  const lessons = s.programs.reduce((n, c) => n + c[4], 0);
+  const peek = s.programs.slice(0, 4), more = s.programs.length - peek.length;
+  const names = s.programs.map(c => c[1]).join(", ");
+  return `<${tag} class="cat" style="--sec:${s.color}" ${attrs} aria-label="${s.name}: ${s.programs.length} programs, ${lessons} lessons">` +
+    `<span class="cat-mark" aria-hidden="true">${s.icon}</span>` +
+    `<span class="cat-top"><span class="cat-ico" aria-hidden="true">${s.icon}</span><span class="cat-count">${s.programs.length} programs</span></span>` +
+    `<h3>${s.name}</h3><p>${s.blurb}</p>` +
+    `<span class="cat-peek" title="${names}" aria-hidden="true">${peek.map(c => `<i>${c[0]}</i>`).join("")}${more > 0 ? `<i class="more">+${more}</i>` : ""}` +
+    `<small>${peek.slice(0, 2).map(c => c[1]).join(", ")}${s.programs.length > 2 ? " &amp; more" : ""}</small></span>` +
+    `<span class="cat-foot"><span class="cat-lessons"><b>${lessons}</b> bite-sized lessons</span><span class="cat-go">Open <i aria-hidden="true">→</i></span></span></${tag}>`;
 }

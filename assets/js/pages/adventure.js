@@ -37,7 +37,13 @@
       wire: el => {
         const hints = ["Try 7 × 4 first. What is that?", "7 × 4 = 28. Now double it!", "28 + 28 = …? You’ve got this."];
         let h = 0; const chat = el.querySelector(".fd-chat"), input = el.querySelector("input");
-        const say = (txt, who = "bot") => { chat.insertAdjacentHTML("beforeend", `<p class="fd-${who}">${txt}</p>`); chat.scrollTop = chat.scrollHeight; };
+        const say = (text, who = "bot") => {
+          const message = document.createElement("p");
+          message.className = `fd-${who}`;
+          message.textContent = text;
+          chat.append(message);
+          chat.scrollTop = chat.scrollHeight;
+        };
         el.querySelector("[data-hint]").onclick = () => { say(hints[Math.min(h, hints.length - 1)]); h++; };
         const check = () => {
           const v = input.value.trim(); if (!v) return;

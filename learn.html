@@ -6,6 +6,15 @@
 <meta name="claude:search" content="Game-style lessons for every Semicolon course: coding, AI, soft skills, everyday tools and school subjects. A Duolingo-like path with hearts, XP, short quizzes, a course picker and a certificate at the end, with a yellow robot guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<!-- Installable app (manifest.webmanifest, sw.js, assets/js/core/pwa.js) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/images/app/apple-touch-icon.png">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#24221f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Semicolon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- Remembered sign-in: hide "Sign In" before first paint (assets/js/core/session.js) -->
 <script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -59,5 +68,6 @@
 <script src="assets/js/data/lessons/subjects.js"></script>
 <script type="module" src="assets/js/pages/learn.js"></script>
 <script type="module" src="assets/js/core/auth.js"></script>
+<script src="assets/js/core/pwa.js" defer></script>
 </body>
 </html>

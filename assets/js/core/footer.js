@@ -26,9 +26,14 @@
 
   <div class="ft-grid">
     <div class="ft-brand">
-      <a href="index.html" class="brand"><i></i>semicolon</a>
+      <a href="index.html" class="brand"><i aria-hidden="true"></i><span class="brand-name">semicolon</span></a>
       <p>Learn anything, the fun way: coding and AI, soft skills, everyday tools, science and maths.</p>
       <div class="ft-chips"><span>📖 Learn</span><span>⌨️ Practice</span><span>🎮 Play</span><span>🚀 Create</span></div>
+      <div class="ft-app" data-install-app>
+        <img src="assets/images/app/icon-192.png" alt="" width="46" height="46" loading="lazy">
+        <div class="ft-app-txt"><b>Get the Semicolon app</b><span>Free. Opens full screen from your home screen.</span></div>
+        <button type="button" class="ft-app-btn" aria-label="Install the Semicolon app">📲 Install</button>
+      </div>
     </div>
     <nav class="ft-col" aria-label="Learn">
       <h4>Learn</h4>

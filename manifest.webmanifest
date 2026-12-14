@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Semicolon – Learn Anything the Fun Way",
+  "short_name": "Semicolon",
+  "description": "Bite-sized lessons, daily streaks and The Lab: break real code, fix it and understand why.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "assets/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/app/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/images/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My Lessons", "short_name": "Lessons", "url": "learn.html", "icons": [{ "src": "assets/images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The Lab", "short_name": "Lab", "url": "lab.html", "icons": [{ "src": "assets/images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Daily Mystery", "short_name": "Mystery", "url": "lab.html#mystery", "icons": [{ "src": "assets/images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "My Profile", "short_name": "Profile", "url": "profile.html", "icons": [{ "src": "assets/images/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
