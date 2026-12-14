@@ -92,13 +92,19 @@
 .hiring-hero>p:not(.team-kicker){max-width:620px;margin:14px auto 20px;color:#4a4a55;font-size:18px}
 .hiring-status{display:inline-block;padding:8px 16px;border:2px solid #23232b;border-radius:99px;background:#7fe3dc;font-weight:800}
 .hiring-back{display:table;margin:0 auto}
+.coffee-chat{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:24px;max-width:920px;margin:36px auto 0;padding:clamp(24px,4vw,38px);background:#7fe3dc;color:#23232b;border:2px solid #23232b;border-radius:28px;box-shadow:7px 8px 0 #7b4fd6;animation:team-card-in .7s ease .2s both}
+.coffee-avatar{width:96px;height:96px;display:grid;place-items:center;border:3px solid #23232b;border-radius:50%;background:#fff1c9;font-size:52px;box-shadow:0 0 0 5px rgba(255,255,255,.65);animation:coffee-float 3s ease-in-out infinite}
+.coffee-copy h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin:0 0 4px}
+.coffee-copy>p:not(.team-kicker){max-width:680px;margin:0 0 16px;font-size:17px;color:#38343a}
+@keyframes coffee-float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+@media (max-width:700px){.coffee-chat{grid-template-columns:1fr;text-align:center;justify-items:center}.coffee-copy .team-kicker{margin-bottom:6px}}
 @keyframes team-card-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @keyframes team-avatar-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(4deg)}}
 @media (max-width:700px){.team-join{grid-template-columns:1fr;text-align:center;justify-items:center}.team-join .team-kicker{margin-bottom:6px}}
 @media (max-width:1050px){.team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.team-grid{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.team-card,.team-join,.hiring-hero,.join-avatar,.hiring-avatar{animation:none;transition:none}.team-card:hover,.team-card:hover img,.team-link:hover span{transform:none}}
+@media (prefers-reduced-motion:reduce){.team-card,.team-join,.hiring-hero,.join-avatar,.hiring-avatar,.coffee-chat,.coffee-avatar{animation:none;transition:none}.team-card:hover,.team-card:hover img,.team-link:hover span{transform:none}}
 /* Programs page sections */
 .jump{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
 .prog-section{padding:40px 0 12px;scroll-margin-top:16px}
