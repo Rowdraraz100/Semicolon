@@ -73,7 +73,7 @@
 .team-heading>p:last-child{max-width:660px;margin:12px auto 0;color:var(--muted);font-size:17px}
 .team-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:22px}
 .team-card{display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--surface);border:2px solid var(--ink);border-radius:24px;box-shadow:6px 7px 0 #ec2a5c;animation:team-card-in .65s cubic-bezier(.2,.8,.2,1) both;transition:transform .22s ease,box-shadow .22s ease}
-.team-card:nth-child(2){animation-delay:.12s}.team-card:nth-child(3){animation-delay:.24s}.team-card:nth-child(4){animation-delay:.36s}.team-card:nth-child(5){animation-delay:.48s}
+.team-card:nth-child(2){animation-delay:.12s}.team-card:nth-child(3){animation-delay:.24s}.team-card:nth-child(4){animation-delay:.36s}.team-card:nth-child(5){animation-delay:.48s}.team-card:nth-child(6){animation-delay:.6s}.team-card:nth-child(7){animation-delay:.72s}
 .team-card:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:8px 10px 0 #ec2a5c}
 .team-card img{display:block;width:100%;aspect-ratio:1.12/1;object-fit:cover;border-bottom:2px solid var(--ink);transition:transform .35s ease}
 .team-card:hover img{transform:scale(1.035)}
