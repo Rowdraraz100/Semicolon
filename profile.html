@@ -34,11 +34,11 @@
 <div class="right"><a href="login.html?next=profile.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=profile.html" class="btn pink" data-auth="guest">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </nav></header>
 
-<main class="page-main"><div class="pf">
+<main class="page-main pf-main"><div class="pf">
 
 <!-- Profile card -->
 <section class="pf-card">
-<div class="pf-cover" aria-hidden="true"><span>&lt;/&gt;</span><span>π</span><span>✦</span><span>Aa</span><span>⚛</span><span>;</span></div>
+<div class="pf-cover" aria-hidden="true"><span>&lt;/&gt;</span><span>π</span><span>✦</span><span>Aa</span></div>
 <div class="pf-head">
 <div class="pf-avatar-ring" id="pfRing" title="Level progress">
 <div class="pf-avatar" id="pfAvatar"><span id="pfInitials">🙂</span></div>
@@ -54,7 +54,6 @@
 <button type="button" class="btn ghost" id="pfOut">Sign out</button>
 </div>
 </div>
-<div class="pf-about" id="pfAbout"></div>
 <div class="pf-level">
 <div class="pf-level-badge"><small>LEVEL</small><b id="pfLevel">1</b></div>
 <div class="pf-level-bar">
@@ -66,7 +65,9 @@
 </section>
 
 <!-- Today: daily goal, this week's streak, next lesson -->
-<section class="pf-today" aria-label="Today">
+<section class="pf-section" aria-labelledby="pfTodayTitle">
+<div class="pf-sec-head"><h2 id="pfTodayTitle">Today</h2></div>
+<div class="pf-today">
 <article class="pf-tile pf-goal">
 <svg class="pf-goal-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="pf-goal-bg"/><circle cx="60" cy="60" r="50" class="pf-goal-fg" id="pfGoalArc"/></svg>
 <div class="pf-goal-mid"><b id="pfGoalXp">0</b><small>/ <span id="pfGoalTarget">20</span> XP</small></div>
@@ -78,6 +79,7 @@
 <p id="pfWeekText"></p>
 </article>
 <article class="pf-tile pf-next" id="pfNext"></article>
+</div>
 </section>
 
 <!-- Hearts (saved on this device): how many are left and when the next one comes back -->
@@ -90,6 +92,8 @@
 
 <!-- Stats -->
 <section class="pf-stats" id="pfStats" aria-label="Your stats"></section>
+
+<div class="pf-about" id="pfAbout"></div>
 
 <!-- Courses -->
 <section class="pf-section">
