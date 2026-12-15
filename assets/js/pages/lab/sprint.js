@@ -1,6 +1,6 @@
 // Bug Sprint: 90 seconds, one snippet at a time. Click the buggy line. A wrong click costs 5 seconds.
 // Scores are personal bests on this account; XP (up to 20) once a day, for your best run that day.
-import { SPOTS } from "../../data/lab/spots.js";
+import { SPOTS } from "./content.js";
 import { highlight } from "../../core/code-editor.js";
 import * as st from "./state.js";
 import { $, $$, esc, sound, langName } from "./ui.js";

@@ -2,9 +2,8 @@
 // Everything is stored in the shared progress object (assets/js/core/progress.js), which
 // assets/js/core/sync.js saves to the learner's account.
 import { readProgress, writeProgress, recordActivity, localDay } from "../../core/progress.js";
-import { CASES, LEVELS } from "../../data/lab/bug-cases.js";
-import { REVERSE } from "../../data/lab/reverse.js";
-import { MYSTERIES, STARTER_MYSTERIES } from "../../data/lab/mysteries.js";
+import { LEVELS } from "../../data/lab/bug-cases.js";
+import { CASES, REVERSE, MYSTERY_POOLS } from "./content.js";
 
 export const today = () => localDay();
 // Whole days since 1 Jan 1970 for a local YYYY-MM-DD date: the same number on every device that day.
@@ -92,8 +91,10 @@ export function bugOfTheDay(p = readProgress()) {
 
 const STARTER_MYSTERY_DAY = "2026-12-15";
 export function mysteryFor(day) {
+  const scheduled = MYSTERY_POOLS.scheduled.get(day);
+  if (scheduled) return scheduled;
   const useStarter = day >= STARTER_MYSTERY_DAY;
-  const pool = useStarter ? STARTER_MYSTERIES : MYSTERIES;
+  const pool = useStarter ? MYSTERY_POOLS.starter : MYSTERY_POOLS.classic;
   const offset = dayNumber(day) - (useStarter ? dayNumber(STARTER_MYSTERY_DAY) : 0);
   return pool[((offset % pool.length) + pool.length) % pool.length];
 }

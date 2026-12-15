@@ -5,7 +5,7 @@ import { signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth
 import "./sync.js";
 import "./site-copy.js";
 
-const MEMBERS_ONLY = /^(learn|lab|profile|certificate)\.html(#[\w/-]*)?$/;
+const MEMBERS_ONLY = /^(?:(?:profile|certificate)\.html(?:#[\w/-]*)?|lab\.html#(?!demo$)[\w/-]+)$/;
 document.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
   const href = link?.getAttribute("href");
@@ -21,8 +21,12 @@ onAccessChanged(({ status, user }) => {
     location.replace(ADMIN_PAGE);
     return;
   }
-  if (status === "checking" || (status === "error" && !user)) return;
-  const learner = status === "disabled" ? null : user;
+  if (status === "checking" || status === "error") {
+    document.documentElement.dataset.signedIn = "no";
+    if (status === "error") document.documentElement.classList.remove("signed-in");
+    return;
+  }
+  const learner = status === "user" ? user : null;
   if (window.SemicolonSession) window.SemicolonSession.set(learner);
   else document.documentElement.dataset.signedIn = learner ? "yes" : "no";
 });

@@ -21,6 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/lab-demo.css">
 </head>
 <body>
 <div class="site home-page">
@@ -28,7 +29,7 @@
 <nav>
 <a href="index.html" class="brand" id="top"><i></i><span class="brand-name">semicolon</span></a>
 <div class="links" id="menu">
-<a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="lab.html">The Lab</a><a href="blog.html">Blog</a><a href="team.html">Our Team</a>
+<a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="lab.html" data-member-only>The Lab</a><a href="blog.html">Blog</a><a href="team.html">Our Team</a>
 <a href="login.html" class="menu-auth" data-auth="guest">Sign In / Join</a>
 </div>
 <div class="right"><a href="login.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=learn.html%23beginner" class="btn pink" data-auth="guest">Join Now</a>
@@ -100,9 +101,11 @@
 <p class="lab-promo-eyebrow">The Lab</p>
 <h2 id="labPromoTitle">Little bugs. <b>Big discoveries.</b></h2>
 <p>Fix one line of code, make the computer say hello, or solve a quick puzzle.</p>
-<a class="btn yellow" href="lab.html"><span class="ft-guest">Try the Lab free</span><span class="ft-member">Open the Lab</span></a>
+<a class="btn yellow" href="lab.html#demo" data-auth="guest">Open the Lab demo</a>
+<a class="btn yellow" href="lab.html" data-member-only>Open the Lab</a>
 </div>
-<ul class="lab-promo-list">
+<div class="lab-demo-card" data-lab-demo></div>
+<ul class="lab-promo-list" data-member-only>
 <li><a href="lab.html#cases"><span class="lp-ico" aria-hidden="true">🐞</span><span><b>Bug Hunter</b><small>Find one tiny mistake and fix it.</small></span></a></li>
 <li><a href="lab.html#reverse"><span class="lp-ico" aria-hidden="true">🔁</span><span><b>Reverse Learning</b><small>See what the computer printed. Write a line to match.</small></span></a></li>
 <li><a href="lab.html#mystery"><span class="lp-ico" aria-hidden="true">🕵️</span><span><b>Daily Mystery</b><small>Try one quick riddle each day.</small></span></a></li>
@@ -166,6 +169,7 @@
 <script src="assets/js/core/site.js"></script>
 <script src="assets/js/data/catalog.js"></script>
 <script type="module" src="assets/js/pages/home.js"></script>
+<script type="module" src="assets/js/pages/lab/demo.js"></script>
 <script src="assets/js/pages/sound.js"></script>
 <script src="assets/js/pages/adventure.js"></script>
 <script src="assets/js/core/footer.js"></script>

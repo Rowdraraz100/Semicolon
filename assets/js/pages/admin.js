@@ -6,7 +6,8 @@ import { bundledCurriculum, COURSE_LIMITS, LESSON_FIELDS, listCourses, validBund
 import { SITE_PAGES } from "../data/site-pages.js";
 import { AGES, GOALS, ROLES, WORLDS } from "../core/about.js";
 import { cleanProgress, labXP, localDay } from "../core/progress.js";
-import { LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
+import { LAB_COPY, LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
+import { initLabEditor } from "./admin-lab.js";
 
 const $ = id => document.getElementById(id);
 const { db, ref, onValue, runTransaction, update, serverTimestamp } = await siteDatabase();
@@ -15,6 +16,7 @@ const courseForm = $("courseForm"), courseDialog = $("courseDialog"), modulesBox
 const archiveDialog = $("archiveDialog");
 const noticeForm = $("noticeForm"), pageForm = $("pageForm"), pageSelect = $("sitePage");
 const labForm = $("labForm");
+const labEditor = initLabEditor({ text, button, editorField, message, errorText, saveVersion });
 const userForm = $("userForm"), userDialog = $("userDialog"), deleteUserDialog = $("deleteUserDialog");
 let user, role, subscriptions = [], accessCheck = 0;
 let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
@@ -93,6 +95,11 @@ for (const [key, label] of Object.entries(LAB_MODES)) {
   option.prepend(input);
   $("labModes").append(option);
 }
+for (const [key, [label, fallback]] of Object.entries(LAB_COPY)) {
+  const field = editorField(label, key, 300, "", key.endsWith("Intro") || key === "intro");
+  field.lastElementChild.placeholder = fallback;
+  $("labCopy").append(field);
+}
 
 for (const [key, , label] of WORLDS) {
   const checkbox = document.createElement("input");
@@ -105,6 +112,7 @@ for (const [key, , label] of WORLDS) {
 
 function fillLabSettings() {
   for (const key of Object.keys(LAB_MODES)) labForm.elements[key].checked = labModeEnabled(labSettings, key);
+  for (const key of Object.keys(LAB_COPY)) labForm.elements[key].value = labSettings?.copy?.[key] || "";
   labRevision = labSettings?.revision || 0;
 }
 
@@ -113,10 +121,11 @@ labForm.onsubmit = async event => {
   if (!canManageSite(role)) return;
   const check = accessCheck;
   const modes = Object.fromEntries(Object.keys(LAB_MODES).map(key => [key, labForm.elements[key].checked]));
+  const copy = Object.fromEntries(Object.keys(LAB_COPY).map(key => [key, labForm.elements[key].value.trim()]).filter(([, value]) => value));
   $("labFields").disabled = true;
   message("Saving Lab settings…");
   try {
-    const saved = await saveVersion("siteContent/lab", { modes }, labRevision);
+    const saved = await saveVersion("siteContent/lab", { modes, ...(Object.keys(copy).length ? { copy } : {}) }, labRevision);
     if (check !== accessCheck) return;
     labSettings = saved;
     fillLabSettings();
@@ -660,6 +669,7 @@ $("confirmDeleteUser").onclick = async () => {
 function disconnectWorkspace() {
   subscriptions.forEach(stop => stop());
   subscriptions = [];
+  labEditor.reset();
   role = records = notice = pages = labSettings = userRecords = userEmails = undefined;
   editingUser = deletingUser = undefined;
   userForm.reset();
@@ -704,6 +714,8 @@ function openWorkspace(access) {
     labSettings = value;
     if (first) { fillLabSettings(); $("labFields").disabled = false; }
   });
+  listen("labActivities", labEditor.update, labEditor.unavailable);
+  listen("siteContent/labDemo", labEditor.updateDemo);
   listen("siteContent/notice", value => {
     const first = notice === undefined;
     notice = value;

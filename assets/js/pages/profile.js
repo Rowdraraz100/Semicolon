@@ -99,7 +99,9 @@ function render() {
 
   // ---- Up next ----
   const active = AVAILABLE.find(c => isEnrolled(S, c) && lessonsDone(S, c) < c.L.length);
-  const toEnroll = AVAILABLE.find(c => !isEnrolled(S, c));
+  const interests = readAbout()?.interests || [];
+  const toEnroll = AVAILABLE.find(c => interests.includes(c.world) && !isEnrolled(S, c))
+    || AVAILABLE.find(c => !isEnrolled(S, c));
   let next;
   if (active) {
     const done = lessonsDone(S, active), lesson = active.L[done];

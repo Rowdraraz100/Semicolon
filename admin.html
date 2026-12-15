@@ -49,9 +49,18 @@
           <fieldset id="labFields" disabled>
             <legend>Available to learners</legend>
             <div id="labModes"></div>
+            <details class="admin-lab-copy"><summary>Lab page text</summary><div class="admin-fields" id="labCopy"></div></details>
             <button class="btn yellow" type="submit">Save Lab settings</button>
           </fieldset>
         </form>
+        <div class="admin-lab-activities">
+          <header class="admin-section-head"><div><h2>Activities</h2><p id="labActivityCount" role="status">Loading activities…</p></div><button type="button" class="btn yellow" id="addLabActivity" disabled>+ Add activity</button></header>
+          <div class="admin-filters">
+            <label>Lab mode<select id="labActivityMode"></select></label>
+            <label>Search<input type="search" id="labActivitySearch" placeholder="Find an activity"></label>
+          </div>
+          <ul class="admin-list" id="labActivityList"></ul>
+        </div>
       </section>
 
       <section id="pages" class="admin-card" aria-labelledby="contentHeading" hidden>
@@ -101,6 +110,15 @@
     </fieldset>
     <p id="courseError" class="admin-message" role="status" hidden></p>
     <div class="admin-dialog-actions"><button class="btn yellow" id="saveCourse" type="submit">Publish course</button></div>
+  </form>
+</dialog>
+
+<dialog class="admin-dialog" id="labActivityDialog" aria-labelledby="labActivityHeading">
+  <form id="labActivityForm">
+    <header class="admin-section-head"><h2 id="labActivityHeading"></h2><button type="button" class="admin-action" id="closeLabActivity" aria-label="Close Lab activity editor">✕</button></header>
+    <fieldset id="labActivityFields"></fieldset>
+    <p class="admin-message" id="labActivityError" role="alert" hidden></p>
+    <div class="admin-dialog-actions"><button class="btn yellow" type="submit" id="saveLabActivity">Publish activity</button></div>
   </form>
 </dialog>
 

@@ -3,7 +3,8 @@
 //   2 Locate:    flag the line(s) you think are wrong, before touching the code.
 //   3 Fix:       edit, run, read the errors.
 //   4 Verify:    submit; real tests run in the sandbox. All green closes the case.
-import { CASES, KINDS } from "../../data/lab/bug-cases.js";
+import { KINDS } from "../../data/lab/bug-cases.js";
+import { CASES } from "./content.js";
 import { createEditor } from "../../core/code-editor.js";
 import { runCode } from "../../core/sandbox.js";
 import * as st from "./state.js";

@@ -19,10 +19,6 @@
 <script>try{if(localStorage.getItem("semicolon-user"))document.documentElement.classList.add("signed-in")}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/learn.css">
-<!-- Members only: semicolon preloader until sign-in is checked (assets/js/core/guard.js) -->
-<script>document.documentElement.classList.add("auth-wait")</script>
-<link rel="stylesheet" href="assets/css/preloader.css">
-<script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
 <div class="learn-shell">
@@ -31,10 +27,10 @@
 <a href="index.html" class="brand side-brand"><i aria-hidden="true"></i><span class="brand-name">semicolon</span></a>
 <nav class="links" id="menu" aria-label="Learning menu">
 <a class="side-link on" href="learn.html" aria-current="page" data-learning-nav data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#book"></use></svg>My Learning</a>
-<button type="button" class="side-link" data-open="all" aria-haspopup="dialog"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#compass"></use></svg>All courses</button>
-<button type="button" class="side-link" data-open="done" aria-haspopup="dialog"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#cap"></use></svg>Completed</button>
-<a class="side-link" href="lab.html"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flask"></use></svg>The Lab</a>
-<a class="side-link" href="profile.html"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#user"></use></svg>Profile</a>
+<button type="button" class="side-link" data-open="all" data-member-only aria-haspopup="dialog"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#compass"></use></svg>All courses</button>
+<button type="button" class="side-link" data-open="done" data-member-only aria-haspopup="dialog"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#cap"></use></svg>Completed</button>
+<a class="side-link" href="lab.html" data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flask"></use></svg>The Lab</a>
+<a class="side-link" href="profile.html" data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#user"></use></svg>Profile</a>
 <a class="side-link" href="programs.html"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#map"></use></svg>Programs</a>
 <a class="side-link" href="index.html"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#home"></use></svg>Home</a>
 </nav>
@@ -46,15 +42,15 @@
 <main class="learn-main">
 <div class="top">
 <div class="stats" role="group" aria-label="Learning tools and progress">
-<a class="stat-top lab-link" href="lab.html"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flask"></use></svg> Lab</a>
-<span class="stat-top" title="Day streak"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flame"></use></svg><span id="st">0</span><span class="sr-only"> day streak</span></span>
-<span class="stat-top hearts-top" id="heartsTop" title="Hearts"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#heart"></use></svg><span id="hp">5</span><span class="sr-only"> hearts</span><small class="hp-timer" id="hpTimer"></small></span>
-<span class="stat-top" title="Total XP"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#star"></use></svg><span id="xp">0</span> XP</span>
+<a class="stat-top lab-link" href="lab.html" data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flask"></use></svg> Lab</a>
+<span class="stat-top" title="Day streak" data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flame"></use></svg><span id="st">0</span><span class="sr-only"> day streak</span></span>
+<span class="stat-top hearts-top" id="heartsTop" title="Hearts" data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#heart"></use></svg><span id="hp">5</span><span class="sr-only"> hearts</span><small class="hp-timer" id="hpTimer"></small></span>
+<span class="stat-top" title="Total XP" data-member-only><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#star"></use></svg><span id="xp">0</span> XP</span>
 <button type="button" class="snd" id="snd" aria-label="Sound on. Turn sound off" aria-pressed="true" data-custom-icon><svg class="learn-icon sound-on" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#sound"></use></svg><svg class="learn-icon sound-off" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#muted"></use></svg></button>
 </div>
 </div>
 <div class="wrap">
-<div class="course-nav">
+<div class="course-nav" data-member-only>
 <div class="tabs" id="tabs" aria-label="Your courses"></div>
 <button type="button" class="tab more" id="more" data-open="all" aria-haspopup="dialog"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#plus"></use></svg>All courses</button>
 </div>
@@ -62,7 +58,7 @@
 <div class="path" id="path"></div>
 </div>
 </main>
-<aside class="side-panel" aria-label="Your progress">
+<aside class="side-panel" aria-label="Your progress" data-member-only>
 <div class="sp-stats"><span title="Day streak"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#flame"></use></svg><b id="spStreak">0</b></span><span title="Hearts"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#heart"></use></svg><b id="spHearts">5</b></span><span title="Total XP"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#star"></use></svg><b id="spXp">0</b></span></div>
 <a class="sp-card sp-me" href="profile.html"><span class="sp-avatar" id="spAvatar"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#user"></use></svg></span><span><b id="spName">Learner</b><small id="spLevel">Level 1</small></span><span class="sp-arrow" aria-hidden="true"><svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#next"></use></svg></span></a>
 <section class="sp-card"><div class="sp-head"><h3>Hearts <span class="sp-hp" id="spHpCount">5/5</span></h3><small class="sp-refill" id="spHeartNote">Full</small></div><div class="sp-hearts" id="spHeartRow"></div><p class="sp-note">Wrong answers cost a heart. One heart comes back every 5 minutes.</p></section>
@@ -84,7 +80,6 @@
 <script src="assets/js/data/lessons/basic-skills.js"></script>
 <script src="assets/js/data/lessons/subjects.js"></script>
 <script type="module" src="assets/js/pages/learn.js"></script>
-<script type="module" src="assets/js/core/auth.js"></script>
 <script src="assets/js/core/pwa.js" defer></script>
 </body>
 </html>

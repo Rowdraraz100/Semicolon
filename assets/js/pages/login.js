@@ -4,6 +4,8 @@
 import { auth } from "../core/firebase.js";
 import { ADMIN_PAGE, currentAccess, onAccessChanged } from "../core/access.js";
 import { aboutForm, readAbout, readPending, writePending, loadAbout, saveAbout } from "../core/about.js";
+import { withSiteFallback } from "../core/site-data.js";
+import { publicCatalog, readCourses } from "../data/site-courses.js";
 import {
   GoogleAuthProvider, FacebookAuthProvider, GithubAuthProvider,
   signInWithPopup, signInWithRedirect, getRedirectResult,
@@ -22,12 +24,13 @@ const buttons = document.querySelectorAll("[data-provider]");
 
 // Where to go after signing in. Only same-site pages are allowed.
 const nextParam = new URLSearchParams(location.search).get("next") || "";
-const next = /^[a-z0-9-]+\.html(#[\w-]*)?$/i.test(nextParam) ? nextParam : "profile.html";
+const next = /^[a-z0-9-]+\.html(#[\w/-]*)?$/i.test(nextParam) ? nextParam : "profile.html";
 const learnerNext = next.split("#")[0].toLowerCase() === ADMIN_PAGE ? "profile.html" : next;
 
 // Sent here from a lesson or the profile: say why.
 const memberPrompts = {
   "learn.html": "Sign in to start learning 🚀",
+  "lab.html": "Sign in to open the Lab",
   "profile.html": "Sign in to see your profile",
   "admin.html": "Sign in to the admin dashboard",
   "certificate.html": "Sign in to view your certificate"
@@ -37,7 +40,7 @@ if (nextParam === next && memberPrompt) {
   document.querySelector("#loginChoose h1").textContent = memberPrompt;
   document.querySelector("#loginChoose .login-sub").textContent = next === "admin.html"
     ? "Use the account that has admin access."
-    : "Courses and practice are for members. It’s free: pick an account below and you’re in.";
+    : "Sign in with a free account to continue.";
 }
 
 const errors = {
@@ -62,32 +65,72 @@ function busy(on) {
 
 // ---- Create account (details first) or sign in ----
 let mode = new URLSearchParams(location.search).get("mode") === "signin" || next === ADMIN_PAGE || readAbout() ? "signin" : "join";
+let joinReady = !!readPending();
 function setMode(m) {
   mode = m;
   $("modeJoin").setAttribute("aria-selected", m === "join");
   $("modeSignin").setAttribute("aria-selected", m === "signin");
   const pending = readPending();
-  const step2 = m === "join" && !!pending;
-  $("joinStep1").hidden = m !== "join" || step2;
-  $("joinStep2").hidden = !step2;
-  $("joinBack").hidden = !step2;
-  $("loginBtns").hidden = m === "join" && !step2;
-  if (step2) $("joinName").textContent = pending.name;
+  const providerStep = m === "join" && joinReady && !!pending;
+  $("joinStep1").hidden = m !== "join" || providerStep;
+  $("joinProvider").hidden = !providerStep;
+  $("joinBack").hidden = !providerStep;
+  $("loginBtns").hidden = m === "join" && !providerStep;
+  if (providerStep) $("joinName").textContent = pending.name;
   document.querySelector("#loginChoose .login-sub").hidden = m === "join";
   show("");
 }
 $("modeJoin").onclick = () => setMode("join");
 $("modeSignin").onclick = () => setMode("signin");
-$("joinBack").onclick = () => { $("joinStep1").hidden = false; $("joinStep2").hidden = $("joinBack").hidden = $("loginBtns").hidden = true; $("joinForm").querySelector("input")?.focus(); };
+$("joinBack").onclick = () => {
+  joinReady = false;
+  setMode("join");
+  $("joinForm").querySelector(".login-step").focus();
+};
 aboutForm($("joinForm"), readPending() || {}, {
-  submitLabel: "Next: create my account →", terms: true,
-  onSubmit: details => { writePending(details); setMode("join"); $("loginBtns").querySelector("button").focus(); }
+  submitLabel: "Next: choose how to sign in →", terms: true, stepCount: 3,
+  onSubmit: details => {
+    writePending(details);
+    joinReady = true;
+    setMode("join");
+    $("loginBtns").querySelector("button").focus();
+  }
 });
 setMode(mode);
 
 // After signing in: make sure the account has its details, then go on.
 let finishing = false, interactiveSignIn = false;
 const isLearner = user => currentAccess().status === "user" && currentAccess().user === user;
+
+async function showAccount(user, about, recommend = false) {
+  $("loginWho").textContent = about?.name || user.displayName || user.email || "Learner";
+  $("loginGo").href = learnerNext;
+  $("loginGo").textContent = nextParam ? "Continue" : "Go to my profile";
+  $("loginRecommendations").hidden = true;
+  $("loginAccess").hidden = $("loginAbout").hidden = true;
+  $("loginDone").hidden = false;
+  if (!recommend) return;
+  $("loginDone").querySelector("h1").focus();
+  const catalog = publicCatalog(await withSiteFallback(readCourses(), null));
+  if (!isLearner(user)) return;
+  const matches = catalog.filter(world => about.interests.includes(world.id));
+  const groups = matches.map(world => ({ ...world, programs: world.programs.filter(course => course[6]) }));
+  const courses = [0, 1].flatMap(index => groups.flatMap(world => world.programs[index] ? [[world.name, world.programs[index]]] : [])).slice(0, 6);
+  $("loginCourseList").replaceChildren(...courses.map(([category, [icon, name, , , count, , href]]) => {
+    const row = document.createElement("li");
+    const link = document.createElement("a");
+    const title = document.createElement("b");
+    const meta = document.createElement("small");
+    link.href = href;
+    title.textContent = `${icon} ${name}`;
+    meta.textContent = `${category} · ${count} ${count === 1 ? "lesson" : "lessons"}`;
+    link.append(title, meta);
+    row.append(link);
+    return row;
+  }));
+  $("loginRecommendations").hidden = !courses.length;
+}
+
 async function afterSignIn(user) {
   if (finishing || !$("loginAbout").hidden || !isLearner(user)) return;
   finishing = true;
@@ -99,21 +142,38 @@ async function afterSignIn(user) {
   try { saved = await loadAbout(user.uid); }
   catch (err) { readFailed = true; console.warn("Semicolon: couldn’t read account details", err); }
   if (!isLearner(user)) { finishing = false; return; }
-  try {
-    if (!saved && pending) { await saveAbout(user.uid, pending, true); writePending(null); saved = pending; }
-  } catch (err) { console.warn("Semicolon: couldn’t save account details", err); saved = pending; }
-  if (!isLearner(user)) { finishing = false; return; }
-  // Saved, or the database couldn't be reached (don't lock the learner out; profile can add details later).
-  if (saved || readFailed) { location.replace(learnerNext); return; }
+  if (saved || (readFailed && !pending)) {
+    writePending(null);
+    location.replace(learnerNext);
+    return;
+  }
+  if (pending) {
+    try {
+      if (readFailed) throw new Error("Couldn’t check the account details.");
+      const about = await saveAbout(user.uid, pending, true);
+      if (!isLearner(user)) return;
+      writePending(null);
+      void showAccount(user, about, true);
+    } catch (error) {
+      if (!isLearner(user)) return;
+      $("loginAccessMsg").textContent = "Couldn’t save your details. Retry to finish setting up your account.";
+      $("loginAccessRetry").hidden = false;
+      $("loginAccessRetry").onclick = () => {
+        $("loginAccessRetry").hidden = true;
+        void afterSignIn(user);
+      };
+    } finally { finishing = false; }
+    return;
+  }
   // No details yet (an older account, or signed in without the form): ask for them now.
   $("loginAccess").hidden = true;
   $("loginAbout").hidden = false;
   aboutForm($("aboutForm"), { name: user.displayName || "" }, {
-    submitLabel: "Save and continue →", terms: true,
+    submitLabel: "Save and see recommended courses →", terms: true, stepCount: 2,
     onSubmit: async details => {
       if (!isLearner(user)) return;
-      await saveAbout(user.uid, details, true);
-      if (isLearner(user)) location.replace(learnerNext);
+      const about = await saveAbout(user.uid, details, true);
+      if (isLearner(user)) void showAccount(user, about, true);
     }
   });
   $("aboutForm").querySelector("input")?.focus();
@@ -125,14 +185,15 @@ buttons.forEach(btn => btn.addEventListener("click", async () => {
   show("");
   busy(true);
   interactiveSignIn = true;
+  if (mode === "signin") { writePending(null); joinReady = false; }
   try {
     const res = await signInWithPopup(auth, provider);
     await afterSignIn(res.user);
   } catch (err) {
     if (err.code === "auth/popup-blocked") {
       // Popups blocked (common on phones): fall back to a full-page redirect.
-      await signInWithRedirect(auth, provider);
-      return;
+      try { await signInWithRedirect(auth, provider); return; }
+      catch (redirectError) { err = redirectError; }
     }
     interactiveSignIn = false;
     show(errors[err.code] ?? "Sign-in failed: " + (err.message || err.code));
@@ -170,10 +231,7 @@ onAccessChanged(async ({ status, user }) => {
   if (!about) { try { about = await loadAbout(user.uid); } catch { failed = true; } }
   if (!isLearner(user) || finishing || !$("loginAbout").hidden) return;
   if (!about && !failed) return afterSignIn(user);
-  $("loginWho").textContent = about?.name || user.displayName || user.email || "Learner";
-  $("loginGo").href = learnerNext;
-  $("loginAccess").hidden = true;
-  $("loginDone").hidden = false;
+  void showAccount(user, about);
 });
 
 $("loginAccessRetry").onclick = () => location.reload();

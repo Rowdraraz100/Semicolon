@@ -322,6 +322,12 @@
 .legal-content a:hover{color:var(--pink)}
 
 .about-form{display:grid;gap:16px;text-align:left}
+.af-stage:not([hidden]){display:grid;gap:16px}
+.about-form .login-back{margin:0 auto}
+.login-courses{display:grid;gap:8px;list-style:none;padding:0;margin:12px 0 20px;text-align:left}
+.login-courses a{display:grid;gap:3px;padding:10px 14px;border:1px solid var(--ink);border-radius:12px;color:var(--ink);overflow-wrap:anywhere}
+.login-courses a:hover{background:color-mix(in srgb,var(--yellow) 18%,var(--surface))}
+.login-courses small{color:var(--muted)}
 .af-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .af-field{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
 .af-field>span,.af-field>legend{font:700 15px "Baloo 2",sans-serif;padding:0;margin-bottom:6px}

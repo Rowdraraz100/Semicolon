@@ -94,6 +94,14 @@
 #labModes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 8px 0 16px; }
 #labModes .admin-toggle { margin: 0; padding: 11px; border: 1px solid var(--admin-edge); border-radius: 8px; }
 #labModes .admin-toggle:has(:checked) { background: var(--admin-rail); }
+.admin-lab-copy, .admin-lab-activities { border-top: 1px solid var(--admin-edge); padding-top: 16px; margin-top: 18px; }
+.admin-lab-copy { margin-bottom: 14px; }
+.admin-lab-copy summary { cursor: pointer; font-weight: 800; }
+.admin-lab-copy .admin-fields { margin-top: 12px; }
+#labActivityFields { display: grid; gap: 12px; margin-top: 12px; }
+.admin-page .admin-lab-code { font: 400 .9rem/1.5 ui-monospace, monospace; tab-size: 4; }
+.admin-lab-test { display: grid; gap: 8px; padding: 12px; margin-bottom: 10px; border: 1px solid var(--admin-edge); border-radius: 10px; }
+.admin-lab-test .admin-filters { margin: 0; }
 .admin-fields { display: grid; gap: 12px; margin-bottom: 14px; }
 
 .admin-list { list-style: none; margin: 0; padding: 0; }

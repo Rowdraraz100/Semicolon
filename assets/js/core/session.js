@@ -55,6 +55,7 @@
     const link = profileLink();
     link.className = "user-shortcut";
     link.dataset.auth = "user";
+    link.dataset.memberOnly = "";
     link.setAttribute("aria-label", "My profile");
     link.replaceChildren(avatar(u));
     return link;
@@ -76,6 +77,7 @@
     const wrap = document.createElement("div");
     wrap.className = "user-chip";
     wrap.dataset.auth = "user";
+    wrap.dataset.memberOnly = "";
     const details = document.createElement("details");
     details.className = "user-disclosure";
     const trigger = document.createElement("summary");
@@ -135,6 +137,7 @@
     // Called with the Firebase user (or null) whenever sign-in state is known.
     set(user) {
       document.documentElement.dataset.signedIn = user ? "yes" : "no";
+      document.documentElement.classList.toggle("signed-in", !!user);
       const u = user ? {
         name: user.displayName || user.email || "Learner",
         photo: user.photoURL || "",

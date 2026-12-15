@@ -1,0 +1,29 @@
+:root[data-signed-in="yes"] :is(.lab-demo-page, [data-lab-demo]) { display: none; }
+.lab-demo-page { width: min(100% - 32px, 640px); margin: 24px auto 60px; }
+.lab-demo-heading { margin-bottom: 18px; }
+.lab-demo-heading p { margin: 4px 0 0; }
+.lab-demo-page > .btn { margin-top: 18px; }
+.lab-demo-card { min-width: 0; padding: clamp(14px, 3vw, 24px); background: var(--surface); color: var(--ink); border: 2px solid var(--ink); border-radius: 18px; }
+.lab-demo-card h2 { font-size: clamp(21px, 3vw, 28px); margin: 0 0 6px; }
+.home-page .lab-demo-card h2 { color: var(--ink); }
+.lab-demo-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.lab-demo-hearts { white-space: nowrap; }
+.lab-demo-hearts i { font-style: normal; }
+.lab-demo-hearts .lost { opacity: .55; }
+.lab-demo-hearts .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lab-demo-card p { margin: 8px 0; }
+.lab-demo-card pre { margin: 12px 0; padding: 12px; background: var(--bg); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-demo-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-demo-options button { flex: 1 1 70px; min-height: 44px; padding: 6px 10px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--ink); border-radius: 8px; cursor: pointer; }
+.lab-demo-options button:not(:disabled):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--yellow) 24%, var(--surface)); }
+.lab-demo-options button:disabled { cursor: default; }
+.lab-demo-options button.correct { background: #c5f3cf; color: #174423; }
+.lab-demo-feedback:empty { display: none; }
+.lab-demo-feedback[data-correct="true"] { font-weight: 800; }
+.lab-demo-trophy { display: inline-block; font-size: 3rem; line-height: 1.3; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-demo-options button.correct, .lab-demo-trophy { animation: demo-pop .4s ease-out; }
+  .lab-demo-confetti { position: fixed; top: -32px; z-index: 40; pointer-events: none; font-size: 21px; animation: demo-confetti-fall 2.4s linear forwards; }
+}
+@keyframes demo-pop { 0% { transform: scale(.9); } 55% { transform: scale(1.12); } }
+@keyframes demo-confetti-fall { to { transform: translateY(110vh) rotate(480deg); } }

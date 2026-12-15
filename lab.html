@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-guest-demo>
 <head>
 <meta charset="utf-8">
 <title>The Lab – Semicolon</title>
@@ -21,20 +21,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/lab.css">
-<!-- Members only: semicolon preloader until sign-in is checked (assets/js/core/guard.js) -->
+<link rel="stylesheet" href="assets/css/lab-demo.css">
+<!-- Resolve access before showing the guest demo or full Lab. -->
 <script>document.documentElement.classList.add("auth-wait")</script>
 <link rel="stylesheet" href="assets/css/preloader.css">
 <script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
-<a class="skip" href="#labMain">Skip to content</a>
+<a class="skip" href="#labMain" data-member-only>Skip to content</a>
+<a class="skip" href="#demo" data-auth="guest">Skip to the Lab demo</a>
 <header class="wrap"><nav>
 <a href="index.html" class="brand"><i></i><span class="brand-name">semicolon</span></a>
-<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="lab.html" class="on">The Lab</a><a href="blog.html">Blog</a><a href="team.html">Our Team</a><a href="login.html" class="menu-auth" data-auth="guest">Sign In / Join</a></div>
+<div class="links" id="menu"><a href="about.html">About Us</a><a href="programs.html">Learning Programs</a><a href="how-it-works.html">How It Works</a><a href="lab.html" class="on" data-member-only>The Lab</a><a href="blog.html">Blog</a><a href="team.html">Our Team</a><a href="login.html" class="menu-auth" data-auth="guest">Sign In / Join</a></div>
 <div class="right"><a href="login.html?next=lab.html" class="si" data-auth="signin">Sign In</a><a href="login.html?next=lab.html" class="btn pink" data-auth="guest">Join Now</a><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </nav></header>
 <!-- The Lab's own bar: where you are, streak, XP and sound -->
-<div class="lab-bar">
+<div class="lab-bar" data-member-only>
   <a href="#" class="lab-home"><span aria-hidden="true">🧪</span> The Lab</a>
   <div class="lab-stats">
     <span class="stat" title="Day streak">🔥 <b id="labStreak">0</b><span class="sr-only"> day streak</span></span>
@@ -42,7 +44,14 @@
     <button type="button" class="snd" id="snd" aria-label="Sound on. Turn sound off">🔊</button>
   </div>
 </div>
-<main id="labMain" class="lab-main" tabindex="-1"></main>
+<main>
+<div id="labMain" class="lab-main" tabindex="-1" data-member-only></div>
+<section id="demo" class="lab-demo-page" tabindex="-1" aria-labelledby="labDemoTitle">
+  <div class="lab-demo-heading"><h1 id="labDemoTitle">The Lab demo</h1><p>Try five quick coding quizzes. Sign in for the full Lab and to earn XP.</p></div>
+  <div class="lab-demo-card" data-lab-demo></div>
+  <a class="btn yellow" href="login.html?next=lab.html">Sign in for the full Lab</a>
+</section>
+</main>
 <noscript><p class="noscript">The Lab runs code in your browser, so it needs JavaScript turned on.</p></noscript>
 <footer id="site-footer"><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span></div></div></footer>
 <script src="assets/js/core/site.js"></script>
@@ -50,6 +59,7 @@
 <script src="assets/js/core/session.js"></script>
 <script src="assets/js/pages/sound.js"></script>
 <script type="module" src="assets/js/pages/lab.js"></script>
+<script type="module" src="assets/js/pages/lab/demo.js"></script>
 <script type="module" src="assets/js/core/auth.js"></script>
 <script src="assets/js/core/pwa.js" defer></script>
 </body>

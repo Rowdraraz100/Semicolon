@@ -1,10 +1,9 @@
 // Daily Mystery: today's puzzle (the same for everyone today), three attempts, then the explanation.
 import { createEditor } from "../../core/code-editor.js";
+import { MYSTERY_KINDS as KIND, mysteryAnswer } from "../../data/lab/content.js";
 import * as st from "./state.js";
 import { $, $$, esc, sound, langName, clock, confetti } from "./ui.js";
 
-const KIND = { code: ["💻", "Code"], math: ["➗", "Maths"], logic: ["🧩", "Logic"] };
-const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, "").replace(/["“”‘’`]/g, "'");
 const until = () => { const ms = st.msToTomorrow(); return ms > 3600e3 ? `${Math.floor(ms / 3600e3)}h ${Math.floor(ms % 3600e3 / 60e3)}m` : clock(ms / 1000); };
 const STATE = day => "semicolon-mystery-tries:" + day; // wrong guesses so far today (this device)
 
@@ -12,7 +11,10 @@ export function renderMystery(main) {
   const day = st.today(), m = st.mysteryFor(day);
   let rec = st.progress().mystery[day] || null;
   let wrong = [];
-  try { wrong = JSON.parse(localStorage.getItem(STATE(day))) || []; } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATE(day)));
+    if (Array.isArray(saved)) wrong = saved.filter(value => typeof value === "string");
+  } catch { /* The puzzle can still be played without saved guesses. */ }
   let hint = !!rec?.h || wrong.includes("__hint");
   wrong = wrong.filter(w => w !== "__hint");
   let timer = null;
@@ -57,7 +59,8 @@ export function renderMystery(main) {
   }
 
   function guess(value) {
-    const right = m.answer.some(a => norm(a) === norm(value));
+    const answerKey = m.choices ? answer => answer : mysteryAnswer;
+    const right = m.answer.some(a => answerKey(a) === answerKey(value));
     if (right) {
       const x = st.mysteryReward(wrong.length + 1, hint);
       finish({ x, a: wrong.length + 1, ok: 1, h: hint ? 1 : 0 });
@@ -65,7 +68,7 @@ export function renderMystery(main) {
       return;
     }
     sound("wrong");
-    if (!wrong.some(w => norm(w) === norm(value))) wrong.push(value);
+    if (!wrong.some(w => answerKey(w) === answerKey(value))) wrong.push(value);
     saveLocal();
     if (triesLeft() <= 0) return finish({ x: 0, a: st.MYSTERY_TRIES, ok: 0, h: hint ? 1 : 0 });
     drawAnswer();

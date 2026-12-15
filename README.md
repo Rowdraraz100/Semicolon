@@ -208,7 +208,7 @@ flowchart TD
 
 ## 🧪 The Lab
 
-[`lab.html`](lab.html) is where learners **break code, debug it and understand why it works**. It follows Semicolon's cycle: *Learn → Experiment → Break → Debug → Understand → Build → Prove*.
+[`lab.html`](lab.html) is where learners **break code, debug it and understand why it works**. Guests can play five beginner quizzes on the homepage or in the Lab demo without an account. Demo hearts and quiz progress stay on the device; sign in to open the full Lab and earn account XP.
 
 | | Mode | What happens |
 |:-:|---|---|
@@ -221,7 +221,7 @@ flowchart TD
 
 **Progress** (solves, submits, hints, time, diagnosis accuracy) is saved in the same progress object as lessons, so Lab XP counts towards levels, streaks and the daily goal and syncs to the account. XP is derived from per-challenge records, so merging devices never counts a solve twice.
 
-> 💡 **Adding a case?** Add an entry to [`assets/js/data/lab/bug-cases.js`](assets/js/data/lab/bug-cases.js) with broken `code`, a correct `fix` and `tests`, and make sure the broken code fails at least one test and the fix passes them all.
+> 💡 **Adding a case?** Use **Admin Dashboard → Lab → Bug Hunter → Add activity**. Enter broken code, a reference fix and tests. The broken code should fail at least one test and the fix should pass them all.
 
 ---
 
@@ -255,7 +255,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 Before publishing these rules on an existing database, verify any already present `users/<uid>/role` entries: the old rules allowed users to write anywhere in their own record. If you used the earlier `roles/<uid>` path, assign the new field in the Console only for the accounts that should remain admins.
 
-The dashboard publishes courses, edits modules and lessons (including built-in courses), and archives or restores courses. Published lesson positions are unchanged so existing completion records still match. **Lab** controls which modes learners can open. **Site content** edits supported page copy and the site-wide announcement.
+The dashboard publishes courses, edits modules and lessons (including built-in courses), and archives or restores courses. Published lesson positions are unchanged so existing completion records still match. **Lab** controls mode visibility and hub text, edits the five guest quizzes, and publishes or edits Bug Hunter cases, Reverse Learning puzzles, Daily Mysteries and Bug Sprint prompts. New Daily Mysteries are scheduled for a future date; editing a built-in keeps its rotation. Existing challenge IDs and learner progress are unchanged. Publish the current database rules before using the Lab editor. **Site content** edits supported page copy and the site-wide announcement.
 
 **Users** shows active records in the Realtime Database, including older accounts without a saved email. Admins can edit roles, profile and About details, see readable course progress, XP and Lab activity, or delete another user's site data and block their access. Deletion does not remove the user's Firebase Authentication account or their external sign-in account.
 

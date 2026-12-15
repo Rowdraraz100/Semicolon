@@ -25,7 +25,7 @@
     return icon;
   };
 
-  function entry(label, icon, href, pickerMode) {
+  function entry(label, icon, href, pickerMode, memberOnly = false) {
     const localPicker = pickerMode && path === "learn.html";
     const item = document.createElement(localPicker ? "button" : "a");
     if (localPicker) {
@@ -37,17 +37,18 @@
       if (href === path) item.setAttribute("aria-current", "page");
     }
     item.className = "site-menu-item";
+    if (memberOnly) item.dataset.memberOnly = "";
     item.append(svg(icon, "site-menu-icon"), document.createTextNode(label));
     if (!localPicker) item.append(svg("next", "site-menu-arrow"));
     return item;
   }
 
   const primary = [
-    ["My Learning", "book", "learn.html"],
-    ["All courses", "compass", "learn.html#courses", "all"],
-    ["Completed", "cap", "learn.html#completed", "done"],
-    ["The Lab", "flask", "lab.html"],
-    ["Profile", "user", "profile.html"],
+    ["My Learning", "book", "learn.html", null, true],
+    ["All courses", "compass", "learn.html#courses", "all", true],
+    ["Completed", "cap", "learn.html#completed", "done", true],
+    ["The Lab", "flask", "lab.html", null, true],
+    ["Profile", "user", "profile.html", null, true],
     ["Programs", "map", "programs.html"],
     ["Home", "home", "index.html"]
   ];
@@ -91,7 +92,8 @@
       const current = panel.querySelector('[aria-current="page"]');
       more.open = !!current?.closest("details");
       panel.scrollTop = 0;
-      const focus = current?.getClientRects().length ? current : panel.firstElementChild;
+      const focus = current?.getClientRects().length ? current : [...panel.children].find(el => el.getClientRects().length);
+      if (!focus) return;
       focus.focus({ preventScroll: true });
       const clipped = focus.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom + 8;
       if (clipped > 0) panel.scrollTop = clipped;

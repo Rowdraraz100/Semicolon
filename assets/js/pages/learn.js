@@ -6,7 +6,8 @@ import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, 
 import { readAbout, dailyGoal } from "../core/about.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRow } from "../core/hearts.js";
 import { withSiteFallback } from "../core/site-data.js";
-import { currentAccess, currentPage, signInPage } from "../core/access.js";
+import { currentAccess, onAccessChanged, signInPage } from "../core/access.js";
+import "../core/auth.js";
 import { learningCourses, readCourses } from "../data/site-courses.js";
 
 const BOT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
@@ -44,14 +45,15 @@ const byKey = new Map(COURSE_HISTORY.map(c => [c.key, c]));
 const bySlug = new Map(COURSE_HISTORY.map(c => [c.slug, c]));
 
 // ---- Progress ----
+const isLearner = () => currentAccess().status === "user";
 let S = readProgress();
 function save() {
   S = writeProgress(S);
   window.dispatchEvent(new CustomEvent("semicolon:progress", { detail: S }));
 }
-const doneIn = k => byKey.has(k) ? lessonsDone(S, byKey.get(k)) : 0;
-const isEnrolled = k => !!S.enrolled[k] || doneIn(k) > 0;
-const isComplete = k => byKey.has(k) && doneIn(k) >= byKey.get(k).L.length;
+const doneIn = k => isLearner() && byKey.has(k) ? lessonsDone(S, byKey.get(k)) : 0;
+const isEnrolled = k => isLearner() && (!!S.enrolled[k] || doneIn(k) > 0);
+const isComplete = k => isLearner() && byKey.has(k) && doneIn(k) >= byKey.get(k).L.length;
 
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return localDay(d); };
@@ -128,7 +130,9 @@ function choose(k) {
   cur = k;
   const course = byKey.get(k);
   if (course && !course.archived) {
-    try { localStorage.setItem(LAST, k); } catch (e) {}
+    if (isLearner()) {
+      try { localStorage.setItem(LAST, k); } catch (e) {}
+    }
     const h = "#" + course.slug;
     if (location.hash !== h) history.replaceState(null, "", h);
   }
@@ -136,7 +140,18 @@ function choose(k) {
 }
 function routeCourse() {
   const view = location.hash === "#courses" ? "all" : location.hash === "#completed" ? "done" : null;
-  const selected = fromHash() || (view || !location.hash ? cur || defaultCourse : null);
+  const { status } = currentAccess();
+  const initial = view || !location.hash;
+  if (initial && status === "checking") {
+    cur = COURSES[0]?.key;
+    render();
+    return;
+  }
+  if (view && !isLearner()) {
+    location.replace("programs.html");
+    return;
+  }
+  const selected = fromHash() || (initial ? (isLearner() ? defaultCourse : COURSES[0]?.key) : null);
   if (view && !selected) history.replaceState(null, "", location.pathname + location.search);
   choose(selected);
   if (view) openPicker(view, $("burger").getClientRects().length ? $("burger") : $("more"));
@@ -157,6 +172,7 @@ function head() {
 // ---- Right-hand panel (desktop): you, hearts, daily goal, your courses, completed courses ----
 const XP_PER_LEVEL = 50;
 function panel() {
+  if (!isLearner()) return;
   let me = null;
   try { me = JSON.parse(localStorage.getItem("semicolon-user")); } catch (e) {}
   const name = readAbout()?.name || me?.name || "Learner";
@@ -205,6 +221,7 @@ function tabs() {
 
 let pickerFrom = null;
 function openPicker(mode, trigger) {
+  if (!isLearner()) return;
   const burger = $("burger");
   pickerFrom = trigger.closest("#menu,#mobileMenu") && burger.getClientRects().length ? burger : trigger;
   const q = $("pkSearch").value = "";
@@ -267,8 +284,7 @@ function enrollView(c) {
     `<div class="modules preview">${c.modules.map((m, i) => moduleCard(c, m, i, 0, true)).join("")}</div></div>`;
   $("enroll").onclick = () => {
     const { status } = currentAccess();
-    if (status === "guest" || status === "disabled") location.replace(signInPage(currentPage()));
-    if (status !== "user") return;
+    if (status !== "user") { location.assign(signInPage(`learn.html#${c.slug}`)); return; }
     S = readProgress();
     S.enrolled[cur] ||= dayKey();
     save(); render(); confetti();
@@ -345,6 +361,7 @@ let lesson, idx, sel, pick, state;
 let lessonIndex, queue, cleared, retried;
 
 function open(i) {
+  if (!isLearner() || !isEnrolled(cur)) return;
   if (readHearts().n <= 0) return openNoHearts();
   const course = byKey.get(cur), item = course.L[i];
   lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i;
@@ -542,6 +559,7 @@ $("go").onclick = () => {
 };
 
 function finish() {
+  if (!isLearner()) return;
   $("bar").style.width = "100%";
   snd("complete");
   S = readProgress();
@@ -568,4 +586,12 @@ function finish() {
 }
 
 $("quit").onclick = closePlay;
-routeCourse();
+onAccessChanged(() => {
+  S = readProgress();
+  if (!isLearner()) {
+    if (!$("picker").hidden) closePicker();
+    if (!$("noHearts").hidden) closeNoHearts();
+    $("play").classList.remove("show");
+  }
+  routeCourse();
+});

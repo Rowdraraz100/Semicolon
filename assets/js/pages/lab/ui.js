@@ -62,11 +62,12 @@ export function diffHTML(a, b) {
   return `<pre class="diff">${diffLines(a, b).map(([k, l]) => `<span class="d${k === "+" ? "add" : k === "-" ? "del" : "same"}">${k === " " ? " " : k} ${esc(l)}</span>`).join("")}</pre>`;
 }
 
-export function confetti() {
+export function confetti(className = "conf") {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (let i = 0; i < 24; i++) {
     const c = document.createElement("span");
-    c.className = "conf";
+    c.className = className;
+    c.setAttribute("aria-hidden", "true");
     c.textContent = ["🎉", "⭐", "✨", "🐞", "🟡"][i % 5];
     c.style.left = Math.random() * 100 + "vw";
     c.style.animationDelay = Math.random() * 0.6 + "s";

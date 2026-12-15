@@ -1,6 +1,6 @@
 // Reverse Learning: the output is the spec. Write code that prints it, and keeps working when the
 // given values change (checked by running both your code and a reference with other values).
-import { REVERSE } from "../../data/lab/reverse.js";
+import { REVERSE } from "./content.js";
 import { createEditor } from "../../core/code-editor.js";
 import { runCode } from "../../core/sandbox.js";
 import * as st from "./state.js";
@@ -8,8 +8,19 @@ import { $, $$, esc, sound, langName, fileName, consoleHTML, confetti, stopwatch
 
 export const reverseById = id => REVERSE.find(r => r.id === id);
 const tidy = s => String(s).replace(/\s+$/, "").split("\n").map(l => l.replace(/\s+$/, ""));
-const show = v => typeof v === "string" ? JSON.stringify(v) : Array.isArray(v) ? (v.length ? "[" + v.map(show).join(", ") + "]" : "[]") : String(v);
-const given = (vars, lang) => Object.entries(vars).map(([k, v]) => lang === "javascript" ? `const ${k} = ${show(v)};` : `${k} = ${show(v)}`).join("\n");
+function show(value, lang) {
+  if (typeof value === "string") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(item => show(item, lang)).join(", ")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}: ${show(item, lang)}`).join(", ")}}`;
+  }
+  if (lang === "python") {
+    if (value === null) return "None";
+    if (typeof value === "boolean") return value ? "True" : "False";
+  }
+  return String(value);
+}
+const given = (vars, lang) => Object.entries(vars).map(([k, v]) => lang === "javascript" ? `const ${k} = ${show(v, lang)};` : `${k} = ${show(v, lang)}`).join("\n");
 const DRAFT = id => "semicolon-lab-draft:" + id;
 
 // Line-by-line comparison of the learner's output with the target.
@@ -116,7 +127,7 @@ export function renderReverse(main, r) {
     if (pass) return solve();
     sound("wrong");
     if (verdict && !verdict.ok) {
-      const vals = Object.entries(verdict.v).map(([k, x]) => `${k} = ${show(x)}`).join(", ");
+      const vals = Object.entries(verdict.v).map(([k, x]) => `${k} = ${show(x, r.lang)}`).join(", ");
       status.innerHTML = `<span class="no">Your output matches for the given value${Object.keys(r.vars).length > 1 ? "s" : ""}, but not when ${esc(vals)}. Is something hard-coded?</span>`;
       $("#rvCompare", main).innerHTML = `<p class="tests-sum fail">❌ With ${esc(vals)} your code doesn’t print what it should.</p>` +
         (verdict.mine.error ? consoleHTML(verdict.mine) : compareHTML(verdict.mine.stdout, verdict.ref.stdout).replace("<th>Target</th>", "<th>Expected</th>").replace(/<p class="tests-sum[^]*?<\/p>/, ""));

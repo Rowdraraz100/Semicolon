@@ -7,7 +7,7 @@
 
   const year = new Date().getFullYear();
   const here = location.pathname.split("/").pop() || "index.html";
-  const link = (href, text) => `<a href="${href}"${href === here ? ' aria-current="page"' : ""}>${text}</a>`;
+  const link = (href, text, members = false) => `<a href="${href}"${members ? " data-member-only" : ""}${href === here ? ' aria-current="page"' : ""}>${text}</a>`;
 
   el.className = "site-footer";
   el.innerHTML = `
@@ -40,7 +40,7 @@
       ${link("how-it-works.html", "How It Works")}
       <a href="learn.html#beginner">🐍 Python Beginner</a>
       <a href="learn.html#advanced">⚙️ Python Advanced</a>
-      ${link("lab.html", "🧪 The Lab: debug real code")}
+      ${link("lab.html", "🧪 The Lab: debug real code", true)}
     </nav>
     <nav class="ft-col" aria-label="Company">
       <h4>Company</h4>
@@ -51,7 +51,7 @@
     <nav class="ft-col" aria-label="Your account">
       <h4>Your account</h4>
       <a href="login.html" data-auth="guest">Sign in / Join</a>
-      ${link("profile.html", "My Profile")}
+      ${link("profile.html", "My Profile", true)}
       <a href="learn.html" data-member-only>My Learning</a>
     </nav>
   </div>

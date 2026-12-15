@@ -4,12 +4,12 @@
 //   #case/<id>     a Bug Hunter case            #reverse/<id>   a Reverse Learning challenge
 //   #reverse       the hub, scrolled to Reverse Learning
 //   #mystery       today's Daily Mystery        #sprint         Bug Sprint (timed)
-import { CASES, LEVELS, KINDS } from "../data/lab/bug-cases.js";
-import { REVERSE } from "../data/lab/reverse.js";
-import { LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
+import { LEVELS, KINDS } from "../data/lab/bug-cases.js";
+import { LAB_COPY, LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
 import { readProgress, localDay } from "../core/progress.js";
 import { warmUp } from "../core/sandbox.js";
-import { readSiteData, withSiteFallback } from "../core/site-data.js";
+import { currentAccess, onAccessChanged } from "../core/access.js";
+import { CASES, REVERSE, canOpenLab, settings } from "./lab/content.js";
 import * as st from "./lab/state.js";
 import { $, $$, esc, langName, clock } from "./lab/ui.js";
 import { renderCase, caseById } from "./lab/bug-hunter.js";
@@ -18,9 +18,9 @@ import { renderMystery } from "./lab/daily.js";
 import { renderSprint } from "./lab/sprint.js";
 
 const main = $("#labMain");
-const settings = await withSiteFallback(readSiteData("lab"), null);
 const enabled = mode => labModeEnabled(settings, mode);
 const hideMode = mode => enabled(mode) ? "" : "hidden";
+const copy = key => esc(settings?.copy?.[key] || LAB_COPY[key][1]);
 let cleanup = null, route = "";
 const FILTER_KEY = "semicolon-lab-filter";
 let filter = (() => { try { return { level: "all", kind: "all", status: "all", ...JSON.parse(sessionStorage.getItem(FILTER_KEY)) }; } catch { return { level: "all", kind: "all", status: "all" }; } })();
@@ -105,11 +105,11 @@ function hub(scrollTo) {
   <div class="hub">
     <section class="hub-hero">
       <div class="hero-copy">
-        <h1>Let’s play <b>with code!</b></h1>
-        <p>Fix a tiny bug, guess an answer, or make the computer say hello.</p>
+        <h1>${copy("heading")} <b>${copy("accent")}</b></h1>
+        <p>${copy("intro")}</p>
         <div class="hub-start">
-          <a class="btn yellow" href="${nextStarter ? `#case/${nextStarter.id}` : "#cases"}" ${hideMode("cases")}>${nextStarter ? "Fix a tiny bug" : "Keep practising"} <span aria-hidden="true">→</span></a>
-          <a class="hub-secondary" href="#reverse" ${hideMode("reverse")}>Try an output puzzle</a>
+          <a class="btn yellow" href="${nextStarter ? `#case/${nextStarter.id}` : "#cases"}" ${hideMode("cases")}>${copy(nextStarter ? "start" : "practice")} <span aria-hidden="true">→</span></a>
+          <a class="hub-secondary" href="#reverse" ${hideMode("reverse")}>${copy("output")}</a>
         </div>
       </div>
       <div class="hub-buddy" aria-hidden="true">
@@ -135,14 +135,14 @@ function hub(scrollTo) {
       : `<a class="today-tile t-bug" href="#cases" ${hideMode("cases")}><span class="tt-top"><span class="tt-ico">🏆</span><span class="tt-label">Bug of the Day</span></span><b>Beginner cases complete!</b><small>Browse more cases for your next challenge.</small></a>`}
       <a class="today-tile t-sprint" href="#sprint" ${hideMode("sprint")}>
         <span class="tt-top"><span class="tt-ico" aria-hidden="true">⚡</span><span class="tt-label">Bug Sprint</span><span class="tt-state">${srec ? `Today: ${srec.b}` : "90 seconds"}</span></span>
-        <b>Spot bugs against the clock</b><small>Personal best: ${s.sprintBest}</small></a>
+        <b>${copy("sprintIntro")}</b><small>Personal best: ${s.sprintBest}</small></a>
     </section>
 
     <div class="hub-grid">
       <div class="hub-main">
         ${Object.keys(LAB_MODES).some(enabled) ? "" : '<p class="note">There are no Lab activities available right now. Your progress is still saved.</p>'}
         <section class="board" id="cases" aria-labelledby="casesTitle" ${hideMode("cases")}>
-          <header class="board-head"><h2 id="casesTitle">🐞 Bug Hunter</h2><p>Fix one small mistake and check your answer.</p></header>
+          <header class="board-head"><h2 id="casesTitle">🐞 Bug Hunter</h2><p>${copy("casesIntro")}</p></header>
           <ul class="case-list">${starters.map(c => caseRow(c, p, botd)).join("")}</ul>
           <details class="more-cases" id="moreCases" ${casesOpen ? "open" : ""}>
             <summary>More debugging cases</summary>
@@ -155,7 +155,7 @@ function hub(scrollTo) {
           </details>
         </section>
         <section class="board" id="reverse" aria-labelledby="revTitle" ${hideMode("reverse")}>
-          <header class="board-head"><h2 id="revTitle">🔁 Reverse Learning</h2><p>See the result, then write a short line of code to print it.</p></header>
+          <header class="board-head"><h2 id="revTitle">🔁 Reverse Learning</h2><p>${copy("reverseIntro")}</p></header>
           <ul class="case-list">${REVERSE.filter(r => r.beginner).map(r => reverseRow(r, p)).join("")}</ul>
           <details class="more-cases" id="moreReverse" ${reverseOpen ? "open" : ""}>
             <summary>More Reverse Learning problems</summary>
@@ -180,6 +180,7 @@ function hub(scrollTo) {
 
 // ---------- Router ----------
 function go() {
+  if (!canOpenLab || currentAccess().status !== "user") return;
   let hash = location.hash.slice(1);
   try { hash = decodeURIComponent(hash); } catch { /* Treat a malformed fragment as an unknown route. */ }
   const footerLink = document.getElementById(hash)?.closest("#site-footer");
@@ -214,6 +215,7 @@ function go() {
 }
 
 window.addEventListener("hashchange", go);
+if (!canOpenLab) onAccessChanged(({ status }) => { if (status === "user") location.replace("lab.html"); });
 // Progress changed (this tab, another tab, or the cloud): refresh the numbers; redraw the hub if it's open.
 const refresh = () => { head(); if (route != null && !route.includes("/") && !["mystery", "sprint"].includes(route)) { const y = scrollY; route = null; go(); window.scrollTo(0, y); } };
 window.addEventListener("semicolon:progress", head);
