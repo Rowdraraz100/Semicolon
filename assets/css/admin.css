@@ -136,11 +136,11 @@
 .admin-module > label, .admin-lesson > label, .admin-module .admin-action, .admin-lesson .admin-action { margin-top: 8px; }
 .admin-module > label { margin-bottom: 12px; }
 .admin-step { display: grid; gap: 10px; padding: 12px 0; margin-top: 12px; border-top: 1px solid var(--admin-edge); }
-.admin-page .article-editor { margin: 12px 0; padding: 12px; border: 1px solid var(--admin-edge); border-radius: 12px; }
-.article-editor legend { padding: 0 5px; }
+.admin-page .article-editor { margin: 12px 0; }
 .article-editor-block { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--admin-edge); border-radius: 9px; background: var(--surface); }
 .article-block-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .article-block-bar strong { margin-inline-end: auto; }
+.admin-page .article-block-bar button { margin-top: 0; }
 .article-editor-block label + label { margin-top: 8px; }
 .article-editor-block textarea { display: block; }
 .admin-page [data-block-type="code"] textarea { font: .9em/1.55 ui-monospace, monospace; tab-size: 4; }
@@ -162,4 +162,5 @@
   .admin-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-filters, #labModes, #userDialog .admin-user-grid { grid-template-columns: minmax(0, 1fr); }
   .admin-row-actions { width: 100%; }
+  .admin-module, .admin-lesson { padding-inline: 8px; }
 }

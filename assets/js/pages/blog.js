@@ -69,11 +69,12 @@ document.addEventListener("click", e => {
 // ---- Reader ----
 const dlg = $("blogReader");
 let opener = null;
-function openPost(id) {
+function openPost(id, keepPosition = false) {
   const i = posts.findIndex(p => p.id === id), p = posts[i];
   if (!p) return;
   const prev = posts[i - 1], next = posts[i + 1];
   const t = BLOG_TOPICS[p.topic];
+  const position = keepPosition ? dlg.scrollTop : 0;
   $("readerBody").innerHTML = `<div class="reader-art" style="--c:${p.color}" aria-hidden="true">${p.emoji}</div>
     <small class="blog-tag">${t[0]} ${esc(p.tag)}</small><h2 id="readerTitle">${esc(p.title)}</h2>
     <div class="blog-meta"><span>📅 ${date(p.date)}</span><span>⏱️ ${p.mins} min read</span></div>
@@ -82,9 +83,9 @@ function openPost(id) {
       : `<a class="reader-cta" href="programs.html"><span aria-hidden="true">🧭</span><span><b>Find a course</b><small>Start a learning habit today</small></span><span aria-hidden="true">→</span></a>`}
     <nav class="reader-nav" aria-label="More articles">${prev ? `<button type="button" data-read="${prev.id}">← ${esc(prev.title)}</button>` : "<span></span>"}${next ? `<button type="button" data-read="${next.id}">${esc(next.title)} →</button>` : ""}</nav>`;
   if (!dlg.open) { opener = document.activeElement; dlg.showModal(); document.body.style.overflow = "hidden"; }
-  dlg.scrollTop = 0; progress();
+  dlg.scrollTop = position; progress();
   history.replaceState(null, "", "#" + p.id);
-  $("readerClose").focus();
+  if (!keepPosition) $("readerClose").focus();
 }
 function progress() {
   const max = dlg.scrollHeight - dlg.clientHeight;
@@ -95,6 +96,10 @@ dlg.addEventListener("close", () => { document.body.style.overflow = ""; history
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 $("readerClose").onclick = () => dlg.close();
 document.addEventListener("click", e => { const b = e.target.closest("[data-read]"); if (b) openPost(b.dataset.read); });
+window.addEventListener("hashchange", () => {
+  if (location.hash) openPost(location.hash.slice(1));
+  else if (dlg.open) dlg.close();
+});
 
 drawChips();
 draw();
@@ -102,8 +107,11 @@ if (location.hash) openPost(location.hash.slice(1)); // blog.html#print opens th
 
 withSiteFallback(readSiteData("blogPosts"), null).then(records => {
   if (!records) return;
+  const id = location.hash.slice(1);
+  const previous = posts.find(post => post.id === id);
   posts = blogPosts(records);
   drawChips();
   draw();
-  if (!dlg.open && location.hash) openPost(location.hash.slice(1));
+  const post = posts.find(post => post.id === id);
+  if (post && (!dlg.open || previous?.revision !== post.revision)) openPost(id, dlg.open);
 });
