@@ -89,6 +89,34 @@ document.getElementById("road").innerHTML = R.map((r, i) =>
 ).join("");
 
 // Play short entrance and chart animations as learners reach the sections below the hero.
+// Start the homepage trailer while it is in view, and pause it when it leaves view.
+const introVideo = document.querySelector(".home-intro-video-frame video");
+const introVideoSound = document.querySelector(".intro-video-sound");
+if (introVideo && "IntersectionObserver" in window) {
+  const videoObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      introVideo.muted = false;
+      introVideo.play().then(() => {
+        introVideoSound.hidden = true;
+      }).catch(() => {
+        introVideo.muted = true;
+        introVideo.play().catch(() => {});
+        introVideoSound.hidden = false;
+      });
+    } else {
+      introVideo.pause();
+    }
+  }, { threshold: 0.5 });
+  videoObserver.observe(introVideo);
+}
+introVideoSound?.addEventListener("click", () => {
+  introVideo.muted = false;
+  introVideo.play().then(() => {
+    introVideoSound.hidden = true;
+  }).catch(() => {
+    introVideo.muted = true;
+  });
+});
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {

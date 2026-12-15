@@ -1,4 +1,16 @@
 /* Colourful learning sections below the original homepage hero. */
+.home-intro-video{padding:24px 0 52px;background:linear-gradient(180deg,#fffaf0 0%,#fff 100%)}
+.home-intro-video-heading{margin:0 auto 20px;text-align:center}
+.home-intro-video-kicker{margin:0 0 4px;color:#8b3d00;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.home-intro-video-heading h2{margin:0;font-size:clamp(28px,4vw,42px)}
+.home-intro-video-heading h2 b{color:#ec2a5c}
+.home-intro-video-heading>p:last-child{margin:4px 0 0;color:var(--muted)}
+.home-intro-video-frame{max-width:960px;margin:0 auto;overflow:hidden;border:2px solid #23232b;border-radius:24px;background:#1c2133;box-shadow:8px 8px 0 #19d3e6}
+.home-intro-video-frame video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.intro-video-sound{position:absolute;right:18px;bottom:18px;padding:10px 15px;border:2px solid #23232b;border-radius:999px;background:#ffd24d;color:#23232b;font:800 14px Nunito,sans-serif;box-shadow:3px 3px 0 #23232b;cursor:pointer}
+.intro-video-sound[hidden]{display:none}
+.home-intro-video-frame{position:relative}
+@media(max-width:600px){.home-intro-video{padding:16px 0 38px}.home-intro-video-frame{border-radius:16px;box-shadow:5px 5px 0 #19d3e6}}
 .home-page {
   --home-width: 1408px;
   --home-gutter: clamp(20px, 5vw, 64px);
