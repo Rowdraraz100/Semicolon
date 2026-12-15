@@ -28,7 +28,6 @@
     <div class="ft-brand">
       <a href="index.html" class="brand"><i aria-hidden="true"></i><span class="brand-name">semicolon</span></a>
       <p>Learn anything, the fun way: coding and AI, soft skills, everyday tools, science and maths.</p>
-      <div class="ft-chips"><span>📖 Learn</span><span>⌨️ Practice</span><span>🎮 Play</span><span>🚀 Create</span></div>
       <div class="ft-app" data-install-app>
         <img src="assets/images/app/icon-192.png" alt="" width="46" height="46" loading="lazy">
         <div class="ft-app-txt"><b>Get the Semicolon app</b><span>Free. Opens full screen from your home screen.</span></div>
@@ -59,7 +58,7 @@
 
   <div class="ft-bottom">
     <span>© ${year} Semicolon. All rights reserved.</span>
-    <span class="ft-legal"><a href="#privacy" id="privacy">Privacy Policy</a><a href="#terms" id="terms">Terms</a></span>
+    <span class="ft-legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a></span>
     <span class="ft-made">Made with 💛 and a lot of <b>;</b></span>
     <button type="button" class="ft-top" aria-label="Back to top">↑</button>
   </div>

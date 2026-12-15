@@ -308,6 +308,19 @@
 .login-back{margin:16px auto 0;display:block;background:none;border:0;color:var(--muted);font:700 14px "Nunito",sans-serif;text-decoration:underline;cursor:pointer}
 .login-back:hover{color:var(--ink)}
 
+.legal-page{max-width:900px;margin-inline:auto}
+.legal-page .page-heading{padding-top:12px}
+.legal-page .page-heading h1{font-size:clamp(36px,5vw,54px)}
+.legal-page .legal-updated{margin-top:8px;font-size:14px}
+.legal-content{display:grid;gap:16px}
+.legal-content section{padding:22px 24px;background:var(--surface);border:2px solid var(--ink);border-radius:18px}
+.legal-content h2{margin:0 0 8px;font-size:23px}
+.legal-content p,.legal-content ul{margin:0;color:var(--muted)}
+.legal-content ul{padding-left:22px}
+.legal-content li+li{margin-top:6px}
+.legal-content a{text-decoration:underline;text-underline-offset:3px}
+.legal-content a:hover{color:var(--pink)}
+
 .about-form{display:grid;gap:16px;text-align:left}
 .af-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .af-field{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
