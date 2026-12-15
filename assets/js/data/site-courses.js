@@ -1,19 +1,27 @@
 import { readSiteData } from "../core/site-data.js";
+import { decodeArticle, escapeMarkup } from "../core/article.js";
+import { MODULE_INTROS } from "./module-intros.js";
 
-export const escapeMarkup = value => String(value).replace(/[&<>"']/g, char =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
-);
+export { escapeMarkup };
 export const CUSTOM_COURSE = /^course-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const COURSE_LIMITS = { modules: 20, lessons: 30 };
 export const LESSON_FIELDS = {
   title: ["Lesson title", 100],
-  body: ["Explanation", 3000],
   question: ["Question", 300],
   answer: ["Correct answer", 220],
   wrongOne: ["First incorrect answer", 220],
   wrongTwo: ["Second incorrect answer", 220]
 };
 const isText = (value, max) => typeof value === "string" && value.trim() && value.length <= max;
+
+export const paragraph = text => ({ type: "paragraph", text });
+
+export function lessonArticle(lesson, code) {
+  return decodeArticle(lesson.article) || lesson.s.filter(step => step.t === "teach").flatMap(step => [
+    ...(step.h !== lesson.n ? [{ type: "heading", text: step.h }] : []), paragraph(step.b),
+    ...(step.c ? [{ type: code ? "code" : "paragraph", text: step.c }] : [])
+  ]);
+}
 
 function validStepEdit(original, step) {
   const optional = value => value == null || (typeof value === "string" && value.length <= 3000);
@@ -38,11 +46,13 @@ export function bundledCurriculum(base, edits) {
   return {
     modules: modules.map((mod, index) => {
       const name = edits?.modules?.[index];
-      return isText(name, 100) ? { ...mod, name } : mod;
+      const intro = MODULE_INTROS[base.key]?.[index];
+      const article = decodeArticle(edits?.moduleArticles?.[index]) || (intro ? [paragraph(intro)] : []);
+      return { ...mod, name: isText(name, 100) ? name : mod.name, article };
     }),
     L: base.L.map((lesson, index) => {
       const edit = edits?.lessons?.[index];
-      return validBundledLesson(lesson, edit) ? { ...lesson, n: edit.n, s: edit.s } : lesson;
+      return validBundledLesson(lesson, edit) ? { ...lesson, n: edit.n, s: edit.s, ...(decodeArticle(edit.article) ? { article: edit.article } : {}) } : lesson;
     })
   };
 }
@@ -53,6 +63,8 @@ export function validCurriculum(modules) {
       && mod.lessons.length > 0 && mod.lessons.length <= COURSE_LIMITS.lessons
       && mod.lessons.every(lesson => lesson && Object.entries(LESSON_FIELDS)
         .every(([key, [, max]]) => isText(lesson[key], max))
+        && (decodeArticle(lesson.article) || isText(lesson.body, 3000))
+        && (lesson.body == null || typeof lesson.body === "string" && lesson.body.length <= 3000)
         && new Set([lesson.answer, lesson.wrongOne, lesson.wrongTwo].map(s => s.trim().toLowerCase())).size === 3));
 }
 
@@ -63,18 +75,22 @@ function courseIndex(records) {
   const byKey = new Map(defaults.map(course => [course.key, course]));
   for (const [key, record] of Object.entries(records || {})) {
     const base = byKey.get(key);
-    if (!record || !(base || (key.length <= 49 && CUSTOM_COURSE.test(key) && validCurriculum(record.curriculum)))) continue;
+    if (!record || !(base || (key.length <= 49 && CUSTOM_COURSE.test(key)))) continue;
     const { icon, name, desc, level, world, archived, revision } = record;
     if (!isText(icon, 16) || !isText(name, 100) || !isText(desc, 500) || !isText(level, 60)
       || !CATALOG.some(w => w.id === world) || typeof archived !== "boolean" || !Number.isSafeInteger(revision)) continue;
     const course = { key, icon, name, desc, level, world, archived, revision, bundled: !!base };
-    if (base) course.edits = record.edits;
-    else course.curriculum = record.curriculum;
+    const deleted = record.deleted === true && archived && Number.isInteger(record.count) && record.count > 0 && record.count <= 600
+      && Number.isInteger(record.moduleCount) && record.moduleCount > 0 && record.moduleCount <= COURSE_LIMITS.modules;
+    if (deleted) Object.assign(course, { deleted: true, moduleCount: record.moduleCount });
+    else if (base) course.edits = record.edits;
+    else if (validCurriculum(record.curriculum)) course.curriculum = record.curriculum;
+    else continue;
     byKey.set(key, {
       ...course,
       slug: base?.slug || key,
       link: base?.link || "learn.html#" + key,
-      count: base?.count || record.curriculum.reduce((n, mod) => n + mod.lessons.length, 0)
+      count: deleted ? record.count : base?.count || record.curriculum.reduce((n, mod) => n + mod.lessons.length, 0)
     });
   }
   return [...byKey.values()];
@@ -96,6 +112,7 @@ export function learningCourses(records) {
   return courseIndex(records).map(course => {
     const base = bundled.get(course.key);
     const color = base?.world === course.world && base.color || CATALOG.find(w => w.id === course.world).color;
+    if (course.deleted) return { ...course, color, modules: [] };
     if (base) {
       return {
         ...base, ...course, color,
@@ -108,12 +125,13 @@ export function learningCourses(records) {
     for (const mod of course.curriculum) {
       const start = L.length;
       for (const lesson of mod.lessons) {
-        L.push({ i: course.icon, n: lesson.title, s: [
-          { t: "teach", h: lesson.title, b: lesson.body },
-          { t: "mc", q: lesson.question, o: [lesson.answer, lesson.wrongOne, lesson.wrongTwo], a: 0, e: lesson.body }
+        L.push({ i: course.icon, n: lesson.title, article: lesson.article, s: [
+          ...(lesson.body ? [{ t: "teach", h: lesson.title, b: lesson.body }] : []),
+          { t: "mc", q: lesson.question, o: [lesson.answer, lesson.wrongOne, lesson.wrongTwo], a: 0, e: lesson.body || "" }
         ] });
       }
-      modules.push({ name: mod.name, start, end: L.length });
+      const intro = lessonArticle(L[start], false).find(block => block.type === "paragraph");
+      modules.push({ name: mod.name, article: decodeArticle(mod.article) || (intro ? [intro] : []), start, end: L.length });
     }
     return { ...course, color, blurb: course.desc, modules, L };
   });

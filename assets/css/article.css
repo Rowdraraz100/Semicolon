@@ -1,0 +1,11 @@
+.prose { min-width: 0; line-height: 1.7; overflow-wrap: anywhere; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose > p { margin: 0 0 1em; white-space: pre-wrap; }
+.prose > h3 { margin: 1.25em 0 .35em; font-size: clamp(18px, 3vw, 24px); line-height: 1.25; }
+.prose > ul { padding-inline-start: 1.5em; margin: 0 0 1em; }
+.prose > ul li + li { margin-top: .25em; }
+.prose > pre { margin: 0 0 1em; max-width: 100%; padding: 13px 16px; border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 12px; background: var(--bg); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; font: .9em/1.55 ui-monospace, monospace; }
+.prose > figure { margin: 1em 0; }
+.prose > figure img { display: block; max-width: 100%; max-height: min(70vh, 640px); height: auto; object-fit: contain; border-radius: 12px; }
+.prose > .article-video { display: inline-flex; align-items: center; gap: .55em; margin: 0 0 1em; padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: 8px; color: var(--ink); background: var(--surface); }

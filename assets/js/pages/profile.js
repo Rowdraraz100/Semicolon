@@ -4,7 +4,7 @@
 // the signed-in account in the Firebase Realtime Database. Identity comes from Firebase Auth.
 // Firebase is loaded after the progress is drawn, so the page still works if the CDN is slow.
 
-import { PROGRESS_KEY, localDay, readProgress, lessonsDone } from "../core/progress.js";
+import { PROGRESS_KEY, localDay, readProgress, lessonsDone, courseLessonCount, courseComplete } from "../core/progress.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, heartWait, clock, heartRow } from "../core/hearts.js";
 import { readAbout, dailyGoal, aboutForm, saveAbout, writeAboutLocal, ROLES, WORLDS, GOALS } from "../core/about.js";
 import { withSiteFallback } from "../core/site-data.js";
@@ -17,7 +17,7 @@ const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off)
 
 const COURSES = learningCourses(await withSiteFallback(readCourses(), null));
 const AVAILABLE = COURSES.filter(c => !c.archived);
-const totalLessons = COURSES.reduce((n, c) => n + c.L.length, 0);
+const totalLessons = COURSES.reduce((n, c) => n + courseLessonCount(c), 0);
 const XP_PER_LEVEL = 50;
 let DAILY_GOAL = dailyGoal(); // XP a day, chosen in "About you" (20 = one new lesson)
 const LEVEL_NAMES = ["Curious Beginner", "Explorer", "Quick Learner", "Skill Builder", "Knowledge Hunter", "Semicolon Hero"];
@@ -135,27 +135,27 @@ function render() {
   // Your enrolled courses, still-learning first. With none yet, suggest the first course.
   const enrolledCourses = COURSES.filter(c => isEnrolled(S, c));
   const myCourses = enrolledCourses.length
-    ? [...enrolledCourses].sort((a, b) => (lessonsDone(S, a) === a.L.length) - (lessonsDone(S, b) === b.L.length))
+    ? [...enrolledCourses].sort((a, b) => courseComplete(S, a) - courseComplete(S, b))
     : AVAILABLE.slice(0, 1);
   $("pfCourses").innerHTML = myCourses.map(c => {
-    const done = lessonsDone(S, c), pct = Math.round(done / c.L.length * 100);
+    const done = lessonsDone(S, c), total = courseLessonCount(c), pct = Math.round(done / total * 100);
     const R = 34, L = 2 * Math.PI * R;
     const stops = c.modules.map(({ name, start, end }, i) => {
       const st = end <= done ? "done" : start <= done ? "cur" : "lock";
       return `<li class="pf-stop ${st}" title="${esc(name)}"><span>${st === "done" ? "✓" : st === "lock" ? "🔒" : i + 1}</span><small>${esc(name)}</small></li>`;
     }).join("");
-    const finished = done === c.L.length;
+    const finished = done === total;
     const since = S.enrolled[c.key], enrolled = isEnrolled(S, c);
     const when = since ? " · Enrolled " + new Date(since + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
     const label = !enrolled ? "Enroll now" : finished ? "Review course" : done ? "Continue" : "Start course";
     return `<article class="pf-course${enrolled ? "" : " not-enrolled"}" style="--c:${c.color}">
       <div class="pf-course-top">
         <svg class="pf-ring" viewBox="0 0 80 80" aria-label="${pct}% complete"><circle cx="40" cy="40" r="${R}" class="pf-ring-bg"/><circle cx="40" cy="40" r="${R}" class="pf-ring-fg" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - pct / 100)}"/><text x="40" y="46" text-anchor="middle">${pct}%</text></svg>
-        <div><h3>${esc(c.icon)} ${esc(c.name)}</h3><p>${enrolled ? `${done} of ${c.L.length} lessons complete${when}` : "Not enrolled yet"}</p></div>
+        <div><h3>${esc(c.icon)} ${esc(c.name)}</h3><p>${enrolled ? `${done} of ${total} lessons complete${when}` : "Not enrolled yet"}</p></div>
       </div>
       <ol class="pf-stops" aria-label="Module progress">${stops}</ol>
       ${finished ? `<a class="btn yellow" href="certificate.html#${c.slug}">🎓 View certificate</a>` : ""}
-      ${c.archived ? "<span>Archived</span>" : `<a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>`}
+      ${c.archived ? `<span>${c.deleted ? "Deleted" : "Archived"}</span>` : `<a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>`}
     </article>`;
   }).join("");
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".pf-ring-fg").forEach(c => { c.style.strokeDashoffset = c.dataset.to; }), 60));
@@ -197,7 +197,7 @@ function render() {
 
   // ---- Badges (earned first, then closest to earning) ----
   // Badges cover every course and world, not one subject.
-  const isDone = c => lessonsDone(S, c) === c.L.length;
+  const isDone = c => courseComplete(S, c);
   const completedCount = COURSES.filter(isDone).length;
   const worlds = CATALOG.filter(w => COURSES.some(c => c.world === w.id));
   const worldsTried = worlds.filter(w => COURSES.some(c => c.world === w.id && lessonsDone(S, c) > 0)).length;

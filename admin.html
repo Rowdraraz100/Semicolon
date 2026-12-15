@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/main.css">
 <link rel="stylesheet" href="assets/css/admin.css">
+<link rel="stylesheet" href="assets/css/article.css">
 </head>
 <body class="admin-page">
 <header class="admin-top">
@@ -26,6 +27,7 @@
     <nav class="admin-nav" aria-label="Admin sections">
       <a href="#courses"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Courses</a>
       <a href="#lab"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#flask"></use></svg>Lab</a>
+      <a href="#blog"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Blog</a>
       <a href="#pages"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Site content</a>
       <a href="#users"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#user"></use></svg>Users</a>
     </nav>
@@ -61,6 +63,12 @@
           </div>
           <ul class="admin-list" id="labActivityList"></ul>
         </div>
+      </section>
+
+      <section id="blog" class="admin-card" aria-labelledby="adminBlogHeading" hidden>
+        <header class="admin-section-head"><div><h2 id="adminBlogHeading">Blog</h2><p id="blogPostCount" role="status">Loading articles…</p></div><button class="btn yellow" type="button" id="addBlogPost" disabled>+ Write article</button></header>
+        <div class="admin-filters"><label>Search articles<input type="search" id="adminBlogSearch" placeholder="Find an article"></label></div>
+        <ul class="admin-list" id="blogPostList"></ul>
       </section>
 
       <section id="pages" class="admin-card" aria-labelledby="contentHeading" hidden>
@@ -119,6 +127,20 @@
     <fieldset id="labActivityFields"></fieldset>
     <p class="admin-message" id="labActivityError" role="alert" hidden></p>
     <div class="admin-dialog-actions"><button class="btn yellow" type="submit" id="saveLabActivity">Publish activity</button></div>
+  </form>
+</dialog>
+
+<dialog class="admin-dialog" id="blogPostDialog" aria-labelledby="blogPostHeading">
+  <form id="blogPostForm">
+    <header class="admin-section-head"><h2 id="blogPostHeading">Write article</h2><button type="button" class="admin-action" id="closeBlogPost" aria-label="Close article editor">✕</button></header>
+    <fieldset id="blogPostFields" class="admin-fields">
+      <label>Title<input name="title" required maxlength="140"></label>
+      <label>Short summary<textarea name="excerpt" rows="2" required maxlength="300"></textarea></label>
+      <div class="admin-filters"><label>Topic<select name="topic"></select></label><label>Related course (optional)<select name="course"></select></label></div>
+      <div id="blogArticleEditor"></div>
+    </fieldset>
+    <p class="admin-message" id="blogPostError" role="alert" hidden></p>
+    <div class="admin-dialog-actions"><button type="submit" class="btn yellow" id="saveBlogPost">Publish article</button></div>
   </form>
 </dialog>
 

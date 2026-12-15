@@ -2,12 +2,15 @@ import { auth } from "../core/firebase.js";
 import { signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { onAccessChanged } from "../core/access.js";
 import { canManageSite, siteDatabase } from "../core/site-data.js";
-import { bundledCurriculum, COURSE_LIMITS, LESSON_FIELDS, listCourses, validBundledLesson, validCurriculum } from "../data/site-courses.js";
+import { bundledCurriculum, COURSE_LIMITS, LESSON_FIELDS, lessonArticle, listCourses, paragraph, validBundledLesson, validCurriculum } from "../data/site-courses.js";
+import { decodeArticle } from "../core/article.js";
 import { SITE_PAGES } from "../data/site-pages.js";
 import { AGES, GOALS, ROLES, WORLDS } from "../core/about.js";
 import { cleanProgress, labXP, localDay } from "../core/progress.js";
 import { LAB_COPY, LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
 import { initLabEditor } from "./admin-lab.js";
+import { articleEditor } from "./article-editor.js";
+import { initBlogEditor } from "./admin-blog.js";
 
 const $ = id => document.getElementById(id);
 const { db, ref, onValue, runTransaction, update, serverTimestamp } = await siteDatabase();
@@ -22,6 +25,8 @@ let user, role, subscriptions = [], accessCheck = 0;
 let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
 let labSettings, labRevision;
 let userRecords, userEmails, editingUser, deletingUser;
+const articleReaders = new WeakMap();
+const blogEditor = initBlogEditor({ addOptions, button, courses: () => listCourses(records), errorText, message, saveVersion, text });
 
 function text(tag, value, className) {
   const el = document.createElement(tag);
@@ -63,7 +68,7 @@ async function saveVersion(path, value, revision) {
 }
 
 function showPanel() {
-  const panels = ["courses", "lab", "pages", "users"];
+  const panels = ["courses", "lab", "blog", "pages", "users"];
   const hash = location.hash.slice(1);
   const active = panels.includes(hash) ? hash : "courses";
   for (const id of panels) {
@@ -139,7 +144,7 @@ labForm.onsubmit = async event => {
 
 function drawCourses() {
   if (records === undefined) return;
-  const courses = listCourses(records);
+  const courses = listCourses(records).filter(course => !course.deleted);
   const archived = courses.filter(c => c.archived).length;
   $("courseCount").textContent = `${courses.length - archived} published · ${archived} archived`;
   const query = $("courseSearch").value.trim().toLowerCase();
@@ -154,7 +159,9 @@ function drawCourses() {
     details.append(text("strong", course.name), text("small", `${course.archived ? "Archived" : "Published"} · ${category} · ${course.count} lesson${course.count === 1 ? "" : "s"}`, "admin-status"));
     title.append(text("span", course.icon, "admin-course-icon"), details);
     const actions = text("div", "", "admin-row-actions");
-    actions.append(button("Edit", () => openCourse(course)), button(course.archived ? "Restore" : "Archive", () => askArchive(course)));
+    const remove = button("Delete", () => askArchive(course, true));
+    remove.classList.add("admin-delete-course");
+    actions.append(button("Edit", () => openCourse(course)), button(course.archived ? "Restore" : "Archive", () => askArchive(course)), remove);
     row.append(title, actions);
     return row;
   }));
@@ -184,13 +191,20 @@ function addLesson(target, lesson = {}) {
   const row = text("details", "", "admin-lesson");
   row.open = !courseEdit;
   const heading = text("summary", lesson.title || "New lesson");
-  const fields = Object.entries(LESSON_FIELDS).map(([key, [label, max]]) => {
-    const field = editorField(label, key, max, lesson[key], key === "body");
+  const fields = Object.entries(LESSON_FIELDS).map(([key, [label, max]]) => editorField(label, key, max, lesson[key]));
+  const [title, ...quizFields] = fields;
+  for (const field of fields) {
     field.lastElementChild.required = true;
-    return field;
-  });
-  fields[0].lastElementChild.oninput = event => { heading.textContent = event.target.value || "New lesson"; };
-  row.append(heading, ...fields);
+    field.lastElementChild.dataset.lessonField = "";
+  }
+  title.lastElementChild.oninput = event => { heading.textContent = event.target.value || "New lesson"; };
+  const article = articleEditor(decodeArticle(lesson.article) || [paragraph(lesson.body || "")], "Lesson article");
+  articleReaders.set(row, article.read);
+  const quiz = text("details", "", "admin-quiz-editor");
+  const feedback = editorField("Answer explanation (optional)", "body", 3000, lesson.body, true);
+  feedback.lastElementChild.dataset.lessonField = "";
+  quiz.append(text("summary", "Practice question"), ...quizFields, feedback);
+  row.append(heading, title, article.box, quiz);
   if (!courseEdit) row.append(button("Remove lesson", () => row.remove()));
   target.append(row);
 }
@@ -205,15 +219,17 @@ function addModule(mod) {
   field.lastElementChild.oninput = event => { heading.textContent = event.target.value || "New module"; };
   const lessons = text("div", "", "admin-lessons");
   for (const lesson of mod?.lessons || [{}]) addLesson(lessons, lesson);
-  wrapper.append(heading, field, lessons);
+  const article = articleEditor(decodeArticle(mod?.article) || [], "Module description");
+  articleReaders.set(wrapper, article.read);
+  wrapper.append(heading, field, article.box, lessons);
   if (!courseEdit) wrapper.append(button("+ Add lesson", () => addLesson(lessons)), " ", button("Remove module", () => wrapper.remove()));
   modulesBox.append(wrapper);
 }
 
-function appendStepEditor(target, step, index) {
-  const names = { teach: "Teaching card", mc: "Multiple choice", type: "Typed answer", ord: "Order the pieces" };
+function appendStepEditor(target, step) {
+  const names = { mc: "Multiple choice", type: "Typed answer", ord: "Order the pieces" };
   const group = text("div", "", "admin-step");
-  group.append(text("h3", `${index + 1}. ${names[step.t]}`));
+  group.append(text("h3", names[step.t]));
   function bind(label, value, max, assign, { multiline = false, optional = false } = {}) {
     const field = editorField(label, "stepText", max, value, multiline);
     const input = field.lastElementChild;
@@ -225,34 +241,29 @@ function appendStepEditor(target, step, index) {
   const editItems = (key, label) => step[key].forEach((item, i) => {
     bind(`${label} ${i + 1}`, item, 500, value => { step[key][i] = value; });
   });
-  if (step.t === "teach") {
-    edit("h", "Heading", 300);
-    edit("b", "Explanation", 3000, { multiline: true });
-    edit("c", "Example", 3000, { multiline: true, optional: true });
+  edit("q", "Question", 500, { multiline: true });
+  if (step.t === "mc") {
+    editItems("o", "Choice");
+    const label = text("label", "Correct choice");
+    const select = document.createElement("select");
+    addOptions(select, step.o.map((_, i) => [i, "Choice " + (i + 1)]));
+    select.value = step.a;
+    select.onchange = () => { step.a = Number(select.value); };
+    label.append(select);
+    group.append(label);
   } else {
-    edit("q", "Question", 500, { multiline: true });
-    if (step.t === "mc") {
-      editItems("o", "Choice");
-      const label = text("label", "Correct choice");
-      const select = document.createElement("select");
-      addOptions(select, step.o.map((_, i) => [i, "Choice " + (i + 1)]));
-      select.value = step.a;
-      select.onchange = () => { step.a = Number(select.value); };
-      label.append(select);
-      group.append(label);
-    } else {
-      if (step.t === "ord") editItems("k", "Piece");
-      if (Array.isArray(step.a)) editItems("a", "Correct piece in position");
-      else edit("a", "Correct answer", 1000, { multiline: true });
-    }
-    edit("e", "Answer explanation", 3000, { multiline: true, optional: true });
+    if (step.t === "ord") editItems("k", "Piece");
+    if (Array.isArray(step.a)) editItems("a", "Correct piece in position");
+    else edit("a", "Correct answer", 1000, { multiline: true });
   }
+  edit("e", "Answer explanation", 3000, { multiline: true, optional: true });
   target.append(group);
 }
 
 function editBundledCourse(base, savedEdits) {
   const original = bundledCurriculum(base);
   const draft = structuredClone(bundledCurriculum(base, savedEdits));
+  const moduleReaders = [], lessonReaders = new Map();
   for (const mod of draft.modules) {
     const module = text("details", "", "admin-module");
     const heading = text("summary", mod.name);
@@ -260,7 +271,9 @@ function editBundledCourse(base, savedEdits) {
     const input = name.lastElementChild;
     input.required = true;
     input.oninput = () => { mod.name = input.value.trim(); heading.textContent = mod.name || "Untitled module"; };
-    module.append(heading, name);
+    const description = articleEditor(mod.article, "Module description");
+    moduleReaders.push(description.read);
+    module.append(heading, name, description.box);
     for (const lesson of draft.L.slice(mod.start, mod.end)) {
       const row = text("details", "", "admin-lesson");
       const title = text("summary", lesson.n);
@@ -273,26 +286,38 @@ function editBundledCourse(base, savedEdits) {
           lesson.n = event.target.value.trim();
           title.textContent = lesson.n || "Untitled lesson";
         };
-        row.append(field);
-        lesson.s.forEach((step, index) => appendStepEditor(row, step, index));
+        const article = articleEditor(lessonArticle(lesson, base.code), "Lesson article");
+        lessonReaders.set(lesson, article.read);
+        const quiz = text("details", "", "admin-quiz-editor");
+        quiz.append(text("summary", "Practice questions"));
+        lesson.s.filter(step => step.t !== "teach").forEach(step => appendStepEditor(quiz, step));
+        row.append(field, article.box, quiz);
       });
       module.append(row);
     }
     modulesBox.append(module);
   }
   return () => {
-    const modules = {}, lessons = {};
+    const modules = {}, moduleArticles = {}, lessons = {};
     draft.modules.forEach((mod, index) => {
       if (!mod.name) throw new Error("Every module needs a name.");
       if (mod.name !== original.modules[index].name) modules[index] = mod.name;
+      const article = moduleReaders[index]();
+      if (article !== JSON.stringify(original.modules[index].article)) moduleArticles[index] = article;
     });
     draft.L.forEach((lesson, index) => {
       const before = original.L[index];
+      if (lessonReaders.has(lesson)) {
+        const article = lessonReaders.get(lesson)();
+        const fallback = lessonArticle({ ...lesson, article: undefined }, base.code);
+        if (article !== JSON.stringify(fallback)) lesson.article = article;
+        else delete lesson.article;
+      }
       if (JSON.stringify(lesson) === JSON.stringify(before)) return;
       if (!validBundledLesson(before, lesson)) throw new Error(`Check the title and exercise fields for “${lesson.n || before.n}”.`);
-      lessons[index] = { n: lesson.n, s: lesson.s.map(step => Object.fromEntries(Object.entries(step).filter(([, value]) => value !== undefined))) };
+      lessons[index] = { n: lesson.n, s: lesson.s.map(step => Object.fromEntries(Object.entries(step).filter(([, value]) => value !== undefined))), ...(lesson.article ? { article: lesson.article } : {}) };
     });
-    return Object.keys(modules).length || Object.keys(lessons).length ? { modules, lessons } : undefined;
+    return [modules, moduleArticles, lessons].some(group => Object.keys(group).length) ? { modules, moduleArticles, lessons } : undefined;
   };
 }
 
@@ -341,31 +366,31 @@ courseForm.onsubmit = async event => {
   }
   const fields = Object.fromEntries(["name", "icon", "desc", "level", "world"].map(key => [key, courseForm.elements[key].value.trim()]));
   const newSlug = fields.name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42).replace(/-$/, "");
-  const key = courseEdit?.key || (newSlug ? "course-" + newSlug : "course-" + crypto.randomUUID());
+  const newKey = newSlug ? "course-" + newSlug : "course-" + crypto.randomUUID();
+  const key = courseEdit?.key || (records?.[newKey]?.deleted ? `${newKey.slice(0, 40).replace(/-$/, "")}-${crypto.randomUUID().slice(0, 8)}` : newKey);
   const value = { ...fields, archived: courseEdit?.archived || false };
   if (!Object.values(fields).every(Boolean)) {
     message("Fill in the course details before saving.", "courseError");
     return;
   }
-  if (courseEdit?.bundled) {
-    try {
+  try {
+    if (courseEdit?.bundled) {
       const edits = readBundledEdits();
       if (edits) value.edits = edits;
-    } catch (error) {
-      message(errorText(error), "courseError");
-      return;
+    } else {
+      value.curriculum = [...modulesBox.children].map(module => {
+        const article = articleReaders.get(module)({ optional: true });
+        const lessons = [...module.querySelectorAll(".admin-lesson")].map(lesson => ({
+          ...Object.fromEntries([...lesson.querySelectorAll("[data-lesson-field]")].filter(input => input.value.trim()).map(input => [input.name, input.value.trim()])),
+          article: articleReaders.get(lesson)()
+        }));
+        return { name: module.querySelector('input[name="moduleName"]').value.trim(), ...(article ? { article } : {}), lessons };
+      });
+      if (!validCurriculum(value.curriculum)) throw new Error("Each course needs a module with at least one lesson. Use three different choices for each practice question.");
     }
-  } else {
-    value.curriculum = [...modulesBox.children].map(module => ({
-      name: module.querySelector("input").value.trim(),
-      lessons: [...module.querySelectorAll(".admin-lesson")].map(lesson =>
-        Object.fromEntries([...lesson.querySelectorAll("input,textarea")].map(input => [input.name, input.value.trim()]))
-      )
-    }));
-    if (!validCurriculum(value.curriculum)) {
-      message("Each course needs a named module, and every module needs at least one lesson with three different answer choices.", "courseError");
-      return;
-    }
+  } catch (error) {
+    message(errorText(error), "courseError");
+    return;
   }
   if (!courseEdit && Object.hasOwn(records || {}, key)) {
     message("That course already exists. Use a different name or edit the existing course.", "courseError");
@@ -385,28 +410,41 @@ courseForm.onsubmit = async event => {
   }
 };
 
-function askArchive(course) {
-  toArchive = course;
-  $("archiveTitle").textContent = course.archived ? "Restore course?" : "Archive course?";
-  $("archiveText").textContent = course.archived
+function askArchive(course, deleting = false) {
+  toArchive = { course, deleting };
+  $("archiveTitle").textContent = deleting ? "Delete course?" : course.archived ? "Restore course?" : "Archive course?";
+  $("archiveText").textContent = deleting
+    ? `This permanently removes “${course.name}” and its lessons from the site. Saved progress and earned certificates stay available. Use Archive instead if you may want to restore it.`
+    : course.archived
     ? `“${course.name}” will reappear in the catalog and Learning.`
     : `“${course.name}” will be removed from the catalog. Existing progress and earned certificates will be kept.`;
-  $("confirmArchive").textContent = course.archived ? "Restore course" : "Archive course";
+  $("confirmArchive").textContent = deleting ? "Delete course" : course.archived ? "Restore course" : "Archive course";
+  $("confirmArchive").classList.toggle("pink", deleting);
+  $("confirmArchive").classList.toggle("yellow", !deleting);
   message("", "archiveError");
   archiveDialog.showModal();
 }
 $("cancelArchive").onclick = () => archiveDialog.close();
 $("confirmArchive").onclick = async () => {
-  const course = toArchive;
-  if (!canManageSite(role) || !course) return;
+  if (!canManageSite(role) || !toArchive) return;
+  const { course, deleting } = toArchive;
+  const check = accessCheck;
   $("confirmArchive").disabled = $("cancelArchive").disabled = true;
   message("Saving to Firebase…", "archiveError");
   try {
-    await saveVersion(`${coursePath}/${course.key}`, { ...courseRecord(course), archived: !course.archived }, course.revision);
+    const record = courseRecord(course);
+    if (deleting) {
+      delete record.curriculum;
+      delete record.edits;
+      const moduleCount = course.bundled ? window.LESSONS.find(item => item.key === course.key)?.modules?.length || 1 : course.curriculum.length;
+      Object.assign(record, { archived: true, deleted: true, count: course.count, moduleCount });
+    } else record.archived = !course.archived;
+    await saveVersion(`${coursePath}/${course.key}`, record, course.revision);
+    if (check !== accessCheck) return;
     archiveDialog.close();
-    message(course.archived ? "Course restored." : "Course archived.");
+    message(deleting ? "Course deleted." : course.archived ? "Course restored." : "Course archived.");
   } catch (error) {
-    message(errorText(error), "archiveError");
+    if (check === accessCheck) message(errorText(error), "archiveError");
   } finally {
     $("confirmArchive").disabled = $("cancelArchive").disabled = false;
   }
@@ -548,7 +586,7 @@ function drawUserProgress(saved) {
     const row = document.createElement("li");
     const count = course ? `${Math.min(done, course.count)} / ${course.count} lessons` : `${done} lessons`;
     const status = completed ? `Completed ${dayLabel(completed)}` : enrolled ? `Enrolled ${dayLabel(enrolled)}` : "In progress";
-    row.append(text("strong", course?.name || key), text("span", [count, status, course?.archived ? "Archived" : ""].filter(Boolean).join(" · "), "admin-status"));
+    row.append(text("strong", course?.name || key), text("span", [count, status, course?.deleted ? "Deleted" : course?.archived ? "Archived" : ""].filter(Boolean).join(" · "), "admin-status"));
     history.append(row);
   }
   panel.replaceChildren(metrics, text("h4", "Course progress"), keys.size ? history : text("p", "No courses started yet.", "admin-muted"));
@@ -670,6 +708,7 @@ function disconnectWorkspace() {
   subscriptions.forEach(stop => stop());
   subscriptions = [];
   labEditor.reset();
+  blogEditor.reset();
   role = records = notice = pages = labSettings = userRecords = userEmails = undefined;
   editingUser = deletingUser = undefined;
   userForm.reset();
@@ -716,6 +755,7 @@ function openWorkspace(access) {
   });
   listen("labActivities", labEditor.update, labEditor.unavailable);
   listen("siteContent/labDemo", labEditor.updateDemo);
+  listen("siteContent/blogPosts", blogEditor.update, blogEditor.unavailable);
   listen("siteContent/notice", value => {
     const first = notice === undefined;
     notice = value;

@@ -2,13 +2,14 @@
 // Course content: assets/js/data/lessons/*.js (window.LESSONS). Worlds: assets/js/data/catalog.js.
 // learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
 // Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
-import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
+import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone, courseComplete } from "../core/progress.js";
 import { readAbout, dailyGoal } from "../core/about.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRow } from "../core/hearts.js";
 import { withSiteFallback } from "../core/site-data.js";
 import { currentAccess, onAccessChanged, signInPage } from "../core/access.js";
 import "../core/auth.js";
-import { learningCourses, readCourses } from "../data/site-courses.js";
+import { learningCourses, lessonArticle, readCourses } from "../data/site-courses.js";
+import { renderArticle } from "../core/article.js";
 
 const BOT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
@@ -53,7 +54,7 @@ function save() {
 }
 const doneIn = k => isLearner() && byKey.has(k) ? lessonsDone(S, byKey.get(k)) : 0;
 const isEnrolled = k => isLearner() && (!!S.enrolled[k] || doneIn(k) > 0);
-const isComplete = k => isLearner() && byKey.has(k) && doneIn(k) >= byKey.get(k).L.length;
+const isComplete = k => isLearner() && byKey.has(k) && courseComplete(S, byKey.get(k));
 
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return localDay(d); };
@@ -303,13 +304,14 @@ function lessonNode(l, i, done) {
 }
 
 function moduleCard(course, module, index, progress, preview = false) {
-  const { name, start, end } = module;
+  const { name, start, end, article } = module;
   const current = progress >= start && progress < end;
   const total = end - start, done = Math.max(0, Math.min(total, progress - start));
   const completed = !preview && done === total;
   const status = preview ? `${total} lessons` : completed ? `${icon("check")} Completed` : progress < start ? "Locked" : `${done}/${total} complete`;
   return `<details class="module${completed ? " completed" : current && !preview ? " current" : ""}" ${current ? "open" : ""}>
     <summary><span><small>Module ${index + 1}</small><strong>${esc(name)}</strong></span><span class="module-status">${status}</span></summary>
+    ${article?.length ? `<div class="prose module-article">${renderArticle(article)}</div>` : ""}
     <ol class="module-lessons${preview ? "" : " lesson-path"}">${course.L.slice(start, end).map((l, i) => preview
       ? `<li class="module-preview">${icon("book")}${esc(l.n)}</li>` : lessonNode(l, start + i, progress)).join("")}</ol>
   </details>`;
@@ -322,7 +324,7 @@ function render() {
   panel();
   $("hero").hidden = !c || c.archived;
   if (!c || c.archived) {
-    $("path").innerHTML = `<div class="enroll"><h2>${c?.archived ? "This course has been archived" : location.hash ? "Course unavailable" : "No courses are published yet"}</h2>` +
+    $("path").innerHTML = `<div class="enroll"><h2>${c?.deleted ? "This course has been deleted" : c?.archived ? "This course has been archived" : location.hash ? "Course unavailable" : "No courses are published yet"}</h2>` +
       `<p>${c?.archived ? "Your progress is still saved." : "Browse the catalog for available courses."}</p>` +
       `${c?.archived && isComplete(c.key) ? `<a class="enroll-go" href="certificate.html#${c.slug}">View certificate</a>` : ""}` +
       `<p><a href="programs.html">Browse programs</a></p></div>`;
@@ -364,6 +366,7 @@ function open(i) {
   if (!isLearner() || !isEnrolled(cur)) return;
   if (readHearts().n <= 0) return openNoHearts();
   const course = byKey.get(cur), item = course.L[i];
+  if (!item || i > doneIn(cur)) return;
   lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i;
   queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
   $("play").classList.add("show"); step(); $("quit").focus();
@@ -384,62 +387,15 @@ function foot(cls, msg, sub, btn, dis) {
 }
 
 function lessonSteps(course, item) {
-  const steps = item.s.map(s => ({ ...s }));
-  const concept = steps.find(s => s.t === "teach");
-  const activityIndex = steps.reduce((found, s, i) => ["mc", "ord", "type"].includes(s.t) ? i : found, -1);
-  if (activityIndex >= 0) {
-    const [activity] = steps.splice(activityIndex, 1);
-    steps.push({ ...activity, t: "game", kind: activity.t });
+  const practice = item.s.filter(step => step.t !== "teach");
+  if (practice.length) {
+    const final = practice.pop();
+    practice.push({ ...final, t: "game", kind: final.t });
   }
-  steps.unshift({
-    t: "why",
-    h: `Why learn ${item.n}?`,
-    b: `We learn this so you can understand ${concept ? concept.h : item.n} and use that idea in real life. ${course.blurb || `Keep exploring ${course.name}!`}`,
-    concept: concept ? concept.h : item.n,
-    example: concept ? (concept.c || concept.b) : `Try a small ${item.n} challenge!`
-  });
-  return steps;
+  return [{ t: "article", blocks: lessonArticle(item, course.code) }, ...practice];
 }
 
-const stepKind = s => s.t === "game" ? s.kind : s.t;
-
-function articleNotes(stepIndex, explanation) {
-  const notes = [];
-  const plain = text => String(text || "").trim().toLowerCase();
-  for (let i = stepIndex + 1; i < lesson.s.length && lesson.s[i].t !== "teach"; i++) {
-    const note = lesson.s[i].e;
-    if (note && plain(note) !== plain(explanation) && !notes.some(item => plain(item) === plain(note))) {
-      notes.push(note);
-    }
-  }
-  return notes.slice(0, 3);
-}
-
-function articleWorkedExample(stepIndex, explanation) {
-  let sample;
-  for (let i = stepIndex + 1; i < lesson.s.length; i++) {
-    const candidate = lesson.s[i], kind = stepKind(candidate);
-    if (candidate.t === "teach") break;
-    if (["mc", "ord", "type"].includes(kind)) {
-      sample = candidate;
-      break;
-    }
-  }
-  if (!sample) return "";
-  const kind = stepKind(sample);
-  const answer = kind === "mc"
-    ? sample.o[sample.a]
-    : Array.isArray(sample.a) ? sample.a.join(" → ") : sample.a;
-  const reason = sample.e || explanation;
-  return `<section class="article-section article-worked"><h3>🧩 Worked example: let’s solve one</h3>
-    <p>Pause and think about this question before you open the answer.</p>
-    <div class="worked-question">${lessonText(sample.q)}</div>
-    <details class="worked-solution"><summary>Show the answer and how to think it through</summary>
-      <ol><li>Start with the main idea: ${lessonText(explanation)}</li>
-        <li>Apply it to this question. The answer is <strong>${lessonText(answer)}</strong>.</li>
-        <li>Why? ${lessonText(reason)}</li></ol>
-    </details></section>`;
-}
+const stepKind = step => step.t === "game" ? step.kind : step.t;
 
 function step() {
   hr(); state = "ask"; sel = null; pick = [];
@@ -451,39 +407,14 @@ function step() {
   // Questions you got wrong come back at the end, marked like this.
   const again = retried.has(idx) ? `<p class="again">${icon("again")} Previous mistake: try it again</p>` : "";
   const game = s.t === "game" ? `<p class="game-banner">${icon("star")} Bit’s Boss Level · show what you know!</p>` : "";
-  if (s.t === "why") {
-    B.innerHTML = `<article class="lesson-article"><span class="article-kicker">${esc(c.name)} · TODAY’S QUEST</span><h2>${esc(s.h)}</h2><p class="article-purpose">${lessonText(s.b)}</p>
-      <div class="lesson-diagram" role="img" aria-label="A learning map: big idea, example, and where you can use it">
-        <div class="diagram-card"><small>BIG IDEA</small><strong>${esc(s.concept)}</strong></div><span class="diagram-arrow" aria-hidden="true">↓</span>
-        <div class="diagram-card"><small>SEE IT</small><strong>${lessonText(s.example)}</strong></div><span class="diagram-arrow" aria-hidden="true">↓</span>
-        <div class="diagram-card diagram-goal"><small>YOUR MISSION</small><strong>Learn it, then try it in the quiz and final game!</strong></div>
-      </div></article>`;
-    foot("", "", "", "LET’S GO!");
-    state = "teach";
-  } else if (kind === "teach") {
-    const notes = articleNotes(idx, s.b);
-    const workedExample = articleWorkedExample(idx, s.b);
-    const purpose = `This idea is one building block of ${c.name}. ${c.blurb || `It helps you understand ${c.name} and use it in real life.`}`;
-    const ex = s.c
-      ? `<section class="article-section"><h3>🔎 See it in action</h3>${c.code
-        ? `<pre>${lessonText(s.c)}</pre><p class="article-reading-tip">Read it one line at a time. Ask yourself what each line tells the computer to do.</p>`
-        : `<div class="article-example">${lessonText(s.c)}</div>`}</section>`
-      : "";
-    const keyIdeas = notes.length
-      ? `<aside class="article-notes"><h3>⭐ Pocket reminders</h3><ul>${notes.map(note => `<li>${lessonText(note)}</li>`).join("")}</ul></aside>`
-      : "";
+  if (kind === "article") {
+    const module = c.modules.find(item => lessonIndex >= item.start && lessonIndex < item.end);
     B.innerHTML = `<article class="learning-article">
-      <header class="article-header"><span class="article-kicker">${esc(c.name)} · ${esc(lesson.n)} · BIT’S FIELD GUIDE</span><h2>${lessonText(s.h)}</h2></header>
-      <section class="article-section"><h3>🧠 The concept, in simple words</h3><p>${lessonText(s.b)}</p></section>
-      <section class="article-section article-why"><h3>💡 Why does this matter?</h3><p>${lessonText(purpose)}</p></section>
-      <div class="article-flow" role="img" aria-label="Concept diagram: the big idea leads to an example, then you can try it">
-        <div><small>THE IDEA</small><strong>${lessonText(s.h)}</strong></div><span aria-hidden="true">↓</span>
-        <div><small>MAKE SENSE OF IT</small><strong>Connect the explanation to the worked example below.</strong></div><span aria-hidden="true">↓</span>
-        <div class="article-flow-goal"><small>NOW YOU</small><strong>Use the idea in the questions and final challenge.</strong></div>
-      </div>${ex}${workedExample}${keyIdeas}
-      <p class="article-finish">You don’t have to memorise everything at once. Understand the idea, follow the example, then have a go!</p>
+      <header class="article-header"><p>${esc(module?.name || c.name)}</p><h2>${esc(lesson.n)}</h2></header>
+      <div class="prose">${renderArticle(s.blocks)}</div>
     </article>`;
-    foot("", "", "", "GOT IT!"); state = "teach";
+    foot("", "", "", lesson.s.length > 1 ? "START PRACTICE" : "FINISH LESSON");
+    state = "teach";
   } else if (kind === "mc") {
     // Options are shuffled; data-i keeps each option's original index.
     B.innerHTML = game + again + `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("");

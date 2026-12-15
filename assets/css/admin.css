@@ -136,10 +136,25 @@
 .admin-module > label, .admin-lesson > label, .admin-module .admin-action, .admin-lesson .admin-action { margin-top: 8px; }
 .admin-module > label { margin-bottom: 12px; }
 .admin-step { display: grid; gap: 10px; padding: 12px 0; margin-top: 12px; border-top: 1px solid var(--admin-edge); }
+.admin-page .article-editor { margin: 12px 0; padding: 12px; border: 1px solid var(--admin-edge); border-radius: 12px; }
+.article-editor legend { padding: 0 5px; }
+.article-editor-block { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--admin-edge); border-radius: 9px; background: var(--surface); }
+.article-block-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.article-block-bar strong { margin-inline-end: auto; }
+.article-editor-block label + label { margin-top: 8px; }
+.article-editor-block textarea { display: block; }
+.admin-page [data-block-type="code"] textarea { font: .9em/1.55 ui-monospace, monospace; tab-size: 4; }
+.article-editor-tools { display: flex; gap: 8px; }
+.article-editor-tools select { flex: 1 1 auto; }
+.article-editor-tools button { white-space: nowrap; }
+.article-editor summary, .admin-quiz-editor > summary { margin-top: 8px; cursor: pointer; font-weight: 800; }
+.article-preview { margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--admin-rail); }
+.admin-quiz-editor > label { margin-top: 10px; }
+.admin-delete-course { color: var(--ink); border-color: color-mix(in srgb, var(--pink) 55%, var(--admin-edge)); }
 
 @media (max-width: 740px) {
   .admin-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .admin-nav { position: static; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .admin-nav { position: static; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .admin-nav a { justify-content: center; gap: 5px; padding: 8px 5px; font-size: .82rem; }
   .admin-nav svg { width: 15px; height: 15px; }
 }

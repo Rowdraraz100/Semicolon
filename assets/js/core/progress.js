@@ -127,5 +127,6 @@ export function mergeCloudProgress(local, cloud) {
   return mergeProgress(local, legacy);
 }
 
-export const lessonsDone = (progress, course) => Math.min(progress.done[course.key] || 0, course.L.length);
-export const courseComplete = (progress, course) => lessonsDone(progress, course) === course.L.length;
+export const courseLessonCount = course => course.L?.length ?? course.count;
+export const lessonsDone = (progress, course) => Math.min(progress.done[course.key] || 0, courseLessonCount(course));
+export const courseComplete = (progress, course) => lessonsDone(progress, course) === courseLessonCount(course);

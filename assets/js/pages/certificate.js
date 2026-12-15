@@ -1,6 +1,6 @@
 import { auth } from "../core/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { OWNER_KEY, PROGRESS_KEY, readProgress, courseComplete } from "../core/progress.js";
+import { OWNER_KEY, PROGRESS_KEY, readProgress, courseComplete, courseLessonCount } from "../core/progress.js";
 import { readAbout } from "../core/about.js";
 import { withSiteFallback } from "../core/site-data.js";
 import { learningCourses, readCourses } from "../data/site-courses.js";
@@ -72,7 +72,7 @@ function render() {
       $("certRetry").hidden = false;
     } else {
       $("certStatusTitle").textContent = "Certificate not earned yet";
-      $("certMessage").textContent = `Finish all ${course.L.length} lessons in ${course.name} to unlock it.`;
+      $("certMessage").textContent = course.deleted ? "This course has been deleted and can no longer be completed." : `Finish all ${courseLessonCount(course)} lessons in ${course.name} to unlock it.`;
     }
     return;
   }
@@ -84,8 +84,8 @@ function render() {
   $("certIcon").textContent = course.icon;
   $("certCourse").textContent = course.name;
   const world = (typeof CATALOG !== "undefined" ? CATALOG : []).find(w => w.id === course.world);
-  const modules = course.modules?.length || 1;
-  const lessons = course.L.length;
+  const modules = course.moduleCount || course.modules?.length || 1;
+  const lessons = courseLessonCount(course);
   $("certLessons").textContent = [world?.name, `${modules} module${modules === 1 ? "" : "s"}`, `${lessons} lesson${lessons === 1 ? "" : "s"}`].filter(Boolean).join("  ·  ");
   const completed = progress.bonuses[course.key] || progress.completed[course.key] || progress.last;
   $("certTime").dateTime = completed;
