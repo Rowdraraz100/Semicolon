@@ -6,8 +6,10 @@
 //   #mystery       today's Daily Mystery        #sprint         Bug Sprint (timed)
 import { CASES, LEVELS, KINDS } from "../data/lab/bug-cases.js";
 import { REVERSE } from "../data/lab/reverse.js";
+import { LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
 import { readProgress, localDay } from "../core/progress.js";
 import { warmUp } from "../core/sandbox.js";
+import { readSiteData, withSiteFallback } from "../core/site-data.js";
 import * as st from "./lab/state.js";
 import { $, $$, esc, langName, clock } from "./lab/ui.js";
 import { renderCase, caseById } from "./lab/bug-hunter.js";
@@ -16,6 +18,9 @@ import { renderMystery } from "./lab/daily.js";
 import { renderSprint } from "./lab/sprint.js";
 
 const main = $("#labMain");
+const settings = await withSiteFallback(readSiteData("lab"), null);
+const enabled = mode => labModeEnabled(settings, mode);
+const hideMode = mode => enabled(mode) ? "" : "hidden";
 let cleanup = null, route = "";
 const FILTER_KEY = "semicolon-lab-filter";
 let filter = (() => { try { return { level: "all", kind: "all", status: "all", ...JSON.parse(sessionStorage.getItem(FILTER_KEY)) }; } catch { return { level: "all", kind: "all", status: "all" }; } })();
@@ -103,8 +108,8 @@ function hub(scrollTo) {
         <h1>Let’s play <b>with code!</b></h1>
         <p>Fix a tiny bug, guess an answer, or make the computer say hello.</p>
         <div class="hub-start">
-          <a class="btn yellow" href="${nextStarter ? `#case/${nextStarter.id}` : "#cases"}">${nextStarter ? "Fix a tiny bug" : "Keep practising"} <span aria-hidden="true">→</span></a>
-          <a class="hub-secondary" href="#reverse">Try an output puzzle</a>
+          <a class="btn yellow" href="${nextStarter ? `#case/${nextStarter.id}` : "#cases"}" ${hideMode("cases")}>${nextStarter ? "Fix a tiny bug" : "Keep practising"} <span aria-hidden="true">→</span></a>
+          <a class="hub-secondary" href="#reverse" ${hideMode("reverse")}>Try an output puzzle</a>
         </div>
       </div>
       <div class="hub-buddy" aria-hidden="true">
@@ -113,29 +118,30 @@ function hub(scrollTo) {
     </section>
 
     <div class="hub-strip" aria-label="Your Lab at a glance">
-      <a href="#cases"><b>${s.casesSolved}<small>/${s.casesTotal}</small></b><span>🐞 Cases</span></a>
-      <a href="#reverse"><b>${s.reverseSolved}<small>/${s.reverseTotal}</small></b><span>🔁 Reverse</span></a>
+      <a href="#cases" ${hideMode("cases")}><b>${s.casesSolved}<small>/${s.casesTotal}</small></b><span>🐞 Cases</span></a>
+      <a href="#reverse" ${hideMode("reverse")}><b>${s.reverseSolved}<small>/${s.reverseTotal}</small></b><span>🔁 Reverse</span></a>
       <a href="#record"><b>${s.labXp}</b><span>⭐ Lab XP</span></a>
     </div>
 
-    <section class="today" aria-label="Games and daily practice">
-      <a class="today-tile t-mystery" href="#mystery">
+    <section class="today" aria-label="Games and daily practice" ${enabled("mystery") || enabled("cases") || enabled("sprint") ? "" : "hidden"}>
+      <a class="today-tile t-mystery" href="#mystery" ${hideMode("mystery")}>
         <span class="tt-top"><span class="tt-ico" aria-hidden="true">🕵️</span><span class="tt-label">Daily Mystery</span>${mrec ? `<span class="tt-state ${mrec.ok ? "ok" : ""}">${mrec.ok ? "Solved ✓" : "Revealed"}</span>` : `<span class="tt-state">Up to +30 XP</span>`}</span>
         <b>${esc(m.title)}</b>
         <small>${esc(m.kind === "code" ? "What does this code print?" : m.kind === "math" ? "A maths puzzle" : "A logic puzzle")} · 🔥 ${s.mysteryStreak}-day streak</small>
       </a>
-      ${botd ? `<a class="today-tile t-bug" href="#case/${botd.id}">
+      ${botd ? `<a class="today-tile t-bug" href="#case/${botd.id}" ${hideMode("cases")}>
         <span class="tt-top"><span class="tt-ico" aria-hidden="true">☀️</span><span class="tt-label">Bug of the Day</span><span class="tt-state${p.lab[botd.id] ? " ok" : ""}">${p.lab[botd.id] ? "Solved ✓" : `+${st.DAILY_BONUS} XP bonus`}</span></span>
         <b>${esc(botd.title)}</b><small>${st.levelOf(botd.level).name} · ${KINDS[botd.kind].name} · ${langName(botd.lang)}</small></a>`
-      : `<a class="today-tile t-bug" href="#cases"><span class="tt-top"><span class="tt-ico">🏆</span><span class="tt-label">Bug of the Day</span></span><b>Beginner cases complete!</b><small>Browse more cases for your next challenge.</small></a>`}
-      <a class="today-tile t-sprint" href="#sprint">
+      : `<a class="today-tile t-bug" href="#cases" ${hideMode("cases")}><span class="tt-top"><span class="tt-ico">🏆</span><span class="tt-label">Bug of the Day</span></span><b>Beginner cases complete!</b><small>Browse more cases for your next challenge.</small></a>`}
+      <a class="today-tile t-sprint" href="#sprint" ${hideMode("sprint")}>
         <span class="tt-top"><span class="tt-ico" aria-hidden="true">⚡</span><span class="tt-label">Bug Sprint</span><span class="tt-state">${srec ? `Today: ${srec.b}` : "90 seconds"}</span></span>
         <b>Spot bugs against the clock</b><small>Personal best: ${s.sprintBest}</small></a>
     </section>
 
     <div class="hub-grid">
       <div class="hub-main">
-        <section class="board" id="cases" aria-labelledby="casesTitle">
+        ${Object.keys(LAB_MODES).some(enabled) ? "" : '<p class="note">There are no Lab activities available right now. Your progress is still saved.</p>'}
+        <section class="board" id="cases" aria-labelledby="casesTitle" ${hideMode("cases")}>
           <header class="board-head"><h2 id="casesTitle">🐞 Bug Hunter</h2><p>Fix one small mistake and check your answer.</p></header>
           <ul class="case-list">${starters.map(c => caseRow(c, p, botd)).join("")}</ul>
           <details class="more-cases" id="moreCases" ${casesOpen ? "open" : ""}>
@@ -148,7 +154,7 @@ function hub(scrollTo) {
             <ul class="case-list">${list.map(c => caseRow(c, p, botd)).join("") || `<li class="empty">No cases match these filters.</li>`}</ul>
           </details>
         </section>
-        <section class="board" id="reverse" aria-labelledby="revTitle">
+        <section class="board" id="reverse" aria-labelledby="revTitle" ${hideMode("reverse")}>
           <header class="board-head"><h2 id="revTitle">🔁 Reverse Learning</h2><p>See the result, then write a short line of code to print it.</p></header>
           <ul class="case-list">${REVERSE.filter(r => r.beginner).map(r => reverseRow(r, p)).join("")}</ul>
           <details class="more-cases" id="moreReverse" ${reverseOpen ? "open" : ""}>
@@ -174,15 +180,20 @@ function hub(scrollTo) {
 
 // ---------- Router ----------
 function go() {
-  const hash = decodeURIComponent(location.hash.slice(1));
+  let hash = location.hash.slice(1);
+  try { hash = decodeURIComponent(hash); } catch { /* Treat a malformed fragment as an unknown route. */ }
   const footerLink = document.getElementById(hash)?.closest("#site-footer");
   if (footerLink && main.childElementCount) return;
   if (hash === route && main.childElementCount) return;
   route = hash;
   cleanup?.(); cleanup = null;
   const [view, id] = hash.split("/");
+  const mode = view === "case" ? "cases" : view;
+  const unavailable = Object.hasOwn(LAB_MODES, mode) && !enabled(mode);
   let title = "The Lab";
-  if (view === "case" && caseById(id)) {
+  if (unavailable) {
+    main.innerHTML = `<div class="hub"><section class="board"><h1>${LAB_MODES[mode]} is unavailable</h1><p class="note">Your progress is still saved.</p><a class="btn yellow" href="#">Back to the Lab</a></section></div>`;
+  } else if (view === "case" && caseById(id)) {
     const c = caseById(id);
     warmUp(c.lang);
     cleanup = renderCase(main, c); title = c.title;
@@ -197,7 +208,7 @@ function go() {
   if (footerLink) document.getElementById(hash).scrollIntoView();
   else if (!["reverse", "cases", "record"].includes(hash)) window.scrollTo(0, 0);
   // Inside a workspace the phone layout swaps the bottom tab bar for the workspace's own action bar.
-  document.body.classList.toggle("in-ws", (view === "case" || view === "reverse") && !!id);
+  document.body.classList.toggle("in-ws", !unavailable && (view === "case" || view === "reverse") && !!id);
   document.body.classList.remove("ws-done");
   if (!footerLink) main.focus({ preventScroll: true });
 }

@@ -1,27 +1,30 @@
-// Keeps every page in step with Firebase sign-in: confirms (or clears) the user chip that
-// assets/js/core/session.js drew from memory, handles "Sign out", sends guests to login
-// for members-only pages, and starts the cloud save of learning progress.
+// Shared by public and learner pages. Admins stay in the separate dashboard.
 import { auth } from "./firebase.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import "./sync.js"; // cloud save of learning progress
+import { ADMIN_PAGE, currentAccess, onAccessChanged, signInPage } from "./access.js";
+import { signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import "./sync.js";
+import "./site-copy.js";
 
-// Lessons, certificates and the profile are for members. Links to them open the login page
-// first and come back afterwards. (Works for links added later too, like the homepage carousel.)
-let signedIn = null; // null until Firebase knows
 const MEMBERS_ONLY = /^(learn|lab|profile|certificate)\.html(#[\w/-]*)?$/;
-document.addEventListener("click", e => {
-  const a = e.target.closest("a[href]");
-  if (!a || signedIn !== false) return;
-  const href = a.getAttribute("href");
-  if (!MEMBERS_ONLY.test(href)) return;
-  e.preventDefault();
-  location.href = "login.html?next=" + encodeURIComponent(href);
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href]");
+  const href = link?.getAttribute("href");
+  if (currentAccess().status !== "guest" || !MEMBERS_ONLY.test(href || "")) return;
+  // Leave new-tab and modified clicks alone; the destination page has its own gate.
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return;
+  event.preventDefault();
+  location.href = signInPage(href);
 });
 
-onAuthStateChanged(auth, user => {
-  signedIn = !!user;
-  if (window.SemicolonSession) window.SemicolonSession.set(user);
-  else document.documentElement.dataset.signedIn = user ? "yes" : "no";
+onAccessChanged(({ status, user }) => {
+  if (status === "admin") {
+    location.replace(ADMIN_PAGE);
+    return;
+  }
+  if (status === "checking" || (status === "error" && !user)) return;
+  const learner = status === "disabled" ? null : user;
+  if (window.SemicolonSession) window.SemicolonSession.set(learner);
+  else document.documentElement.dataset.signedIn = learner ? "yes" : "no";
 });
 
 window.addEventListener("semicolon:signout", () => signOut(auth));

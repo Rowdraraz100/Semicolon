@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard · Semicolon</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="admin-page">
+<header class="admin-top">
+  <a href="#courses" class="brand" id="adminHome" aria-label="Semicolon admin dashboard"><i aria-hidden="true"></i><span class="brand-name">semicolon</span></a>
+  <button type="button" class="btn ghost" id="adminSignOut" hidden>Sign out</button>
+</header>
+<main class="admin-wrap">
+  <section class="admin-card admin-gate" id="adminGate">
+    <h1>Admin Dashboard</h1>
+    <p id="adminGateMessage" role="status">Checking your Firebase access…</p>
+    <a class="btn yellow" href="login.html?mode=signin&amp;next=admin.html" id="adminLogin" hidden>Sign in</a>
+    <button type="button" class="btn ghost" id="adminRetry" hidden>Retry</button>
+  </section>
+  <div class="admin-layout" id="adminWorkspace" hidden>
+    <nav class="admin-nav" aria-label="Admin sections">
+      <a href="#courses"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Courses</a>
+      <a href="#lab"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#flask"></use></svg>Lab</a>
+      <a href="#pages"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Site content</a>
+      <a href="#users"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#user"></use></svg>Users</a>
+    </nav>
+    <div class="admin-main">
+      <header class="admin-heading">
+        <div><h1>Admin Dashboard</h1><div class="admin-identity"><p id="adminIdentity"></p><span class="admin-badge" id="adminRole"></span></div></div>
+      </header>
+      <p class="admin-message" id="adminMessage" role="status" hidden></p>
+      <section id="courses" class="admin-card" aria-labelledby="coursesHeading">
+        <header class="admin-section-head"><div><h2 id="coursesHeading">Courses</h2><p id="courseCount">Loading courses…</p></div><button class="btn yellow" type="button" id="addCourse" disabled>+ Add course</button></header>
+        <div class="admin-filters">
+          <label>Search<input type="search" id="courseSearch" placeholder="Find a course"></label>
+          <label>Status<select id="courseStatus"><option value="all">All courses</option><option value="live">Published</option><option value="archived">Archived</option></select></label>
+        </div>
+        <ul class="admin-list" id="courseList"></ul>
+      </section>
+
+      <section id="lab" class="admin-card" aria-labelledby="labHeading" hidden>
+        <header class="admin-section-head"><h2 id="labHeading">Lab</h2></header>
+        <form id="labForm">
+          <fieldset id="labFields" disabled>
+            <legend>Available to learners</legend>
+            <div id="labModes"></div>
+            <button class="btn yellow" type="submit">Save Lab settings</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section id="pages" class="admin-card" aria-labelledby="contentHeading" hidden>
+        <header class="admin-section-head"><div><h2 id="contentHeading">Site content</h2><p>Publish page copy and announcements without redeploying.</p></div></header>
+        <form id="noticeForm">
+          <fieldset id="noticeFields" disabled>
+            <legend>Site-wide announcement</legend>
+            <label>Message<textarea name="text" rows="2" maxlength="500"></textarea></label>
+            <label class="admin-toggle"><input type="checkbox" name="enabled"> Show announcement on the website</label>
+            <button class="btn yellow" type="submit">Save announcement</button>
+          </fieldset>
+        </form>
+        <form id="pageForm">
+          <fieldset id="pageFields" disabled>
+            <legend>Page copy</legend>
+            <label>Page<select id="sitePage"></select></label>
+            <p class="admin-muted" id="pageHelp">Clear a field to restore the original website text.</p>
+            <div class="admin-fields" id="pageCopy"></div>
+            <button class="btn yellow" id="publishPage" type="submit" disabled>Publish page copy</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <section id="users" class="admin-card" aria-labelledby="usersHeading" hidden>
+        <header class="admin-section-head">
+          <h2 id="usersHeading">Users</h2>
+          <div class="admin-summary"><span>Registered accounts</span><strong id="accountCount">–</strong></div>
+        </header>
+        <div class="admin-filters"><label>Search accounts<input type="search" id="userSearch" placeholder="Name or email"></label></div>
+        <ul class="admin-list" id="userList"><li>Loading accounts…</li></ul>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<dialog class="admin-dialog" id="courseDialog" aria-labelledby="courseDialogTitle">
+  <form id="courseForm">
+    <header class="admin-section-head"><h2 id="courseDialogTitle">Add course</h2><button type="button" class="admin-action" id="closeCourse" aria-label="Close course editor">✕</button></header>
+    <fieldset id="courseFields">
+      <div class="admin-filters"><label>Course name<input name="name" maxlength="100" required></label><label>Icon<input name="icon" maxlength="16" required></label></div>
+      <label>Description<textarea name="desc" rows="3" maxlength="500" required></textarea></label>
+      <div class="admin-filters"><label>Category<select name="world" required></select></label><label>Level<input name="level" maxlength="60" required></label></div>
+      <p class="admin-muted" id="curriculumHelp"></p>
+      <div id="courseModules"></div>
+      <button class="admin-action" type="button" id="addModule">+ Add module</button>
+    </fieldset>
+    <p id="courseError" class="admin-message" role="status" hidden></p>
+    <div class="admin-dialog-actions"><button class="btn yellow" id="saveCourse" type="submit">Publish course</button></div>
+  </form>
+</dialog>
+
+<dialog class="admin-dialog admin-confirm" id="archiveDialog" aria-labelledby="archiveTitle">
+  <h2 id="archiveTitle">Archive course?</h2><p id="archiveText"></p><p id="archiveError" role="status" hidden></p>
+  <div class="admin-dialog-actions"><button class="btn ghost" id="cancelArchive" type="button">Cancel</button><button class="btn yellow" id="confirmArchive" type="button">Archive course</button></div>
+</dialog>
+
+<dialog class="admin-dialog" id="userDialog" aria-labelledby="userDialogTitle">
+  <form id="userForm">
+    <header class="admin-section-head"><h2 id="userDialogTitle">User details</h2><button type="button" class="admin-action" id="closeUser" aria-label="Close user details">✕</button></header>
+    <p id="userEmail" class="admin-muted"></p>
+    <fieldset id="userFields" class="admin-fields">
+      <label>Account role<select name="role"><option value="user">User</option><option value="admin">Admin</option></select></label>
+      <fieldset class="admin-user-group">
+        <legend>Profile</legend>
+        <div class="admin-user-grid">
+          <label>Display name<input name="profileName" maxlength="100"></label>
+          <label>Sign-in provider<input name="provider" readonly></label>
+        </div>
+        <label>Photo URL<input name="profilePhoto" type="url" maxlength="2048"></label>
+      </fieldset>
+      <fieldset class="admin-user-group">
+        <legend>About</legend>
+        <div class="admin-user-grid">
+          <label>Full name<input name="aboutName" maxlength="60"></label>
+          <label>Age group<select name="age"></select></label>
+          <label>Occupation<select name="occupation"></select></label>
+          <label>Institution or workplace<input name="org" maxlength="80"></label>
+          <label>Country<input name="country" maxlength="56"></label>
+          <label>Daily XP goal<select name="goal"></select></label>
+        </div>
+        <fieldset class="admin-interests"><legend>Interests</legend><div id="userInterests"></div></fieldset>
+      </fieldset>
+    </fieldset>
+    <section class="admin-user-group" aria-labelledby="userProgressHeading">
+      <h3 id="userProgressHeading">Learning progress</h3>
+      <div id="userProgress"></div>
+    </section>
+    <p id="userError" class="admin-message" role="status" hidden></p>
+    <div class="admin-dialog-actions"><button class="btn yellow" id="saveUser" type="submit">Save changes</button></div>
+  </form>
+</dialog>
+
+<dialog class="admin-dialog admin-confirm" id="deleteUserDialog" aria-labelledby="deleteUserHeading">
+  <h2 id="deleteUserHeading">Delete user data?</h2><p id="deleteUserText"></p><p id="deleteUserError" role="status" hidden></p>
+  <div class="admin-dialog-actions"><button class="btn ghost" id="cancelDeleteUser" type="button">Cancel</button><button class="btn pink" id="confirmDeleteUser" type="button">Delete user</button></div>
+</dialog>
+<script src="assets/js/core/session.js"></script>
+<script src="assets/js/data/catalog.js"></script>
+<script src="assets/js/data/curriculum.js" defer></script>
+<script src="assets/js/data/lessons/technology.js" defer></script>
+<script src="assets/js/data/lessons/soft-skills.js" defer></script>
+<script src="assets/js/data/lessons/basic-skills.js" defer></script>
+<script src="assets/js/data/lessons/subjects.js" defer></script>
+<script type="module">
+const timer = setTimeout(() => {
+  if (document.getElementById("adminGateMessage").textContent.startsWith("Checking")) {
+    document.getElementById("adminGateMessage").textContent = "Firebase is taking longer than expected to respond.";
+    document.getElementById("adminRetry").hidden = false;
+  }
+}, 10000);
+document.getElementById("adminRetry").onclick = () => location.reload();
+import("./assets/js/pages/admin.js").catch(() => {
+  clearTimeout(timer);
+  document.getElementById("adminGateMessage").textContent = "Could not load Firebase. Check your connection and retry.";
+  document.getElementById("adminRetry").hidden = false;
+});
+</script>
+</body>
+</html>

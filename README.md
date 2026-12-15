@@ -200,7 +200,7 @@ flowchart TD
 | ⭐ | **+20 XP** the first time you finish a lesson, **+5 XP** when you replay it |
 | 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
 | 🔥 | Your streak and XP show in the top bar |
-| 🎓 | Finish all modules in a course for **+100 bonus XP** and a dated certificate you can print or save as a PDF |
+| 🎓 | Finish all modules in a course for **+100 bonus XP** and a dated certificate with a direct A4 landscape PDF download |
 | ☁️ | Lessons are for members: sign in, enroll, then practise. Progress is saved to your account (Firebase Realtime Database) and follows you to any device |
 | 👤 | Your **profile** shows your level, streaks, course progress, 10 badges and a 20-week activity heatmap |
 
@@ -247,6 +247,18 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 | Create the **Realtime Database** | Build → Realtime Database |
 | Paste [`database.rules.json`](database.rules.json) and **Publish** | Realtime Database → Rules |
 
+### Admin dashboard
+
+1. Sign in on the website, then copy your account's UID from **Firebase Console → Authentication → Users**.
+2. In **Realtime Database → Data**, expand **users → your UID** and edit **role**, next to `profile` and `progress`, to the string `admin`. Sign-in creates a missing `role` with the value `user`; you can also add it directly in the Console. `users/<uid>/role` is the permission field; `about/role` is only profile information.
+3. Sign in and the admin account goes directly to [`admin.html`](admin.html). Admins use only the dashboard; learner accounts keep the normal website and must sign in before enrolling. In **Users**, search by name or verified email and choose **Edit** to change an account role. Use Firebase Console to assign the first admin or recover access.
+
+Before publishing these rules on an existing database, verify any already present `users/<uid>/role` entries: the old rules allowed users to write anywhere in their own record. If you used the earlier `roles/<uid>` path, assign the new field in the Console only for the accounts that should remain admins.
+
+The dashboard publishes courses, edits modules and lessons (including built-in courses), and archives or restores courses. Published lesson positions are unchanged so existing completion records still match. **Lab** controls which modes learners can open. **Site content** edits supported page copy and the site-wide announcement.
+
+**Users** shows active records in the Realtime Database, including older accounts without a saved email. Admins can edit roles, profile and About details, see readable course progress, XP and Lab activity, or delete another user's site data and block their access. Deletion does not remove the user's Firebase Authentication account or their external sign-in account.
+
 ---
 
 ## 📁 Project structure
@@ -260,6 +272,7 @@ Semicolon/
 ├── 📰 blog.html               Notes for curious minds
 ├── ✉️  contact.html            Get started / contact
 ├── 🔐 login.html              Sign in with Google, Facebook or GitHub
+├── ⚙️  admin.html              Manage courses, site copy, and roles (admins only)
 ├── 🐍 learn.html              Lessons (members only: enroll, then practice)
 ├── 🧪 lab.html                The Lab: Bug Hunter, Reverse Learning, Daily Mystery, Bug Sprint
 ├── 👤 profile.html            Level, stats, courses, badges, activity (members only)
@@ -294,7 +307,7 @@ Semicolon/
 │   │       └── profile.js     Profile page
 │   └── images/                favicon.svg + readme/ graphics
 │
-├── 🔒 database.rules.json     Each learner can only read/write their own data
+├── 🔒 database.rules.json     Private learner data and role-gated site content writes
 ├── .editorconfig · .gitattributes · .gitignore
 └── README.md
 ```
@@ -317,7 +330,7 @@ flowchart LR
     style G fill:#b9a3ff,stroke:#23232b,color:#23232b
 ```
 
-> 💡 **Adding a program?** Add one entry to `CATALOG` in [`assets/js/data/catalog.js`](assets/js/data/catalog.js). The homepage carousel and the programs page both update automatically.
+> 💡 **Adding a program?** Use **Courses → Add course** in the admin dashboard to publish it to the homepage, Programs and Learning.
 
 ---
 

@@ -103,35 +103,17 @@
     return wrap;
   }
 
-  function mobileAccount(u, hasProfileLink) {
-    const group = document.createElement("div");
-    group.className = "mobile-account";
-    group.dataset.auth = "user";
-    if (!hasProfileLink) {
-      const profile = profileLink();
-      const name = document.createElement("small");
-      name.textContent = u.name;
-      profile.append(name);
-      group.append(profile);
-    }
-    group.append(signOutButton());
-    return group;
-  }
-
   // Draw the page for this user (or for a signed-out visitor when u is null).
   function draw(u) {
     document.documentElement.classList.toggle("signed-in", !!u);
     document.querySelectorAll('[data-auth="user"]').forEach(el => el.remove());
     if (u) {
       const menu = document.getElementById("menu");
-      if (menu) {
-        if (!menu.querySelector("[data-learning-nav]")) {
-          const learning = learningLink();
-          learning.className = "learning-nav-link";
-          learning.dataset.auth = "user";
-          menu.prepend(learning);
-        }
-        menu.append(mobileAccount(u, !!menu.querySelector('a[href="profile.html"]')));
+      if (menu && !menu.querySelector("[data-learning-nav]")) {
+        const learning = learningLink();
+        learning.className = "learning-nav-link";
+        learning.dataset.auth = "user";
+        menu.prepend(learning);
       }
       const shortcutSlot = document.querySelector("[data-profile-shortcut]");
       if (shortcutSlot) shortcutSlot.prepend(profileShortcut(u));

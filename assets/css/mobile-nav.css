@@ -1,4 +1,4 @@
-/* Shared site menu and profile shortcut, including the Learning navbar. */
+/* Shared mobile navigation and account shortcut. */
 .burger,.right .user-shortcut{width:44px;height:44px;flex:none}
 .burger{background:none;border:2px solid transparent;border-radius:14px;cursor:pointer;color:var(--ink)}
 .burger span{display:block;height:3px;background:currentColor;margin:5px 8px;border-radius:2px;transition:transform .18s,opacity .18s}
@@ -9,25 +9,37 @@
 .right .user-shortcut{place-items:center;border:2px solid var(--line);border-radius:50%;background:var(--surface);text-decoration:none}
 .right .user-shortcut:hover{background:var(--bg)}
 
-.links.open{
-  display:flex;flex-direction:column;align-items:stretch;gap:4px;position:absolute;
-  top:calc(100% + 10px);left:0;right:0;z-index:5;max-height:calc(100dvh - 90px);
-  overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:2px solid var(--line);
-  border-radius:20px;padding:8px;box-shadow:5px 5px 0 var(--line);animation:mobile-menu-in .18s ease-out;
+.site-mobile-menu {
+  position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:15;
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:stretch;justify-content:stretch;
+  gap:4px;max-height:calc(100dvh - 112px);
+  overflow:auto;overscroll-behavior:contain;
+  background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:8px;
+  box-shadow:5px 5px 0 var(--line);animation:mobile-menu-in .18s ease-out;
 }
-.links.open :is(a,button),.links .mobile-account button{
-  display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:10px 12px;
-  border:0;border-radius:12px;font:800 15px/1.35 Nunito,sans-serif;text-align:left;
-  color:var(--ink);background:transparent;text-decoration:none;white-space:normal;
+header > nav > .site-mobile-menu{left:clamp(14px,5vw,64px);right:clamp(14px,5vw,64px)}
+.site-mobile-menu[hidden],.site-mobile-menu [hidden],.signed-in .site-mobile-menu [data-auth="guest"]{display:none!important}
+.site-mobile-menu .site-menu-item {
+  display:flex;align-items:center;gap:9px;min-height:44px;padding:9px 12px;border:0;border-radius:12px;
+  color:var(--ink);background:transparent;font:800 15px/1.35 Nunito,system-ui,sans-serif;
+  text-align:left;text-decoration:none;cursor:pointer;
 }
-.links.open a::after{content:"→";font-weight:800;margin-left:8px;opacity:.55}
-.links.open :is(a,button):is(:hover,:focus-visible),.links .mobile-account button:is(:hover,:focus-visible){background:var(--bg)}
-.links.open .learning-nav-link{background:color-mix(in srgb,var(--yellow) 25%,var(--surface))}
-.links.open a[aria-current="page"],.links.open a.menu-auth{background:var(--yellow);color:#23232b}
-.links .mobile-account{display:grid;gap:4px;margin-top:4px;padding-top:8px;border-top:1px solid var(--muted)}
-.links.open .mobile-account a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px}
-.mobile-account a::after{grid-column:2;grid-row:1 / span 2}
-.mobile-account a small{grid-column:1;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
-.mobile-account a[aria-current="page"] small{color:#4a3514}
-.links .mobile-account button{cursor:pointer;color:var(--muted)}
+.site-mobile-menu .site-menu-item:is(:hover,:focus-visible){background:var(--bg)}
+.site-mobile-menu .site-menu-item[aria-current="page"]{background:var(--yellow);color:#23232b}
+.site-mobile-menu .site-menu-item:focus-visible{outline:2px solid #9c74e6;outline-offset:-2px}
+.site-menu-icon,.site-menu-arrow{display:block;width:20px;height:20px;flex:none}
+.site-menu-arrow{margin-inline-start:auto;width:16px;height:16px;opacity:.63}
+.site-mobile-menu summary{list-style:none}
+.site-mobile-menu summary::-webkit-details-marker{display:none}
+.site-menu-more[open] summary .site-menu-arrow{transform:rotate(90deg)}
+.site-menu-more a{margin-inline-start:10px}
+.site-menu-account{display:grid;border-top:1px solid var(--muted);padding-top:7px;margin-top:3px}
+.site-menu-account button{color:var(--muted)}
+.shared-menu-header{max-width:1180px;margin:auto;padding:12px clamp(12px,4vw,40px)}
+.shared-menu-header-row{display:flex;align-items:center;justify-content:space-between;position:relative;gap:12px}
+.shared-menu-header .right{display:flex;align-items:center;gap:9px}
+.shared-menu-header :is(.burger,.user-shortcut){display:none}
+@media(max-width:980px){.shared-menu-header .burger{display:block}.shared-menu-header .user-shortcut{display:grid}}
+@media print{.shared-menu-header{display:none}}
 @keyframes mobile-menu-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.site-mobile-menu{animation:none}}

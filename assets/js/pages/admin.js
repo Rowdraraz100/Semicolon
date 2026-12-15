@@ -1,0 +1,747 @@
+import { auth } from "../core/firebase.js";
+import { signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { onAccessChanged } from "../core/access.js";
+import { canManageSite, siteDatabase } from "../core/site-data.js";
+import { bundledCurriculum, COURSE_LIMITS, LESSON_FIELDS, listCourses, validBundledLesson, validCurriculum } from "../data/site-courses.js";
+import { SITE_PAGES } from "../data/site-pages.js";
+import { AGES, GOALS, ROLES, WORLDS } from "../core/about.js";
+import { cleanProgress, labXP, localDay } from "../core/progress.js";
+import { LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
+
+const $ = id => document.getElementById(id);
+const { db, ref, onValue, runTransaction, update, serverTimestamp } = await siteDatabase();
+const coursePath = "siteContent/courses";
+const courseForm = $("courseForm"), courseDialog = $("courseDialog"), modulesBox = $("courseModules");
+const archiveDialog = $("archiveDialog");
+const noticeForm = $("noticeForm"), pageForm = $("pageForm"), pageSelect = $("sitePage");
+const labForm = $("labForm");
+const userForm = $("userForm"), userDialog = $("userDialog"), deleteUserDialog = $("deleteUserDialog");
+let user, role, subscriptions = [], accessCheck = 0;
+let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
+let labSettings, labRevision;
+let userRecords, userEmails, editingUser, deletingUser;
+
+function text(tag, value, className) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  if (className) el.className = className;
+  return el;
+}
+
+function button(label, action) {
+  const el = text("button", label, "admin-action");
+  el.type = "button";
+  el.onclick = action;
+  return el;
+}
+
+function message(value, id = "adminMessage") {
+  const el = $(id);
+  el.textContent = value;
+  el.hidden = !value;
+}
+
+function errorText(error) {
+  return /permission/i.test(error?.code || "")
+    ? "Firebase denied the change. Check your role and the published database rules."
+    : (error?.message || "Could not reach Firebase. Try again.");
+}
+
+function addOptions(select, options) {
+  select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+}
+
+async function saveVersion(path, value, revision) {
+  const result = await runTransaction(ref(db, path), current => {
+    if ((current?.revision || 0) !== revision) return;
+    return { ...value, revision: revision + 1 };
+  }, { applyLocally: false });
+  if (!result.committed) throw new Error("Another admin changed this while you were editing. Reload the latest version before saving again.");
+  return result.snapshot.val();
+}
+
+function showPanel() {
+  const panels = ["courses", "lab", "pages", "users"];
+  const hash = location.hash.slice(1);
+  const active = panels.includes(hash) ? hash : "courses";
+  for (const id of panels) {
+    $(id).hidden = id !== active;
+    const link = document.querySelector(`.admin-nav a[href="#${id}"]`);
+    if (id === active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  message("");
+}
+window.addEventListener("hashchange", showPanel);
+showPanel();
+$("adminHome").onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (location.hash !== "#courses") history.pushState(null, "", "#courses");
+  showPanel();
+  window.scrollTo({ top: 0, behavior: "instant" });
+};
+
+addOptions(courseForm.elements.world, CATALOG.map(world => [world.id, world.name]));
+addOptions(pageSelect, Object.entries(SITE_PAGES).map(([key, [label]]) => [key, label]));
+
+for (const [key, label] of Object.entries(LAB_MODES)) {
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.name = key;
+  const option = text("label", label, "admin-toggle");
+  option.prepend(input);
+  $("labModes").append(option);
+}
+
+for (const [key, , label] of WORLDS) {
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.value = key;
+  const option = text("label", label, "admin-toggle");
+  option.prepend(checkbox);
+  $("userInterests").append(option);
+}
+
+function fillLabSettings() {
+  for (const key of Object.keys(LAB_MODES)) labForm.elements[key].checked = labModeEnabled(labSettings, key);
+  labRevision = labSettings?.revision || 0;
+}
+
+labForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!canManageSite(role)) return;
+  const check = accessCheck;
+  const modes = Object.fromEntries(Object.keys(LAB_MODES).map(key => [key, labForm.elements[key].checked]));
+  $("labFields").disabled = true;
+  message("Saving Lab settings…");
+  try {
+    const saved = await saveVersion("siteContent/lab", { modes }, labRevision);
+    if (check !== accessCheck) return;
+    labSettings = saved;
+    fillLabSettings();
+    message("Lab settings saved.");
+  } catch (error) {
+    if (check === accessCheck) message(errorText(error));
+  } finally {
+    if (check === accessCheck) $("labFields").disabled = !canManageSite(role);
+  }
+};
+
+function drawCourses() {
+  if (records === undefined) return;
+  const courses = listCourses(records);
+  const archived = courses.filter(c => c.archived).length;
+  $("courseCount").textContent = `${courses.length - archived} published · ${archived} archived`;
+  const query = $("courseSearch").value.trim().toLowerCase();
+  const status = $("courseStatus").value;
+  const rows = courses.filter(c => (status === "all" || c.archived === (status === "archived")) &&
+    `${c.name} ${c.world} ${c.level}`.toLowerCase().includes(query));
+  $("courseList").replaceChildren(...rows.map(course => {
+    const row = document.createElement("li");
+    const title = text("div", "", "admin-course-name");
+    const details = document.createElement("div");
+    const category = CATALOG.find(world => world.id === course.world).name;
+    details.append(text("strong", course.name), text("small", `${course.archived ? "Archived" : "Published"} · ${category} · ${course.count} lesson${course.count === 1 ? "" : "s"}`, "admin-status"));
+    title.append(text("span", course.icon, "admin-course-icon"), details);
+    const actions = text("div", "", "admin-row-actions");
+    actions.append(button("Edit", () => openCourse(course)), button(course.archived ? "Restore" : "Archive", () => askArchive(course)));
+    row.append(title, actions);
+    return row;
+  }));
+  if (!rows.length) $("courseList").append(text("li", "No courses match your filters."));
+}
+$("courseSearch").oninput = drawCourses;
+$("courseStatus").onchange = drawCourses;
+
+function courseRecord(course) {
+  const { name, icon, desc, world, level, archived, curriculum, edits } = course;
+  return { name, icon, desc, world, level, archived, ...(curriculum ? { curriculum } : {}), ...(edits ? { edits } : {}) };
+}
+
+function editorField(label, name, max, value, multiline = false) {
+  const field = text("label", label);
+  const input = document.createElement(multiline ? "textarea" : "input");
+  if (multiline) input.rows = 3;
+  input.name = name;
+  input.maxLength = max;
+  input.value = value ?? "";
+  field.append(input);
+  return field;
+}
+
+function addLesson(target, lesson = {}) {
+  if (target.children.length >= COURSE_LIMITS.lessons) return;
+  const row = text("details", "", "admin-lesson");
+  row.open = !courseEdit;
+  const heading = text("summary", lesson.title || "New lesson");
+  const fields = Object.entries(LESSON_FIELDS).map(([key, [label, max]]) => {
+    const field = editorField(label, key, max, lesson[key], key === "body");
+    field.lastElementChild.required = true;
+    return field;
+  });
+  fields[0].lastElementChild.oninput = event => { heading.textContent = event.target.value || "New lesson"; };
+  row.append(heading, ...fields);
+  if (!courseEdit) row.append(button("Remove lesson", () => row.remove()));
+  target.append(row);
+}
+
+function addModule(mod) {
+  if (modulesBox.children.length >= COURSE_LIMITS.modules) return;
+  const wrapper = text("details", "", "admin-module");
+  wrapper.open = !courseEdit;
+  const heading = text("summary", mod?.name || "New module");
+  const field = editorField("Module name", "moduleName", 100, mod?.name);
+  field.lastElementChild.required = true;
+  field.lastElementChild.oninput = event => { heading.textContent = event.target.value || "New module"; };
+  const lessons = text("div", "", "admin-lessons");
+  for (const lesson of mod?.lessons || [{}]) addLesson(lessons, lesson);
+  wrapper.append(heading, field, lessons);
+  if (!courseEdit) wrapper.append(button("+ Add lesson", () => addLesson(lessons)), " ", button("Remove module", () => wrapper.remove()));
+  modulesBox.append(wrapper);
+}
+
+function appendStepEditor(target, step, index) {
+  const names = { teach: "Teaching card", mc: "Multiple choice", type: "Typed answer", ord: "Order the pieces" };
+  const group = text("div", "", "admin-step");
+  group.append(text("h3", `${index + 1}. ${names[step.t]}`));
+  function bind(label, value, max, assign, { multiline = false, optional = false } = {}) {
+    const field = editorField(label, "stepText", max, value, multiline);
+    const input = field.lastElementChild;
+    input.required = !optional;
+    input.oninput = () => assign(input.value);
+    group.append(field);
+  }
+  const edit = (key, label, max, options) => bind(label, step[key], max, value => { step[key] = value; }, options);
+  const editItems = (key, label) => step[key].forEach((item, i) => {
+    bind(`${label} ${i + 1}`, item, 500, value => { step[key][i] = value; });
+  });
+  if (step.t === "teach") {
+    edit("h", "Heading", 300);
+    edit("b", "Explanation", 3000, { multiline: true });
+    edit("c", "Example", 3000, { multiline: true, optional: true });
+  } else {
+    edit("q", "Question", 500, { multiline: true });
+    if (step.t === "mc") {
+      editItems("o", "Choice");
+      const label = text("label", "Correct choice");
+      const select = document.createElement("select");
+      addOptions(select, step.o.map((_, i) => [i, "Choice " + (i + 1)]));
+      select.value = step.a;
+      select.onchange = () => { step.a = Number(select.value); };
+      label.append(select);
+      group.append(label);
+    } else {
+      if (step.t === "ord") editItems("k", "Piece");
+      if (Array.isArray(step.a)) editItems("a", "Correct piece in position");
+      else edit("a", "Correct answer", 1000, { multiline: true });
+    }
+    edit("e", "Answer explanation", 3000, { multiline: true, optional: true });
+  }
+  target.append(group);
+}
+
+function editBundledCourse(base, savedEdits) {
+  const original = bundledCurriculum(base);
+  const draft = structuredClone(bundledCurriculum(base, savedEdits));
+  for (const mod of draft.modules) {
+    const module = text("details", "", "admin-module");
+    const heading = text("summary", mod.name);
+    const name = editorField("Module name", "bundledModuleName", 100, mod.name);
+    const input = name.lastElementChild;
+    input.required = true;
+    input.oninput = () => { mod.name = input.value.trim(); heading.textContent = mod.name || "Untitled module"; };
+    module.append(heading, name);
+    for (const lesson of draft.L.slice(mod.start, mod.end)) {
+      const row = text("details", "", "admin-lesson");
+      const title = text("summary", lesson.n);
+      row.append(title);
+      row.addEventListener("toggle", () => {
+        if (!row.open || row.childElementCount > 1) return;
+        const field = editorField("Lesson title", "bundledLessonTitle", 100, lesson.n);
+        field.lastElementChild.required = true;
+        field.lastElementChild.oninput = event => {
+          lesson.n = event.target.value.trim();
+          title.textContent = lesson.n || "Untitled lesson";
+        };
+        row.append(field);
+        lesson.s.forEach((step, index) => appendStepEditor(row, step, index));
+      });
+      module.append(row);
+    }
+    modulesBox.append(module);
+  }
+  return () => {
+    const modules = {}, lessons = {};
+    draft.modules.forEach((mod, index) => {
+      if (!mod.name) throw new Error("Every module needs a name.");
+      if (mod.name !== original.modules[index].name) modules[index] = mod.name;
+    });
+    draft.L.forEach((lesson, index) => {
+      const before = original.L[index];
+      if (JSON.stringify(lesson) === JSON.stringify(before)) return;
+      if (!validBundledLesson(before, lesson)) throw new Error(`Check the title and exercise fields for “${lesson.n || before.n}”.`);
+      lessons[index] = { n: lesson.n, s: lesson.s.map(step => Object.fromEntries(Object.entries(step).filter(([, value]) => value !== undefined))) };
+    });
+    return Object.keys(modules).length || Object.keys(lessons).length ? { modules, lessons } : undefined;
+  };
+}
+
+function openCourse(course = null) {
+  courseEdit = course;
+  readBundledEdits = undefined;
+  $("courseFields").disabled = $("saveCourse").disabled = false;
+  $("courseDialogTitle").textContent = course ? "Edit course" : "Add course";
+  $("saveCourse").textContent = course ? "Save changes" : "Publish course";
+  for (const [key, fallback] of Object.entries({ name: "", icon: "📘", desc: "", world: CATALOG[0].id, level: "Beginner" })) {
+    courseForm.elements[key].value = course?.[key] ?? fallback;
+  }
+  modulesBox.replaceChildren();
+  $("addModule").hidden = !!course;
+  $("curriculumHelp").textContent = course
+    ? "Open a module or lesson to edit it. Published lesson order stays fixed to protect learner progress."
+    : "Add at least one module and a multiple-choice lesson. Finishing the course awards 100 bonus XP and a certificate.";
+  message("", "courseError");
+  if (course?.bundled) {
+    const base = window.LESSONS?.find(item => item.key === course.key);
+    if (base) readBundledEdits = editBundledCourse(base, course.edits);
+    else {
+      $("saveCourse").disabled = true;
+      message("Couldn’t load this course’s curriculum. Reload the dashboard and retry.", "courseError");
+    }
+  } else {
+    for (const mod of course?.curriculum || [null]) addModule(mod);
+  }
+  courseDialog.showModal();
+}
+
+$("addCourse").onclick = () => openCourse();
+$("addModule").onclick = () => addModule();
+$("closeCourse").onclick = () => courseDialog.close();
+courseForm.noValidate = true;
+courseForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!canManageSite(role) || $("saveCourse").disabled) return;
+  const invalid = courseForm.querySelector(":invalid:not(form):not(fieldset)");
+  if (invalid) {
+    for (let el = invalid.parentElement; el !== courseForm; el = el.parentElement) {
+      if (el.matches("details")) el.open = true;
+    }
+    invalid.reportValidity();
+    return;
+  }
+  const fields = Object.fromEntries(["name", "icon", "desc", "level", "world"].map(key => [key, courseForm.elements[key].value.trim()]));
+  const newSlug = fields.name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42).replace(/-$/, "");
+  const key = courseEdit?.key || (newSlug ? "course-" + newSlug : "course-" + crypto.randomUUID());
+  const value = { ...fields, archived: courseEdit?.archived || false };
+  if (!Object.values(fields).every(Boolean)) {
+    message("Fill in the course details before saving.", "courseError");
+    return;
+  }
+  if (courseEdit?.bundled) {
+    try {
+      const edits = readBundledEdits();
+      if (edits) value.edits = edits;
+    } catch (error) {
+      message(errorText(error), "courseError");
+      return;
+    }
+  } else {
+    value.curriculum = [...modulesBox.children].map(module => ({
+      name: module.querySelector("input").value.trim(),
+      lessons: [...module.querySelectorAll(".admin-lesson")].map(lesson =>
+        Object.fromEntries([...lesson.querySelectorAll("input,textarea")].map(input => [input.name, input.value.trim()]))
+      )
+    }));
+    if (!validCurriculum(value.curriculum)) {
+      message("Each course needs a named module, and every module needs at least one lesson with three different answer choices.", "courseError");
+      return;
+    }
+  }
+  if (!courseEdit && Object.hasOwn(records || {}, key)) {
+    message("That course already exists. Use a different name or edit the existing course.", "courseError");
+    return;
+  }
+  const existing = courseEdit;
+  $("courseFields").disabled = $("saveCourse").disabled = $("closeCourse").disabled = true;
+  message("Saving to Firebase…", "courseError");
+  try {
+    await saveVersion(`${coursePath}/${key}`, value, existing?.revision || 0);
+    courseDialog.close();
+    message(existing ? "Course updated." : "Course published.");
+  } catch (error) {
+    message(errorText(error), "courseError");
+  } finally {
+    $("courseFields").disabled = $("saveCourse").disabled = $("closeCourse").disabled = false;
+  }
+};
+
+function askArchive(course) {
+  toArchive = course;
+  $("archiveTitle").textContent = course.archived ? "Restore course?" : "Archive course?";
+  $("archiveText").textContent = course.archived
+    ? `“${course.name}” will reappear in the catalog and Learning.`
+    : `“${course.name}” will be removed from the catalog. Existing progress and earned certificates will be kept.`;
+  $("confirmArchive").textContent = course.archived ? "Restore course" : "Archive course";
+  message("", "archiveError");
+  archiveDialog.showModal();
+}
+$("cancelArchive").onclick = () => archiveDialog.close();
+$("confirmArchive").onclick = async () => {
+  const course = toArchive;
+  if (!canManageSite(role) || !course) return;
+  $("confirmArchive").disabled = $("cancelArchive").disabled = true;
+  message("Saving to Firebase…", "archiveError");
+  try {
+    await saveVersion(`${coursePath}/${course.key}`, { ...courseRecord(course), archived: !course.archived }, course.revision);
+    archiveDialog.close();
+    message(course.archived ? "Course restored." : "Course archived.");
+  } catch (error) {
+    message(errorText(error), "archiveError");
+  } finally {
+    $("confirmArchive").disabled = $("cancelArchive").disabled = false;
+  }
+};
+courseDialog.addEventListener("cancel", event => { if ($("saveCourse").disabled) event.preventDefault(); });
+archiveDialog.addEventListener("cancel", event => { if ($("confirmArchive").disabled) event.preventDefault(); });
+
+function fillNotice() {
+  noticeForm.elements.text.value = notice?.text || "";
+  noticeForm.elements.enabled.checked = notice?.enabled === true;
+  noticeRevision = notice?.revision || 0;
+}
+
+async function fillPage() {
+  const request = ++pageRequest, page = pageSelect.value;
+  $("publishPage").disabled = true;
+  $("pageCopy").replaceChildren(text("p", "Loading page copy…", "admin-muted"));
+  try {
+    const response = await fetch(page + ".html");
+    if (!response.ok) throw new Error("Could not load that page’s original text.");
+    const markup = new DOMParser().parseFromString(await response.text(), "text/html");
+    if (request !== pageRequest || !canManageSite(role)) return;
+    const saved = pages?.[page];
+    pageRevision = saved?.revision || 0;
+    const fields = Object.entries(SITE_PAGES[page][1]).map(([key, [label, selector]]) => {
+      const original = markup.querySelector(selector);
+      if (!original) throw new Error(`Original text for “${label}” could not be found.`);
+      const field = editorField(label, key, 3000, saved?.copy?.[key], true);
+      field.lastElementChild.placeholder = original.textContent.trim();
+      return field;
+    });
+    $("pageCopy").replaceChildren(...fields);
+    $("publishPage").disabled = false;
+  } catch (error) {
+    if (request === pageRequest) $("pageCopy").replaceChildren(text("p", errorText(error)));
+  }
+}
+pageSelect.onchange = fillPage;
+
+noticeForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!canManageSite(role)) return;
+  const value = { enabled: noticeForm.elements.enabled.checked, text: noticeForm.elements.text.value.trim() };
+  if (value.enabled && !value.text) { message("Enter a message before showing an announcement."); return; }
+  $("noticeFields").disabled = true;
+  message("Saving announcement…");
+  try {
+    notice = await saveVersion("siteContent/notice", value, noticeRevision);
+    fillNotice();
+    message("Announcement saved.");
+  } catch (error) {
+    message(errorText(error));
+  } finally {
+    $("noticeFields").disabled = !canManageSite(role);
+  }
+};
+
+pageForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!canManageSite(role) || $("publishPage").disabled) return;
+  const page = pageSelect.value;
+  const copy = Object.fromEntries([...$("pageCopy").querySelectorAll("textarea")]
+    .map(input => [input.name, input.value.trim()]).filter(([, value]) => value));
+  $("pageFields").disabled = true;
+  message("Publishing page copy…");
+  try {
+    const saved = await saveVersion("siteContent/pages/" + page, { copy }, pageRevision);
+    pageRevision = saved.revision;
+    message("Page copy published.");
+  } catch (error) {
+    message(errorText(error));
+  } finally {
+    $("pageFields").disabled = !canManageSite(role);
+  }
+};
+
+const userName = (record, uid) => record.about?.name || record.profile?.name || userEmails?.[uid] || "Unnamed account";
+
+function drawUsers() {
+  if (userRecords === undefined) return;
+  const active = Object.entries(userRecords || {}).filter(([, record]) => record.role !== "deleted");
+  $("accountCount").textContent = active.length.toLocaleString();
+  const keyword = $("userSearch").value.trim().toLowerCase();
+  const results = active.filter(([uid, record]) => `${userName(record, uid)} ${userEmails?.[uid] || ""}`.toLowerCase().includes(keyword));
+  $("userList").replaceChildren(...results.map(([uid, record]) => {
+    const row = document.createElement("li"), info = text("div", "", "admin-user-info");
+    const roleName = canManageSite(record.role) ? "Admin" : "User";
+    const name = userName(record, uid), email = userEmails?.[uid];
+    info.append(text("strong", name), text("small", email && email !== name ? `${email} · ${roleName}` : roleName, "admin-status"));
+    const actions = text("div", "", "admin-row-actions");
+    actions.append(button(uid === user.uid ? "View" : "Edit", () => openUser(uid, record)));
+    actions.append(button("Progress", () => openUser(uid, record, true)));
+    if (uid !== user.uid) actions.append(button("Delete", () => askDeleteUser(uid, record)));
+    row.append(info, actions);
+    return row;
+  }));
+  if (!results.length) $("userList").append(text("li", keyword ? "No accounts match your search." : "No user accounts yet."));
+  if (userDialog.open && editingUser) drawUserProgress(userRecords?.[editingUser.uid]?.progress);
+}
+$("userSearch").oninput = drawUsers;
+
+function drawUserProgress(saved) {
+  const panel = $("userProgress");
+  if (!saved) { panel.replaceChildren(text("p", "No learning progress yet.", "admin-muted")); return; }
+  const progress = cleanProgress(saved);
+  const format = new Intl.NumberFormat();
+  const formatDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+  const dayLabel = day => {
+    const date = new Date(`${day}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? "Unknown date" : formatDate.format(date);
+  };
+  const today = new Date(), yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const streak = [localDay(today), localDay(yesterday)].includes(progress.last) ? progress.streak : 0;
+  const metrics = document.createElement("dl");
+  metrics.className = "admin-progress-grid";
+  for (const [label, value] of [
+    ["Total XP", progress.xp],
+    ["Lessons finished", Object.values(progress.done).reduce((sum, total) => sum + total, 0)],
+    ["Current streak", `${streak} days`],
+    ["Best streak", `${progress.best} days`],
+    ["Lab XP", labXP(progress)],
+    ["Lab puzzles solved", Object.keys(progress.lab).length + Object.values(progress.mystery).filter(run => run.ok).length],
+    ["Last activity", progress.last ? dayLabel(progress.last) : "None"]
+  ]) {
+    const item = document.createElement("div");
+    item.append(text("dt", label), text("dd", typeof value === "number" ? format.format(value) : value));
+    metrics.append(item);
+  }
+  const courses = new Map(listCourses(records).map(course => [course.key, course]));
+  const keys = new Set([...Object.keys(progress.enrolled), ...Object.keys(progress.done), ...Object.keys(progress.completed), ...Object.keys(progress.bonuses)]);
+  const history = document.createElement("ul");
+  history.className = "admin-progress-courses";
+  for (const key of keys) {
+    const course = courses.get(key);
+    const done = progress.done[key] || 0;
+    const completed = progress.completed[key] || progress.bonuses[key];
+    const enrolled = progress.enrolled[key];
+    const row = document.createElement("li");
+    const count = course ? `${Math.min(done, course.count)} / ${course.count} lessons` : `${done} lessons`;
+    const status = completed ? `Completed ${dayLabel(completed)}` : enrolled ? `Enrolled ${dayLabel(enrolled)}` : "In progress";
+    row.append(text("strong", course?.name || key), text("span", [count, status, course?.archived ? "Archived" : ""].filter(Boolean).join(" · "), "admin-status"));
+    history.append(row);
+  }
+  panel.replaceChildren(metrics, text("h4", "Course progress"), keys.size ? history : text("p", "No courses started yet.", "admin-muted"));
+}
+
+function openUser(uid, record, progressOnly = false) {
+  const readOnly = uid === user.uid || progressOnly;
+  $("userDialogTitle").textContent = userName(record, uid);
+  $("userEmail").textContent = userEmails?.[uid] || "No verified email";
+  const fields = userForm.elements, about = record.about || {}, profile = record.profile || {};
+  fields.role.value = canManageSite(record.role) ? "admin" : "user";
+  fields.profileName.value = profile.name || "";
+  fields.profilePhoto.value = profile.photo || "";
+  fields.provider.value = profile.provider || "";
+  fields.aboutName.value = about.name || "";
+  fields.org.value = about.org || "";
+  fields.country.value = about.country || "";
+  function select(field, options, value) {
+    const items = [["", "—"], ...options];
+    const selected = String(value ?? "");
+    if (!items.some(([key]) => String(key) === selected)) items.push([selected, selected]);
+    addOptions(field, items);
+    field.value = selected;
+  }
+  select(fields.age, AGES.map(age => [age, age]), about.age);
+  select(fields.occupation, ROLES.map(([, name]) => [name, name]), about.role);
+  select(fields.goal, GOALS.map(([goal]) => [goal, `${goal} XP`]), about.goal);
+  for (const input of $("userInterests").querySelectorAll("input")) {
+    input.checked = Array.isArray(about.interests) && about.interests.includes(input.value);
+  }
+  drawUserProgress(record.progress);
+  editingUser = { uid, record, initial: userTextFields() };
+  $("userFields").hidden = progressOnly;
+  $("userFields").disabled = $("saveUser").hidden = readOnly;
+  $("saveUser").disabled = $("closeUser").disabled = false;
+  message("", "userError");
+  userDialog.showModal();
+}
+$("closeUser").onclick = () => userDialog.close();
+userDialog.addEventListener("cancel", event => { if ($("saveUser").disabled) event.preventDefault(); });
+
+function userTextFields() {
+  const fields = userForm.elements;
+  return {
+    profile: { name: fields.profileName.value.trim(), photo: fields.profilePhoto.value.trim() },
+    about: {
+      name: fields.aboutName.value.trim(), age: fields.age.value, role: fields.occupation.value,
+      org: fields.org.value.trim(), country: fields.country.value.trim(),
+      goal: fields.goal.value ? Number(fields.goal.value) : null,
+      interests: [...$("userInterests").querySelectorAll("input:checked")].map(input => input.value)
+    }
+  };
+}
+
+userForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!canManageSite(role) || $("saveUser").disabled || !editingUser || editingUser.uid === user.uid) return;
+  const { uid, record, initial } = editingUser;
+  const edits = {};
+  const { profile, about } = userTextFields();
+  if (JSON.stringify(profile) !== JSON.stringify(initial.profile)) {
+    edits.profile = { ...record.profile, ...profile, managed: true };
+  }
+  if (JSON.stringify(about) !== JSON.stringify(initial.about)) {
+    if (!about.name) { message("Enter a full name to save About details.", "userError"); return; }
+    edits.about = { ...record.about, ...about, updatedAt: serverTimestamp() };
+  }
+  const nextRole = userForm.elements.role.value;
+  if (nextRole !== (record.role ?? "user")) edits.role = nextRole;
+  if (!Object.keys(edits).length) { userDialog.close(); return; }
+  const check = accessCheck;
+  $("userFields").disabled = $("saveUser").disabled = $("closeUser").disabled = true;
+  message("Saving user details…", "userError");
+  try {
+    const result = await runTransaction(ref(db, `users/${uid}`), current => {
+      if (!current || current.role === "deleted" || Object.keys(edits).some(key => JSON.stringify(current[key]) !== JSON.stringify(record[key]))) return;
+      return { ...current, ...edits, updatedAt: serverTimestamp() };
+    }, { applyLocally: false });
+    if (check !== accessCheck) return;
+    if (!result.committed) throw new Error("This account changed while you were editing. Close and reopen it before saving.");
+    userDialog.close();
+    message("User details saved.");
+  } catch (error) {
+    if (check === accessCheck) message(errorText(error), "userError");
+  } finally {
+    $("userFields").disabled = $("saveUser").disabled = $("closeUser").disabled = false;
+  }
+};
+
+function askDeleteUser(uid, record) {
+  deletingUser = uid;
+  $("deleteUserText").textContent = `Delete “${userName(record, uid)}” from Semicolon? This permanently removes their saved profile and progress and blocks their site access.`;
+  message("", "deleteUserError");
+  deleteUserDialog.showModal();
+}
+$("cancelDeleteUser").onclick = () => deleteUserDialog.close();
+deleteUserDialog.addEventListener("cancel", event => { if ($("confirmDeleteUser").disabled) event.preventDefault(); });
+$("confirmDeleteUser").onclick = async () => {
+  if (!canManageSite(role) || !deletingUser || deletingUser === user.uid) return;
+  const check = accessCheck;
+  $("confirmDeleteUser").disabled = $("cancelDeleteUser").disabled = true;
+  message("Removing user data…", "deleteUserError");
+  try {
+    await update(ref(db), {
+      [`users/${deletingUser}`]: { role: "deleted" },
+      [`accountDirectory/emails/${deletingUser}`]: null
+    });
+    if (check !== accessCheck) return;
+    deleteUserDialog.close();
+    message("User data deleted and site access removed.");
+  } catch (error) {
+    if (check === accessCheck) message(errorText(error), "deleteUserError");
+  } finally {
+    $("confirmDeleteUser").disabled = $("cancelDeleteUser").disabled = false;
+  }
+};
+
+function disconnectWorkspace() {
+  subscriptions.forEach(stop => stop());
+  subscriptions = [];
+  role = records = notice = pages = labSettings = userRecords = userEmails = undefined;
+  editingUser = deletingUser = undefined;
+  userForm.reset();
+  $("userEmail").textContent = $("deleteUserText").textContent = "";
+  $("userProgress").replaceChildren();
+  pageRequest++;
+  $("adminWorkspace").hidden = true;
+  $("adminGate").hidden = false;
+  $("addCourse").disabled = $("pageFields").disabled = $("noticeFields").disabled = $("labFields").disabled = true;
+  $("accountCount").textContent = "–";
+  $("courseList").replaceChildren();
+  $("courseCount").textContent = "Loading courses…";
+  if (courseDialog.open) courseDialog.close();
+  if (archiveDialog.open) archiveDialog.close();
+  if (userDialog.open) userDialog.close();
+  if (deleteUserDialog.open) deleteUserDialog.close();
+  $("userList").replaceChildren(text("li", "Loading accounts…"));
+}
+
+function openWorkspace(access) {
+  if (role === access) return;
+  role = access;
+  $("adminGate").hidden = true;
+  $("adminWorkspace").hidden = false;
+  $("adminIdentity").textContent = user.email || user.displayName || "Signed-in account";
+  $("adminRole").textContent = "Admin";
+
+  const listen = (path, receive, onError) => subscriptions.push(onValue(ref(db, path), snap => {
+    if (canManageSite(role)) receive(snap.val());
+  }, error => { if (canManageSite(role)) { onError?.(); message(errorText(error)); } }));
+  listen(coursePath, value => {
+    records = value;
+    $("addCourse").disabled = false;
+    drawCourses();
+  }, () => { $("courseCount").textContent = "Course data couldn’t load."; });
+  listen("users", value => { userRecords = value; drawUsers(); }, () => {
+    $("userList").replaceChildren(text("li", "User accounts couldn’t load."));
+  });
+  listen("accountDirectory/emails", value => { userEmails = value; drawUsers(); });
+  listen("siteContent/lab", value => {
+    const first = labSettings === undefined;
+    labSettings = value;
+    if (first) { fillLabSettings(); $("labFields").disabled = false; }
+  });
+  listen("siteContent/notice", value => {
+    const first = notice === undefined;
+    notice = value;
+    if (first) { fillNotice(); $("noticeFields").disabled = false; }
+  });
+  listen("siteContent/pages", value => {
+    const first = pages === undefined;
+    pages = value;
+    if (first) { $("pageFields").disabled = false; void fillPage(); }
+  });
+}
+
+async function leaveAdmin() {
+  try { await signOut(auth); }
+  catch (error) {
+    if (canManageSite(role)) message(errorText(error));
+    else $("adminGateMessage").textContent = errorText(error);
+  }
+}
+$("adminSignOut").onclick = leaveAdmin;
+
+onAccessChanged(({ status, user: account }) => {
+  if (status !== "admin" || user !== account) {
+    accessCheck++;
+    disconnectWorkspace();
+  }
+  user = account;
+  if (status !== "checking") window.SemicolonSession?.set(user);
+  $("adminSignOut").hidden = !user;
+  $("adminLogin").hidden = status !== "guest";
+  $("adminRetry").hidden = status !== "error";
+  if (status === "admin") { openWorkspace(status); return; }
+  const notices = {
+    checking: "Checking your Firebase access…",
+    guest: "Sign in with an account that has admin access.",
+    user: "This account does not have admin access.",
+    disabled: "This account no longer has website access.",
+    error: "Could not verify your role. Check your connection and retry."
+  };
+  $("adminGateMessage").textContent = notices[status];
+});

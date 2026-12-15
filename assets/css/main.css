@@ -1,6 +1,7 @@
 @import url("account.css");
 @import url("brand.css");
 @import url("mobile-nav.css");
+@import url("site-content.css");
 :root{--page:#e4eaf3;--bg:#f5f3ee;--surface:#fff;--ink:#23232b;--muted:#5d5d68;--yellow:#f9a912;--orange:#f47b20;--pink:#ec2a5c;--purple:#7b4fd6;--blue:#19d3e6;--line:#23232b;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#14161c;--bg:#24221f;--surface:#2d2a26;--ink:#f6f2ea;--muted:#b9b4aa;--line:#f6f2ea}}
@@ -286,7 +287,7 @@ h2 b{font-weight:800}
 /* Desktop navigation collapses into one interactive menu on smaller screens. */
 .links a,.right a{white-space:nowrap}
 .links .learning-nav-link{background:color-mix(in srgb,var(--yellow) 25%,var(--surface));border-color:color-mix(in srgb,var(--ink) 27%,transparent)}
-.right .user-shortcut,.links:not(.open) .mobile-account,.menu-auth,.burger{display:none}
+.right .user-shortcut,.menu-auth,.burger{display:none}
 @media (width > 980px){
   :root[data-signed-in="yes"] .links{min-width:0;flex-wrap:wrap;justify-content:center}
 }
@@ -300,7 +301,6 @@ h2 b{font-weight:800}
 /* Remembered sign-in (assets/js/core/session.js): signed-in visitors never see "Sign In" flash */
 .signed-in [data-auth="signin"],.signed-in [data-auth="guest"]{display:none!important}
 .signed-in #loginChoose{display:none!important}
-.signed-in #loginDone{display:block!important}
 
 /* ---- Site footer: one footer for every page (assets/js/core/footer.js) ---- */
 .site-footer{display:flow-root;position:relative;margin-top:96px;padding-bottom:22px;background:#23232b;color:#f6f2ea}

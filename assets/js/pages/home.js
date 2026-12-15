@@ -1,17 +1,22 @@
 // Homepage: category boxes first; opening one shows its programs in a carousel.
 import { PROGRESS_KEY, readProgress } from "../core/progress.js";
+import { catBox, escapeMarkup as esc, publicCatalog, readCourses } from "../data/site-courses.js";
 
 const t = document.getElementById("track");
 const d = document.getElementById("dots");
 const cats = document.getElementById("cats");
 const open = document.getElementById("catOpen");
 
-cats.innerHTML = CATALOG.map(s => catBox(s, "button", `type="button" data-id="${s.id}"`)).join("");
+let worlds = publicCatalog(), openWorld = null;
+function renderCategories() {
+  cats.innerHTML = worlds.map(s => catBox(s, "button", `type="button" data-id="${s.id}"`)).join("");
+}
+renderCategories();
 
 function card(sec, c) {
   return `<article class="card" style="background:${sec.color}">` +
-    `<div class="ico">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p>` +
-    `<div class="meta"><span>Level</span><span>${c[3]}</span><span>Lessons</span><span>${c[4]}</span><span>Duration</span><span>Self-paced</span></div>` +
+    `<div class="ico">${esc(c[0])}</div><h3>${esc(c[1])}</h3><p>${esc(c[2])}</p>` +
+    `<div class="meta"><span>Level</span><span>${esc(c[3])}</span><span>Lessons</span><span>${c[4]}</span><span>Duration</span><span>Self-paced</span></div>` +
     `<div class="prog" data-course="${c[5]}" data-total="${c[4]}"><i></i></div>` +
     `<a href="${c[6]}" class="btn">Start Learning</a></article>`;
 }
@@ -31,12 +36,13 @@ window.addEventListener("semicolon:synced", refreshCards);
 window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY) refreshCards(); });
 
 function show(id) {
-  const sec = CATALOG.find(s => s.id === id);
+  openWorld = id;
+  const sec = worlds.find(s => s.id === id);
   cats.hidden = !!sec;
   open.hidden = !sec;
   if (!sec) return;
   document.getElementById("catTitle").textContent = sec.icon + " " + sec.name;
-  t.innerHTML = sec.programs.map(c => card(sec, c)).join("");
+  t.innerHTML = sec.programs.map(c => card(sec, c)).join("") || "<p>No courses are currently published in this category.</p>";
   refreshCards();
   d.innerHTML = sec.programs.map(() => "<i></i>").join("");
   t.scrollLeft = 0;
@@ -57,6 +63,15 @@ function upd() {
 t.addEventListener("scroll", upd, { passive: true });
 document.getElementById("prev").onclick = () => t.scrollBy({ left: -step(), behavior: "smooth" });
 document.getElementById("next").onclick = () => t.scrollBy({ left: step(), behavior: "smooth" });
+
+readCourses().then(records => {
+  if (!records) return;
+  worlds = publicCatalog(records);
+  const focused = document.activeElement?.dataset.id;
+  renderCategories();
+  if (focused) cats.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+  if (openWorld) show(openWorld);
+}).catch(() => {});
 
 // Roadmap: show every step as an inviting part of the learning journey.
 const R = [

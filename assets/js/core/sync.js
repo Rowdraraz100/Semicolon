@@ -1,6 +1,6 @@
 // Merge account and local progress without overwriting lessons completed on another device.
-import { app, auth } from "./firebase.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { app } from "./firebase.js";
+import { onAccessChanged } from "./access.js";
 import { getDatabase, ref, runTransaction, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeCloudProgress, mergeProgress } from "./progress.js";
 import { loadAbout, writeAboutLocal } from "./about.js";
@@ -29,36 +29,40 @@ async function sync(account, saveProfile = false) {
     if (user !== account) return;
     writeProgress(mergeProgress(readProgress(), result.snapshot.val()));
     if (saveProfile) {
-      await update(ref(db, path), {
-        profile: {
+      await runTransaction(ref(db, `${path}/profile`), profile => ({
+        ...(profile?.managed === true ? profile : {
           name: account.displayName || "",
-          photo: account.photoURL || "",
-          provider: account.providerData[0]?.providerId || ""
-        },
-        updatedAt: serverTimestamp()
-      });
-    } else {
-      await update(ref(db, path), { updatedAt: serverTimestamp() });
+          photo: account.photoURL || ""
+        }),
+        provider: account.providerData[0]?.providerId || ""
+      }), { applyLocally: false });
     }
+    if (user !== account) return;
+    await update(ref(db, path), { updatedAt: serverTimestamp() });
     if (request === revision) announce("synced");
   } catch (err) {
     if (request === revision) announce("error", explain(err));
   }
 }
 
-onAuthStateChanged(auth, account => {
+onAccessChanged(({ status: accessStatus, user: account }) => {
   clearTimeout(timer);
   revision++;
-  user = account;
+  user = accessStatus === "user" ? account : null;
   queuedProgress = undefined;
+  if (accessStatus === "checking" || accessStatus === "error") return;
   const owner = localStorage.getItem(OWNER_KEY);
-  if (owner && owner !== account?.uid) { localStorage.removeItem(PROGRESS_KEY); writeAboutLocal(null); }
-  if (account) {
+  if (owner && (owner !== account?.uid || accessStatus === "disabled")) {
+    localStorage.removeItem(PROGRESS_KEY);
+    localStorage.removeItem(OWNER_KEY);
+    writeAboutLocal(null);
+  }
+  if (user) {
     localStorage.setItem(OWNER_KEY, account.uid);
     void sync(account, true);
     // Refresh this account's "about you" details (name, daily goal…) on this device.
     loadAbout(account.uid).catch(err => console.warn("Semicolon: couldn’t load account details", err));
-  } else {
+  } else if (accessStatus === "guest") {
     localStorage.removeItem(OWNER_KEY);
     writeAboutLocal(null);
     announce("local");

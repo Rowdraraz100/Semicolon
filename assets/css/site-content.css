@@ -1,0 +1,11 @@
+.site-notice {
+  margin: 12px clamp(12px, 4vw, 48px);
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, var(--yellow));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--yellow) 17%, var(--surface));
+  color: var(--ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@media print { .site-notice { display: none; } }

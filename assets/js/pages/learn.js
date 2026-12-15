@@ -5,6 +5,9 @@
 import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone } from "../core/progress.js";
 import { readAbout, dailyGoal } from "../core/about.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRow } from "../core/hearts.js";
+import { withSiteFallback } from "../core/site-data.js";
+import { currentAccess, currentPage, signInPage } from "../core/access.js";
+import { learningCourses, readCourses } from "../data/site-courses.js";
 
 const BOT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
@@ -35,13 +38,10 @@ const COURSE_ICONS = {
 };
 const courseIcon = course => icon(COURSE_ICONS[course.slug] || WORLD_ICONS[course.world] || "book");
 const WORLDS = typeof CATALOG !== "undefined" ? CATALOG : [];
-const COURSES = (window.LESSONS || []).map(c => ({
-  color: WORLDS.find(w => w.id === c.world)?.color || "#f9a912",
-  modules: [{ name: "Essentials", start: 0, end: c.L.length }],
-  ...c
-}));
-const byKey = Object.fromEntries(COURSES.map(c => [c.key, c]));
-const bySlug = Object.fromEntries(COURSES.map(c => [c.slug, c]));
+const COURSE_HISTORY = learningCourses(await withSiteFallback(readCourses(), null));
+const COURSES = COURSE_HISTORY.filter(c => !c.archived);
+const byKey = new Map(COURSE_HISTORY.map(c => [c.key, c]));
+const bySlug = new Map(COURSE_HISTORY.map(c => [c.slug, c]));
 
 // ---- Progress ----
 let S = readProgress();
@@ -49,9 +49,9 @@ function save() {
   S = writeProgress(S);
   window.dispatchEvent(new CustomEvent("semicolon:progress", { detail: S }));
 }
-const doneIn = k => lessonsDone(S, byKey[k]);
+const doneIn = k => byKey.has(k) ? lessonsDone(S, byKey.get(k)) : 0;
 const isEnrolled = k => !!S.enrolled[k] || doneIn(k) > 0;
-const isComplete = k => !!byKey[k] && doneIn(k) >= byKey[k].L.length;
+const isComplete = k => byKey.has(k) && doneIn(k) >= byKey.get(k).L.length;
 
 // Dates are local YYYY-MM-DD. A streak counts days in a row with at least one finished lesson.
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return localDay(d); };
@@ -119,18 +119,33 @@ window.addEventListener("storage", e => { if (e.key === "semicolon-about") panel
 
 // ---- Which course is open ----
 const LAST = "semicolon-course";
-const fromHash = () => bySlug[location.hash.slice(1)]?.key;
-let cur = fromHash() || (() => { try { const k = localStorage.getItem(LAST); return byKey[k] ? k : null; } catch (e) { return null; } })() || "b";
+const fromHash = () => bySlug.get(location.hash.slice(1))?.key;
+const lastCourse = (() => { try { return localStorage.getItem(LAST); } catch { return null; } })();
+const defaultCourse = byKey.has(lastCourse) && !byKey.get(lastCourse).archived ? lastCourse : COURSES[0]?.key;
+let cur;
 
 function choose(k) {
-  if (!byKey[k]) return;
   cur = k;
-  try { localStorage.setItem(LAST, k); } catch (e) {}
-  const h = "#" + byKey[k].slug;
-  if (location.hash !== h) history.replaceState(null, "", h);
+  const course = byKey.get(k);
+  if (course && !course.archived) {
+    try { localStorage.setItem(LAST, k); } catch (e) {}
+    const h = "#" + course.slug;
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
   render();
 }
-window.addEventListener("hashchange", () => { const k = fromHash(); if (k && k !== cur) { $("play").classList.remove("show"); choose(k); scrollTo(0, 0); } });
+function routeCourse() {
+  const view = location.hash === "#courses" ? "all" : location.hash === "#completed" ? "done" : null;
+  const selected = fromHash() || (view || !location.hash ? cur || defaultCourse : null);
+  if (view && !selected) history.replaceState(null, "", location.pathname + location.search);
+  choose(selected);
+  if (view) openPicker(view, $("burger").getClientRects().length ? $("burger") : $("more"));
+}
+window.addEventListener("hashchange", () => {
+  $("play").classList.remove("show");
+  routeCourse();
+  scrollTo(0, 0);
+});
 
 // ---- Top bar, course tabs and picker ----
 function head() {
@@ -173,7 +188,7 @@ function panel() {
 
 // Tabs list only the courses you are enrolled in and still learning; finished ones move to Completed.
 const inProgress = () => COURSES.filter(c => isEnrolled(c.key) && !isComplete(c.key));
-const completedCourses = () => COURSES.filter(c => isComplete(c.key));
+const completedCourses = () => COURSE_HISTORY.filter(c => isComplete(c.key));
 function tabs() {
   const mine = inProgress(), done = completedCourses().length;
   $("tabs").innerHTML = mine.map(c => {
@@ -191,7 +206,7 @@ function tabs() {
 let pickerFrom = null;
 function openPicker(mode, trigger) {
   const burger = $("burger");
-  pickerFrom = trigger.closest("#menu") && burger.getClientRects().length ? burger : trigger;
+  pickerFrom = trigger.closest("#menu,#mobileMenu") && burger.getClientRects().length ? burger : trigger;
   const q = $("pkSearch").value = "";
   $("pkTitle").textContent = mode === "done" ? "Completed courses" : "Pick a course";
   drawPicker(q);
@@ -213,7 +228,7 @@ function drawPicker(q) {
   if (done.length) html += `<section id="pkDone"><h3>${icon("cap")}Completed</h3><div class="pk-grid">` + done.map(c =>
     `<div class="pk-course pk-done" style="--c:${c.color}"><span class="pk-ico">${courseIcon(c)}</span><b>${esc(c.name)}</b>` +
     `<small>Completed ${esc(new Date((S.completed[c.key] || dayKey()) + "T12:00").toLocaleDateString(undefined, { dateStyle: "medium" }))}</small>` +
-    `<span class="pk-actions"><a href="certificate.html#${c.slug}">${icon("cap")} Certificate</a><button type="button" data-k="${c.key}">Review</button></span></div>`).join("") + `</div></section>`;
+    `<span class="pk-actions"><a href="certificate.html#${c.slug}">${icon("cap")} Certificate</a>${c.archived ? "" : `<button type="button" data-k="${c.key}">Review</button>`}</span></div>`).join("") + `</div></section>`;
   for (const w of WORLDS) {
     const list = COURSES.filter(c => c.world === w.id && (!q || (c.name + " " + c.blurb).toLowerCase().includes(q)));
     if (!list.length) continue;
@@ -251,6 +266,9 @@ function enrollView(c) {
     `<button class="enroll-go" id="enroll">Enroll for free</button>` +
     `<div class="modules preview">${c.modules.map((m, i) => moduleCard(c, m, i, 0, true)).join("")}</div></div>`;
   $("enroll").onclick = () => {
+    const { status } = currentAccess();
+    if (status === "guest" || status === "disabled") location.replace(signInPage(currentPage()));
+    if (status !== "user") return;
     S = readProgress();
     S.enrolled[cur] ||= dayKey();
     save(); render(); confetti();
@@ -283,9 +301,17 @@ function moduleCard(course, module, index, progress, preview = false) {
 
 function render() {
   head();
-  const c = byKey[cur];
+  const c = byKey.get(cur);
   tabs();
   panel();
+  $("hero").hidden = !c || c.archived;
+  if (!c || c.archived) {
+    $("path").innerHTML = `<div class="enroll"><h2>${c?.archived ? "This course has been archived" : location.hash ? "Course unavailable" : "No courses are published yet"}</h2>` +
+      `<p>${c?.archived ? "Your progress is still saved." : "Browse the catalog for available courses."}</p>` +
+      `${c?.archived && isComplete(c.key) ? `<a class="enroll-go" href="certificate.html#${c.slug}">View certificate</a>` : ""}` +
+      `<p><a href="programs.html">Browse programs</a></p></div>`;
+    return;
+  }
   $("hero").style.setProperty("--c", c.color);
   $("heroIco").innerHTML = courseIcon(c);
   $("ct").textContent = c.name;
@@ -320,7 +346,7 @@ let lessonIndex, queue, cleared, retried;
 
 function open(i) {
   if (readHearts().n <= 0) return openNoHearts();
-  const course = byKey[cur], item = course.L[i];
+  const course = byKey.get(cur), item = course.L[i];
   lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i;
   queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
   $("play").classList.add("show"); step(); $("quit").focus();
@@ -401,7 +427,7 @@ function articleWorkedExample(stepIndex, explanation) {
 function step() {
   hr(); state = "ask"; sel = null; pick = [];
   idx = queue[0];
-  const c = byKey[cur], s = lesson.s[idx], kind = stepKind(s), B = $("body");
+  const c = byKey.get(cur), s = lesson.s[idx], kind = stepKind(s), B = $("body");
   B.scrollTop = 0;
   $("bar").style.width = cleared / lesson.s.length * 100 + "%";
   B.classList.toggle("words", !c.code);
@@ -519,7 +545,7 @@ function finish() {
   $("bar").style.width = "100%";
   snd("complete");
   S = readProgress();
-  const c = byKey[cur], first = lessonIndex === doneIn(cur);
+  const c = byKey.get(cur), first = lessonIndex === doneIn(cur);
   if (first) S.done[cur] = lessonIndex + 1;
   else S.baseXp += REPLAY_XP;
   const justCompleted = first && isComplete(cur) && !S.bonuses[cur];
@@ -542,4 +568,4 @@ function finish() {
 }
 
 $("quit").onclick = closePlay;
-choose(cur);
+routeCourse();

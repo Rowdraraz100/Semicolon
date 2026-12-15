@@ -1,14 +1,25 @@
 {
   "rules": {
     "users": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.uid !== $uid && newData.exists() && (data.child('role').val() !== 'deleted' || newData.child('role').val() === 'deleted')",
+        ".validate": "newData.child('role').val() !== 'deleted' || (!newData.child('profile').exists() && !newData.child('about').exists() && !newData.child('progress').exists() && !newData.child('updatedAt').exists())",
+        "role": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === 'user'",
+          ".validate": "newData.val() === 'admin' || newData.val() === 'user' || newData.val() === 'deleted'"
+        },
+        "profile": { ".write": "auth != null && auth.uid === $uid && data.parent().child('role').val() !== 'deleted'" },
+        "updatedAt": { ".write": "auth != null && auth.uid === $uid && data.parent().child('role').val() !== 'deleted'" },
         "progress": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().child('role').val() !== 'deleted' && auth.token.firebase.sign_in_provider !== 'anonymous' && data.parent().child('role').val() !== 'admin'",
           ".validate": "newData.hasChildren(['xp'])",
           "xp": { ".validate": "newData.isNumber() && newData.val() >= 0" }
         },
         "about": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().child('role').val() !== 'deleted'",
           ".validate": "newData.hasChildren(['name'])",
           "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
           "age": { ".validate": "newData.isString() && newData.val().length <= 20" },
@@ -20,6 +31,166 @@
           "createdAt": { ".validate": "newData.isNumber()" },
           "updatedAt": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
+        }
+      }
+    },
+    "accountDirectory": {
+      "emails": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        "$uid": {
+          ".write": "auth != null && ((auth.uid === $uid && root.child('users').child($uid).child('role').val() !== 'deleted' && (!newData.exists() || (auth.token.email_verified === true && auth.token.email !== null && newData.val() === auth.token.email.toLowerCase()))) || (auth.uid !== $uid && root.child('users').child(auth.uid).child('role').val() === 'admin' && !newData.exists()))",
+          ".validate": "newData.isString() && newData.val().length <= 254"
+        }
+      }
+    },
+    "siteContent": {
+      ".read": true,
+      "courses": {
+        "$course": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+          ".validate": "newData.hasChildren(['name', 'icon', 'desc', 'level', 'world', 'archived', 'revision']) && (($course.matches(/^(b|a|web|ai|ml|dl|genai|comm|lead|speak|team|time|think|word|canva|excel|ppt|typing|email|physics|chem|math|bio|english)$/) && !newData.hasChild('curriculum')) || ($course.length <= 49 && $course.matches(/^course-[a-z0-9]+(-[a-z0-9]+)*$/) && newData.hasChild('curriculum') && !newData.hasChild('edits'))) && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "icon": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+          },
+          "desc": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "level": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "world": {
+            ".validate": "newData.val() === 'technology' || newData.val() === 'soft-skills' || newData.val() === 'basic-skills' || newData.val() === 'subjects'"
+          },
+          "archived": {
+            ".validate": "newData.isBoolean()"
+          },
+          "revision": {
+            ".validate": "newData.isNumber()"
+          },
+          "edits": {
+            "modules": {
+              "$index": { ".validate": "$index.matches(/^(0|[1-9][0-9]?)$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100" }
+            },
+            "lessons": {
+              "$index": {
+                ".validate": "$index.matches(/^(0|[1-9][0-9]?)$/) && newData.hasChildren(['n', 's'])",
+                "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+                "s": {
+                  ".validate": "newData.hasChild('0')",
+                  "$step": {
+                    ".validate": "$step.matches(/^[0-9]$/) && newData.hasChild('t')",
+                    "t": { ".validate": "newData.val() === 'teach' || newData.val() === 'mc' || newData.val() === 'ord' || newData.val() === 'type'" },
+                    "h": { ".validate": "newData.isString() && newData.val().length <= 300" },
+                    "b": { ".validate": "newData.isString() && newData.val().length <= 3000" },
+                    "c": { ".validate": "newData.isString() && newData.val().length <= 3000" },
+                    "e": { ".validate": "newData.isString() && newData.val().length <= 3000" },
+                    "q": { ".validate": "newData.isString() && newData.val().length <= 500" },
+                    "o": { "$item": { ".validate": "$item.matches(/^[0-9]$/) && newData.isString() && newData.val().length <= 500" } },
+                    "k": { "$item": { ".validate": "$item.matches(/^[0-9]$/) && newData.isString() && newData.val().length <= 500" } },
+                    "a": {
+                      ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 1000) || newData.hasChild('0')",
+                      "$item": { ".validate": "$item.matches(/^[0-9]$/) && newData.isString() && newData.val().length <= 500" }
+                    },
+                    "$other": { ".validate": false }
+                  }
+                },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
+          },
+          "curriculum": {
+            ".validate": "newData.hasChild('0')",
+            "$module": {
+              ".validate": "$module.matches(/^([0-9]|1[0-9])$/) && newData.hasChildren(['name', 'lessons'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+              },
+              "lessons": {
+                ".validate": "newData.hasChild('0')",
+                "$lesson": {
+                  ".validate": "$lesson.matches(/^([0-9]|[12][0-9])$/) && newData.hasChildren(['title', 'body', 'question', 'answer', 'wrongOne', 'wrongTwo'])",
+                  "title": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+                  },
+                  "body": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 3000"
+                  },
+                  "question": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+                  },
+                  "answer": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 220"
+                  },
+                  "wrongOne": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 220"
+                  },
+                  "wrongTwo": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 220"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "lab": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+        ".validate": "newData.hasChildren(['modes', 'revision']) && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+        "modes": {
+          ".validate": "newData.hasChildren(['cases', 'reverse', 'mystery', 'sprint'])",
+          "cases": { ".validate": "newData.isBoolean()" },
+          "reverse": { ".validate": "newData.isBoolean()" },
+          "mystery": { ".validate": "newData.isBoolean()" },
+          "sprint": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
+        "revision": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      },
+      "notice": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+        ".validate": "newData.hasChildren(['enabled', 'text', 'revision']) && (newData.child('enabled').val() === false || newData.child('text').val().length > 0) && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+        "enabled": {
+          ".validate": "newData.isBoolean()"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 500"
+        },
+        "revision": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "pages": {
+        "$page": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+          ".validate": "$page.matches(/^(index|programs|how-it-works|about|blog|contact|team|join-team|privacy|terms)$/) && newData.hasChild('revision') && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+          "copy": {
+            "$field": {
+              ".validate": "$field.matches(/^[A-Za-z][A-Za-z0-9]{0,30}$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 3000"
+            }
+          },
+          "revision": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

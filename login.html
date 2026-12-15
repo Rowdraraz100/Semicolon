@@ -31,6 +31,12 @@
 <main class="page-main"><div class="login-card">
 <svg class="login-bot" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>
 
+<div id="loginAccess" hidden>
+<p class="login-sub" id="loginAccessMsg" role="status"></p>
+<button type="button" class="btn ghost" id="loginAccessRetry" hidden>Retry</button>
+<button type="button" class="btn ghost" id="loginAccessSignOut" hidden>Sign out</button>
+</div>
+
 <div id="loginChoose">
 <h1>Welcome to Semicolon!</h1>
 <p class="login-sub">Sign in to save your XP, streaks and progress.</p>
@@ -79,6 +85,7 @@ Continue with GitHub</button>
 <script src="assets/js/core/site.js"></script>
 <script src="assets/js/core/footer.js"></script>
 <script src="assets/js/core/session.js"></script>
+<script type="module" src="assets/js/core/auth.js"></script>
 <script type="module" src="assets/js/pages/login.js"></script>
 <script src="assets/js/core/pwa.js" defer></script>
 </body>

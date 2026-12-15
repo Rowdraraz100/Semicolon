@@ -23,6 +23,12 @@
 <script type="module" src="assets/js/core/guard.js"></script>
 </head>
 <body>
+<header class="shared-menu-header">
+  <div class="shared-menu-header-row" data-menu-anchor>
+    <a href="index.html" class="brand"><i aria-hidden="true"></i><span class="brand-name">semicolon</span></a>
+    <div class="right" data-profile-shortcut><button type="button" class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button></div>
+  </div>
+</header>
 <main class="certificate-wrap">
   <nav class="certificate-nav" aria-label="Certificate actions">
     <a class="certificate-button" id="certBack" href="programs.html">← All programs</a>
@@ -71,8 +77,10 @@
       </div>
     </article>
   </div>
-  <p class="cert-tip" id="certTip" hidden>Tip: in the print window choose <b>Save as PDF</b>. The page is already set to A4 landscape.</p>
+  <p class="cert-tip" id="certTip" role="status" hidden></p>
 </main>
+<script src="assets/js/core/site.js"></script>
+<script src="assets/js/core/session.js"></script>
 <script src="assets/js/data/catalog.js"></script>
 <script src="assets/js/data/curriculum.js"></script>
 <script src="assets/js/data/lessons/technology.js"></script>

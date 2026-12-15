@@ -2,8 +2,12 @@ import { auth } from "../core/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { OWNER_KEY, PROGRESS_KEY, readProgress, courseComplete } from "../core/progress.js";
 import { readAbout } from "../core/about.js";
+import { withSiteFallback } from "../core/site-data.js";
+import { learningCourses, readCourses } from "../data/site-courses.js";
+import { prepareCertificatePdf } from "./certificate-pdf.js";
 
 const $ = id => document.getElementById(id);
+const courses = learningCourses(await withSiteFallback(readCourses(), null));
 
 // Gold seal edge: a 48-point star around the centre of the seal.
 $("certSealEdge").setAttribute("points", Array.from({ length: 96 }, (_, i) => {
@@ -19,17 +23,38 @@ function certificateId(...parts) {
   return `SC-${code.slice(0, 4)}-${code.slice(4)}`;
 }
 let learner = null, syncStatus = "syncing";
+let downloadPdf, preparingPdf = false;
+const downloadButton = $("certPrint");
+const downloadStatus = $("certTip");
+
+async function prepareDownload() {
+  if (downloadPdf || preparingPdf) return;
+  preparingPdf = downloadButton.disabled = true;
+  downloadButton.textContent = "Preparing PDF…";
+  downloadStatus.hidden = true;
+  try {
+    downloadPdf = await prepareCertificatePdf($("certPaper"));
+    downloadButton.textContent = "Download PDF";
+  } catch {
+    downloadButton.textContent = "Retry PDF download";
+    downloadStatus.textContent = "Couldn’t prepare the PDF. Check your connection and retry.";
+    downloadStatus.hidden = downloadButton.hidden;
+  } finally {
+    preparingPdf = downloadButton.disabled = false;
+  }
+}
 
 function render() {
   const slug = location.hash.slice(1);
-  const course = window.LESSONS.find(c => c.slug === slug);
+  const course = courses.find(c => c.slug === slug);
   const progress = localStorage.getItem(OWNER_KEY) === learner?.uid ? readProgress() : null;
   const earned = !!(course && progress && courseComplete(progress, course));
 
-  $("certBack").href = course ? `learn.html#${course.slug}` : "programs.html";
-  $("certBack").textContent = course ? "← Back to course" : "← All programs";
+  $("certBack").href = course && !course.archived ? course.link : "programs.html";
+  $("certBack").textContent = course && !course.archived ? "← Back to course" : "← All programs";
   $("certStatus").hidden = earned;
-  $("certStage").hidden = $("certPrint").hidden = $("certTip").hidden = !earned;
+  $("certStage").hidden = downloadButton.hidden = !earned;
+  if (!earned) downloadStatus.hidden = true;
   $("certRetry").hidden = true;
 
   if (!course) {
@@ -60,15 +85,26 @@ function render() {
   $("certCourse").textContent = course.name;
   const world = (typeof CATALOG !== "undefined" ? CATALOG : []).find(w => w.id === course.world);
   const modules = course.modules?.length || 1;
-  $("certLessons").textContent = [world?.name, `${modules} module${modules === 1 ? "" : "s"}`, `${course.L.length} lessons`].filter(Boolean).join("  ·  ");
+  const lessons = course.L.length;
+  $("certLessons").textContent = [world?.name, `${modules} module${modules === 1 ? "" : "s"}`, `${lessons} lesson${lessons === 1 ? "" : "s"}`].filter(Boolean).join("  ·  ");
   const completed = progress.bonuses[course.key] || progress.completed[course.key] || progress.last;
   $("certTime").dateTime = completed;
   $("certTime").textContent = new Date(`${completed}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   $("certId").textContent = certificateId(learner.uid, course.key, completed);
   document.title = `${course.name} Certificate – ${name} – Semicolon`;
+  if (downloadButton.textContent !== "Retry PDF download") void prepareDownload();
 }
 
-$("certPrint").onclick = () => window.print();
+downloadButton.onclick = () => {
+  if (!downloadPdf) { void prepareDownload(); return; }
+  try {
+    downloadPdf();
+    downloadStatus.hidden = true;
+  } catch {
+    downloadStatus.textContent = "Couldn’t download the PDF. Try again.";
+    downloadStatus.hidden = false;
+  }
+};
 $("certRetry").onclick = () => window.dispatchEvent(new Event("semicolon:retry-sync"));
 window.addEventListener("hashchange", render);
 window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY || e.key === OWNER_KEY) render(); });

@@ -7,18 +7,16 @@
 import { PROGRESS_KEY, localDay, readProgress, lessonsDone } from "../core/progress.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, heartWait, clock, heartRow } from "../core/hearts.js";
 import { readAbout, dailyGoal, aboutForm, saveAbout, writeAboutLocal, ROLES, WORLDS, GOALS } from "../core/about.js";
+import { withSiteFallback } from "../core/site-data.js";
+import { learningCourses, readCourses } from "../data/site-courses.js";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const keyOf = localDay;
 const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return keyOf(d); };
 
-const COURSES = window.LESSONS.map(c => ({
-  ...c,
-  modules: c.modules || [{ name: "Essentials", start: 0, end: c.L.length }],
-  color: c.color || CATALOG.find(world => world.id === c.world).color,
-  link: `learn.html#${c.slug}`
-}));
+const COURSES = learningCourses(await withSiteFallback(readCourses(), null));
+const AVAILABLE = COURSES.filter(c => !c.archived);
 const totalLessons = COURSES.reduce((n, c) => n + c.L.length, 0);
 const XP_PER_LEVEL = 50;
 let DAILY_GOAL = dailyGoal(); // XP a day, chosen in "About you" (20 = one new lesson)
@@ -100,23 +98,23 @@ function render() {
       : "Practise today to keep your streak alive!";
 
   // ---- Up next ----
-  const active = COURSES.find(c => isEnrolled(S, c) && lessonsDone(S, c) < c.L.length);
-  const toEnroll = COURSES.find(c => !isEnrolled(S, c));
+  const active = AVAILABLE.find(c => isEnrolled(S, c) && lessonsDone(S, c) < c.L.length);
+  const toEnroll = AVAILABLE.find(c => !isEnrolled(S, c));
   let next;
   if (active) {
     const done = lessonsDone(S, active), lesson = active.L[done];
-    next = `<span class="pf-next-tag">Up next</span><div class="pf-next-ico" style="--c:${active.color}">${lesson.i}</div>
-      <div><h3>${esc(lesson.n)}</h3><p>${active.icon} ${esc(active.name)} · lesson ${done + 1} of ${active.L.length}</p></div>
+    next = `<span class="pf-next-tag">Up next</span><div class="pf-next-ico" style="--c:${active.color}">${esc(lesson.i)}</div>
+      <div><h3>${esc(lesson.n)}</h3><p>${esc(active.icon)} ${esc(active.name)} · lesson ${done + 1} of ${active.L.length}</p></div>
       <a class="btn yellow" href="${active.link}">Continue</a>`;
   } else if (toEnroll) {
-    next = `<span class="pf-next-tag">New course</span><div class="pf-next-ico" style="--c:${toEnroll.color}">${toEnroll.icon}</div>
+    next = `<span class="pf-next-tag">New course</span><div class="pf-next-ico" style="--c:${toEnroll.color}">${esc(toEnroll.icon)}</div>
       <div><h3>${esc(toEnroll.name)}</h3><p>${toEnroll.L.length} lessons · free</p></div>
       <a class="btn pink" href="${toEnroll.link}">Enroll now</a>`;
-  } else {
+  } else if (AVAILABLE.length) {
     next = `<span class="pf-next-tag">All done</span><div class="pf-next-ico" style="--c:#7fe3dc">🏆</div>
       <div><h3>Every lesson complete!</h3><p>Replay any lesson for +5 XP.</p></div>
       <a class="btn ghost" href="learn.html">Practise</a>`;
-  }
+  } else next = `<div><h3>No courses are currently published.</h3><a href="programs.html">Browse programs</a></div>`;
   $("pfNext").innerHTML = next;
 
   // ---- Stats ----
@@ -136,7 +134,7 @@ function render() {
   const enrolledCourses = COURSES.filter(c => isEnrolled(S, c));
   const myCourses = enrolledCourses.length
     ? [...enrolledCourses].sort((a, b) => (lessonsDone(S, a) === a.L.length) - (lessonsDone(S, b) === b.L.length))
-    : COURSES.slice(0, 1);
+    : AVAILABLE.slice(0, 1);
   $("pfCourses").innerHTML = myCourses.map(c => {
     const done = lessonsDone(S, c), pct = Math.round(done / c.L.length * 100);
     const R = 34, L = 2 * Math.PI * R;
@@ -151,11 +149,11 @@ function render() {
     return `<article class="pf-course${enrolled ? "" : " not-enrolled"}" style="--c:${c.color}">
       <div class="pf-course-top">
         <svg class="pf-ring" viewBox="0 0 80 80" aria-label="${pct}% complete"><circle cx="40" cy="40" r="${R}" class="pf-ring-bg"/><circle cx="40" cy="40" r="${R}" class="pf-ring-fg" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - pct / 100)}"/><text x="40" y="46" text-anchor="middle">${pct}%</text></svg>
-        <div><h3>${c.icon} ${esc(c.name)}</h3><p>${enrolled ? `${done} of ${c.L.length} lessons complete${when}` : "Not enrolled yet"}</p></div>
+        <div><h3>${esc(c.icon)} ${esc(c.name)}</h3><p>${enrolled ? `${done} of ${c.L.length} lessons complete${when}` : "Not enrolled yet"}</p></div>
       </div>
       <ol class="pf-stops" aria-label="Module progress">${stops}</ol>
       ${finished ? `<a class="btn yellow" href="certificate.html#${c.slug}">🎓 View certificate</a>` : ""}
-      <a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>
+      ${c.archived ? "<span>Archived</span>" : `<a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>`}
     </article>`;
   }).join("");
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".pf-ring-fg").forEach(c => { c.style.strokeDashoffset = c.dataset.to; }), 60));

@@ -1,6 +1,7 @@
 @import url("account.css");
 @import url("brand.css");
 @import url("mobile-nav.css");
+@import url("site-content.css");
 :root{--bg:#f5f3ee;--surface:#fff;--ink:#23232b;--muted:#6a6a75;--yellow:#f9a912;--orange:#f47b20;--pink:#ec2a5c;--green:#2fb457;--red:#e5384f;--line:#23232b;--lesson-edge:color-mix(in srgb,var(--ink) 25%,transparent);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#24221f;--surface:#2f2c28;--ink:#f6f2ea;--muted:#b9b4aa;--line:#f6f2ea}}
 :root[data-theme="dark"]{--bg:#24221f;--surface:#2f2c28;--ink:#f6f2ea;--muted:#b9b4aa;--line:#f6f2ea}
@@ -203,9 +204,7 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
   .learn-nav-row{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-inline:clamp(20px,5vw,64px);padding-top:28px}
   .learn-nav-row .right{display:flex;align-items:center;gap:10px}
   .learn-nav-row .user-shortcut{display:grid}
-  .learn-nav-row .links:not(.open){display:none}
-  .learn-nav-row .links.open .side-link{justify-content:flex-start;gap:8px}
-  .links.open .side-link::after{margin-left:auto}
+  .learn-nav-row .links{display:none}
 }
 @media (min-width:1100px){
   .learn-shell{display:grid;grid-template-columns:230px minmax(0,1fr) 330px;gap:clamp(20px,3vw,48px);max-width:1440px;margin:0 auto;padding:0 clamp(16px,2vw,32px)}
