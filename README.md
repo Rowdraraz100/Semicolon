@@ -201,7 +201,7 @@ flowchart TD
 | 🔒 → ✓ | Finishing a stop unlocks the next one on the path |
 | 🔥 | Your streak and XP show in the top bar |
 | 🎓 | Finish all modules in a course for **+100 bonus XP** and a dated certificate with a direct A4 landscape PDF download |
-| ☁️ | Lessons are for members: sign in, enroll, then practise. Progress is saved to your account (Firebase Realtime Database) and follows you to any device |
+| ☁️ | Anyone can browse programs and preview course modules. Sign in to enroll and practise. Progress is saved to your account (Firebase Realtime Database) and follows you to any device |
 | 👤 | Your **profile** shows your level, streaks, course progress, 10 badges and a 20-week activity heatmap |
 
 ---
@@ -273,7 +273,7 @@ Semicolon/
 ├── ✉️  contact.html            Get started / contact
 ├── 🔐 login.html              Sign in with Google, Facebook or GitHub
 ├── ⚙️  admin.html              Manage courses, site copy, and roles (admins only)
-├── 🐍 learn.html              Lessons (members only: enroll, then practice)
+├── 🐍 learn.html              Public course previews; enroll and practise after signing in
 ├── 🧪 lab.html                The Lab: Bug Hunter, Reverse Learning, Daily Mystery, Bug Sprint
 ├── 👤 profile.html            Level, stats, courses, badges, activity (members only)
 │
@@ -318,7 +318,8 @@ Semicolon/
 flowchart LR
     CAT[("📦 data/catalog.js")] --> HOME["pages/home.js"] --> H["🏠 index.html"]
     CAT --> PRG["pages/programs.js"] --> P["🗺️ programs.html"]
-    G["core/guard.js<br/>members only"] --> L["🐍 learn.html"] & PF["👤 profile.html"]
+    G["core/guard.js<br/>account access"] --> PF["👤 profile.html"]
+    L["🐍 learn.html<br/>public preview; member lessons"]
     LRN["pages/learn.js<br/>lesson engine"] --> L
     LRN <--> LS[("💾 localStorage")]
     LS <--> SYNC["core/sync.js"] <--> DB[("☁️ Realtime Database<br/>users/{uid}")]
