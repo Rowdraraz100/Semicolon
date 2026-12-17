@@ -128,8 +128,10 @@
       <label>Content title<input name="title" required maxlength="140" placeholder="e.g. The 7 Habits of Highly Effective People"></label>
       <div class="admin-filters"><label>Content type<select name="type"><option value="book">Book</option><option value="course">Course</option><option value="program">Custom Learning Program</option></select></label><label>Author / Instructor<input name="author" maxlength="120"></label></div>
       <label>Short description<textarea name="description" rows="3" maxlength="500" required></textarea></label>
-      <label>Cover image URL<input name="cover" type="url" maxlength="2048" placeholder="https://…"></label>
-      <label>Book summary video URL (under 20 minutes)<input name="summaryVideo" type="url" maxlength="2048" placeholder="https://…"></label>
+      <label>Cover image URL<input name="cover" type="text" maxlength="3000000" placeholder="Paste an image URL, or upload below"></label>
+      <label>Or upload a cover image<input name="coverFile" type="file" accept="image/*"></label>
+      <label>Book summary video URL (under 20 minutes)<input name="summaryVideo" type="text" maxlength="3000000" placeholder="Paste a YouTube or hosted video URL"></label>
+      <label>Or upload a summary video<input name="summaryVideoFile" type="file" accept="video/*"></label>
       <label>Learning objectives<textarea name="objectives" rows="4" placeholder="One objective per line"></textarea></label>
       <div class="admin-filters"><label>Estimated duration<input name="duration" maxlength="80" placeholder="e.g. 3 hours"></label><label>Category<input name="category" maxlength="80" placeholder="e.g. Personal growth"></label></div>
       <label>Difficulty level<select name="difficulty"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>All levels</option></select></label>
