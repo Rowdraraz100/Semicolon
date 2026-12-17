@@ -9,7 +9,7 @@ import { withSiteFallback } from "../core/site-data.js";
 import { currentAccess, onAccessChanged, signInPage } from "../core/access.js";
 import "../core/auth.js";
 import { learningCourses, lessonArticle, readCourses } from "../data/site-courses.js";
-import { renderArticle } from "../core/article.js";
+import { decodeArticle, renderArticle } from "../core/article.js";
 
 const BOT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
@@ -30,7 +30,7 @@ function lessonText(text) {
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // ---- Courses ----
-const WORLD_ICONS = { technology: "code", "soft-skills": "talk", "basic-skills": "compass", subjects: "book" };
+const WORLD_ICONS = { technology: "code", "soft-skills": "talk", "basic-skills": "compass", subjects: "book", "book-club": "book" };
 const COURSE_ICONS = {
   beginner: "snake", advanced: "snake", "web-development": "code", "ai-explorer": "robot",
   "machine-learning": "chart", "deep-learning": "robot", "generative-ai": "spark",
@@ -334,6 +334,30 @@ function render() {
   $("heroIco").innerHTML = courseIcon(c);
   $("ct").textContent = c.name;
   $("cd").textContent = c.blurb;
+  const summaryVideo = c.summaryVideo;
+  let videoBox = $("bookSummaryVideo");
+  if (!videoBox) {
+    videoBox = document.createElement("div");
+    videoBox.id = "bookSummaryVideo";
+    videoBox.className = "book-summary-video";
+    $("hero").after(videoBox);
+  }
+  videoBox.hidden = !summaryVideo;
+  videoBox.replaceChildren();
+  if (summaryVideo) {
+    let url; try { url = new URL(summaryVideo); } catch { url = new URL("https://example.com"); }
+    const frameUrl = url.hostname === "youtu.be" && url.pathname.length > 1 ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(url.pathname.slice(1))}`
+      : ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname) && url.searchParams.get("v") ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(url.searchParams.get("v"))}`
+      : ["vimeo.com", "www.vimeo.com"].includes(url.hostname) && /^\/(\d+)$/.test(url.pathname) ? `https://player.vimeo.com/video/${url.pathname.slice(1)}` : "";
+    const title = document.createElement("h2"); title.textContent = "The book in under 20 minutes";
+    videoBox.append(title);
+    if (frameUrl) {
+      const frame = document.createElement("iframe"); frame.src = frameUrl; frame.title = "Book summary video"; frame.loading = "lazy"; frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"; frame.allowFullscreen = true;
+      videoBox.append(frame);
+    } else {
+      const link = document.createElement("a"); link.href = summaryVideo; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Watch the book summary video"; videoBox.append(link);
+    }
+  }
   const n = doneIn(cur), L = c.L.length;
   const enrolled = isEnrolled(cur);
   $("heroMeter").hidden = !enrolled;
@@ -344,7 +368,8 @@ function render() {
   next.innerHTML = (n ? "Next lesson" : "Start lesson") + icon("next");
   next.onclick = next.hidden ? null : () => open(n);
   if (!enrolled) return enrollView(c);
-  $("path").innerHTML = `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + trophy(c, n >= L);
+  const project = n >= L && (c.projectTitle || c.projectArticle) ? `<section class="book-project"><small>FINAL BOOK PROJECT</small><h2>${esc(c.projectTitle || "Put the ideas into practice")}</h2>${c.projectArticle ? `<div class="prose">${renderArticle(decodeArticle(c.projectArticle) || [])}</div>` : ""}</section>` : "";
+  $("path").innerHTML = `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + project + trophy(c, n >= L);
   $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
 }
 

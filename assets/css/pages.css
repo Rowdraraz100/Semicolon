@@ -394,3 +394,24 @@
 @media (max-width:560px){.af-row{grid-template-columns:1fr}.af-goals{grid-template-columns:1fr 1fr}}
 .login-mode button{white-space:nowrap}
 @media (max-width:420px){.login-mode button{font-size:14px;padding:8px 6px}}
+/* Book club learning extras */
+.cats .cat-book-club{grid-column:1/-1;min-height:310px;padding:clamp(26px,5vw,52px);background:linear-gradient(118deg,#ffe2ed 0%,#f6b6c8 58%,#e9c5ff 100%);animation:book-club-arrive .8s cubic-bezier(.2,.8,.2,1.1) both}
+.cat-book-club .cat-top{margin-bottom:14px}
+.cat-book-club .cat-ico{width:82px;height:82px;font-size:46px;border-radius:24px}
+.cat-book-club .cat-mark{font-size:clamp(180px,26vw,300px);right:2%;bottom:12px;animation:book-float 3.4s ease-in-out infinite}
+.book-club-kicker{display:block;width:max-content;margin:0 0 2px;font:800 12px/1.2 Nunito,sans-serif;letter-spacing:.12em;color:#74344b}
+.cat-book-club h3{font-size:clamp(32px,5.5vw,58px);line-height:1.05;max-width:650px;margin:5px 0 10px}
+.cat-book-club p{font-size:clamp(16px,2vw,19px);max-width:620px}
+.cat-book-club .cat-foot{max-width:620px}
+.cat-book-club .cat-lessons{font-size:0}
+.cat-book-club .cat-lessons::after{content:"Inspiring books";font:700 14px Nunito,sans-serif}
+@keyframes book-club-arrive{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes book-float{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-12px)}}
+.book-summary-video,.book-project{width:min(900px,calc(100% - 32px));margin:24px auto;padding:22px;border:1px solid #e7e2d9;border-radius:20px;background:#fffdf8;box-shadow:0 8px 24px #29231a0b}
+.book-summary-video h2,.book-project h2{margin:0 0 14px;font-family:"Baloo 2",sans-serif}
+.book-summary-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#24221f}
+.book-summary-video a{display:inline-flex;padding:12px 18px;border-radius:999px;background:#f9a912;color:#24221f;font-weight:800}
+.book-project{border-color:#f2d892;background:#fff9e8}
+.book-project>small{display:block;margin-bottom:5px;color:#8a6400;font-weight:800;letter-spacing:.09em}
+@media(max-width:600px){.cats .cat-book-club{min-height:290px}.cat-book-club .cat-mark{font-size:170px;right:-14px;bottom:64px;opacity:.09}.cat-book-club .cat-foot{align-items:flex-start;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.cats .cat-book-club{animation:none}.cat-book-club .cat-mark{animation:none}}

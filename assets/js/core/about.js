@@ -9,7 +9,7 @@ export const PENDING_KEY = "semicolon-about-pending"; // filled in before sign-i
 
 export const AGES = ["Under 13", "13–17", "18–24", "25–34", "35 or older"];
 export const ROLES = [["🎒", "Student"], ["🧑‍🏫", "Teacher"], ["💼", "Working professional"], ["👪", "Parent"], ["✨", "Other"]];
-export const WORLDS = [["technology", "💻", "Technology & Software"], ["soft-skills", "💬", "Soft Skills"], ["basic-skills", "🧰", "Basic Skills"], ["subjects", "📚", "Science & Subjects"]];
+export const WORLDS = [["technology", "💻", "Technology & Software"], ["soft-skills", "💬", "Soft Skills"], ["basic-skills", "🧰", "Basic Skills"], ["subjects", "📚", "Science & Subjects"], ["book-club", "📚", "Book Club"]];
 export const GOALS = [[10, "Casual", "1 lesson most days"], [20, "Regular", "1 new lesson a day"], [40, "Serious", "2 lessons a day"], [60, "Intense", "3 lessons a day"]];
 export const DEFAULT_GOAL = 20;
 

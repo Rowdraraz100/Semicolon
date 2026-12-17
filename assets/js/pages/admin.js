@@ -26,6 +26,7 @@ let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevis
 let labSettings, labRevision;
 let userRecords, userEmails, editingUser, deletingUser;
 const articleReaders = new WeakMap();
+let projectReader;
 const blogEditor = initBlogEditor({ addOptions, button, courses: () => listCourses(records), errorText, message, saveVersion, text });
 
 function text(tag, value, className) {
@@ -171,8 +172,8 @@ $("courseSearch").oninput = drawCourses;
 $("courseStatus").onchange = drawCourses;
 
 function courseRecord(course) {
-  const { name, icon, desc, world, level, archived, curriculum, edits } = course;
-  return { name, icon, desc, world, level, archived, ...(curriculum ? { curriculum } : {}), ...(edits ? { edits } : {}) };
+  const { name, icon, desc, world, level, archived, curriculum, edits, summaryVideo, projectTitle, projectArticle } = course;
+  return { name, icon, desc, world, level, archived, ...(summaryVideo ? { summaryVideo } : {}), ...(projectTitle ? { projectTitle } : {}), ...(projectArticle ? { projectArticle } : {}), ...(curriculum ? { curriculum } : {}), ...(edits ? { edits } : {}) };
 }
 
 function editorField(label, name, max, value, multiline = false) {
@@ -330,11 +331,16 @@ function openCourse(course = null) {
   for (const [key, fallback] of Object.entries({ name: "", icon: "📘", desc: "", world: CATALOG[0].id, level: "Beginner" })) {
     courseForm.elements[key].value = course?.[key] ?? fallback;
   }
+  courseForm.elements.summaryVideo.value = course?.summaryVideo || "";
+  courseForm.elements.projectTitle.value = course?.projectTitle || "";
+  const project = articleEditor(decodeArticle(course?.projectArticle) || [], "Final project or real-life application");
+  projectReader = project.read;
+  $("courseProjectEditor").replaceChildren(project.box);
   modulesBox.replaceChildren();
   $("addModule").hidden = !!course;
   $("curriculumHelp").textContent = course
-    ? "Open a module or lesson to edit it. Published lesson order stays fixed to protect learner progress."
-    : "Add at least one module and a multiple-choice lesson. Finishing the course awards 100 bonus XP and a certificate.";
+    ? "Open a module or lesson to edit it. Add concise lesson articles, images, videos and situational practice questions. Published lesson order stays fixed to protect learner progress."
+    : "Add at least one module and lesson. A book course can include a short summary video, practice after each lesson and a final real-life project. Finishing the course awards 100 bonus XP and a certificate.";
   message("", "courseError");
   if (course?.bundled) {
     const base = window.LESSONS?.find(item => item.key === course.key);
@@ -374,6 +380,13 @@ courseForm.onsubmit = async event => {
     return;
   }
   try {
+    const summaryVideo = courseForm.elements.summaryVideo.value.trim();
+    if (summaryVideo && !/^https:\/\//i.test(summaryVideo)) throw new Error("Use an HTTPS link for the summary video.");
+    const projectArticle = projectReader({ optional: true });
+    if (summaryVideo) value.summaryVideo = summaryVideo;
+    const projectTitle = courseForm.elements.projectTitle.value.trim();
+    if (projectTitle) value.projectTitle = projectTitle;
+    if (projectArticle) value.projectArticle = projectArticle;
     if (courseEdit?.bundled) {
       const edits = readBundledEdits();
       if (edits) value.edits = edits;

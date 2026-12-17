@@ -49,5 +49,10 @@ const CATALOG = [
       ["🧬", "Biology", "Cells, the human body and how living things work.", "Beginner", 26, "bio", "learn.html#biology"],
       ["📖", "English", "Grammar, vocabulary and writing that actually sticks.", "Beginner", 24, "english", "learn.html#english"]
     ]
+  },
+  {
+    id: "book-club", icon: "📚", name: "Book Club", color: "#f6b6c8",
+    blurb: "Read inspiring books through short lessons, practical reflection and real-life projects.",
+    programs: []
   }
 ];

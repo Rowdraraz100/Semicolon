@@ -76,10 +76,12 @@ function courseIndex(records) {
   for (const [key, record] of Object.entries(records || {})) {
     const base = byKey.get(key);
     if (!record || !(base || (key.length <= 49 && CUSTOM_COURSE.test(key)))) continue;
-    const { icon, name, desc, level, world, archived, revision } = record;
+    const { icon, name, desc, level, world, archived, revision, summaryVideo, projectTitle, projectArticle } = record;
     if (!isText(icon, 16) || !isText(name, 100) || !isText(desc, 500) || !isText(level, 60)
       || !CATALOG.some(w => w.id === world) || typeof archived !== "boolean" || !Number.isSafeInteger(revision)) continue;
-    const course = { key, icon, name, desc, level, world, archived, revision, bundled: !!base };
+    const mediaValid = summaryVideo == null || typeof summaryVideo === "string" && summaryVideo.length <= 2048 && /^https:\/\//i.test(summaryVideo);
+    const projectValid = projectTitle == null || typeof projectTitle === "string" && projectTitle.length <= 120;
+    const course = { key, icon, name, desc, level, world, archived, revision, bundled: !!base, ...(mediaValid && summaryVideo ? { summaryVideo } : {}), ...(projectValid && projectTitle ? { projectTitle } : {}), ...(decodeArticle(projectArticle) ? { projectArticle } : {}) };
     const deleted = record.deleted === true && archived && Number.isInteger(record.count) && record.count > 0 && record.count <= 600
       && Number.isInteger(record.moduleCount) && record.moduleCount > 0 && record.moduleCount <= COURSE_LIMITS.modules;
     if (deleted) Object.assign(course, { deleted: true, moduleCount: record.moduleCount });
@@ -148,10 +150,11 @@ export function catBox(s, tag, attrs) {
   const lessons = s.programs.reduce((n, c) => n + c[4], 0);
   const peek = s.programs.slice(0, 4), more = s.programs.length - peek.length;
   const names = s.programs.map(c => c[1]).join(", ");
-  return `<${tag} class="cat" style="--sec:${s.color}" ${attrs} aria-label="${s.name}: ${s.programs.length} programs, ${lessons} lessons">` +
+  const bookClub = s.id === "book-club";
+  return `<${tag} class="cat${bookClub ? " cat-book-club" : ""}" style="--sec:${s.color}" ${attrs} aria-label="${bookClub ? "Book Club. Learn books in a fun way" : `${s.name}: ${s.programs.length} programs, ${lessons} lessons`}">` +
     `<span class="cat-mark" aria-hidden="true">${s.icon}</span>` +
-    `<span class="cat-top"><span class="cat-ico" aria-hidden="true">${s.icon}</span><span class="cat-count">${s.programs.length} programs</span></span>` +
-    `<h3>${s.name}</h3><p>${s.blurb}</p>` +
+    `<span class="cat-top"><span class="cat-ico" aria-hidden="true">${s.icon}</span><span class="cat-count">${bookClub ? "A new way to read" : `${s.programs.length} programs`}</span></span>` +
+    `${bookClub ? `<span class="book-club-kicker">SEMICOLON BOOK CLUB</span><h3>Learn Books in a fun way</h3><p>Short videos, bite-sized chapter lessons, fun practice and real-life projects. Pick up one big idea at a time.</p>` : `<h3>${s.name}</h3><p>${s.blurb}</p>`}` +
     `<span class="cat-peek" title="${escapeMarkup(names)}" aria-hidden="true">${peek.map(c => `<i>${escapeMarkup(c[0])}</i>`).join("")}${more > 0 ? `<i class="more">+${more}</i>` : ""}` +
     `<small>${escapeMarkup(peek.slice(0, 2).map(c => c[1]).join(", "))}${s.programs.length > 2 ? " &amp; more" : ""}</small></span>` +
     `<span class="cat-foot"><span class="cat-lessons"><b>${lessons}</b> bite-sized lessons</span><span class="cat-go">Open <i aria-hidden="true">→</i></span></span></${tag}>`;
