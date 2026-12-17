@@ -26,6 +26,7 @@
   <div class="admin-layout" id="adminWorkspace" hidden>
     <nav class="admin-nav" aria-label="Admin sections">
       <a href="#courses"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Courses</a>
+      <a href="#content-builder"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Content Builder</a>
       <a href="#lab"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#flask"></use></svg>Lab</a>
       <a href="#blog"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Blog</a>
       <a href="#pages"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Site content</a>
@@ -43,6 +44,21 @@
           <label>Status<select id="courseStatus"><option value="all">All courses</option><option value="live">Published</option><option value="archived">Archived</option></select></label>
         </div>
         <ul class="admin-list" id="courseList"></ul>
+      </section>
+
+      <section id="content-builder" class="admin-card content-builder-card" aria-labelledby="contentBuilderHeading" hidden>
+        <header class="admin-section-head"><div><h2 id="contentBuilderHeading">Content Structure Builder</h2><p>Create and organize books, courses, and custom learning programs.</p></div><button class="btn yellow" type="button" id="createLearningContent">Create New Content</button></header>
+        <div class="content-builder-home" id="contentBuilderHome">
+          <div class="admin-filters"><label>Search content<input id="learningContentSearch" type="search" placeholder="Search books, chapters, lessons"></label><label>Status<select id="learningContentStatus"><option value="all">All content</option><option value="draft">Drafts</option><option value="published">Published</option></select></label></div>
+          <ul class="admin-list" id="learningContentList"><li>Loading content…</li></ul>
+        </div>
+        <div class="learning-content-editor" id="learningContentEditor" hidden>
+          <header class="content-editor-top"><div><button class="admin-action" type="button" id="backToContentList">← All content</button><p id="contentSaveStatus" role="status">Draft</p></div><div class="content-editor-actions"><button class="admin-action" type="button" id="reloadLatestLearningContent" hidden>Reload latest</button><button class="admin-action" type="button" id="duplicateLearningContent">Duplicate</button><button class="admin-action" type="button" id="previewLearningContent">Preview</button><button class="btn yellow" type="button" id="publishLearningContent">Publish</button></div></header>
+          <div class="content-editor-layout">
+            <aside class="content-tree-panel"><label>Find a chapter or lesson<input id="contentTreeSearch" type="search" placeholder="Search structure"></label><div id="contentTree" class="content-tree" aria-label="Content structure"></div><div class="content-tree-actions"><button class="admin-action" id="addContentModule" type="button">+ Chapter / Module</button><button class="admin-action" id="addFinalProject" type="button">+ Final Project</button><button class="admin-action" id="addContentLesson" type="button">+ Lesson</button></div></aside>
+            <section class="content-workspace"><div class="content-meta-bar" id="contentMetaSummary"></div><div id="contentNodeEditor" class="content-node-editor"><div class="content-empty-state"><span>✍️</span><h3>Choose a chapter or lesson</h3><p>Your content outline will appear in the left panel.</p></div></div></section>
+          </div>
+        </div>
       </section>
 
       <section id="lab" class="admin-card" aria-labelledby="labHeading" hidden>
@@ -105,6 +121,27 @@
   </div>
 </main>
 
+<dialog class="admin-dialog content-create-dialog" id="createLearningContentDialog" aria-labelledby="createLearningContentTitle">
+  <form id="createLearningContentForm">
+    <header class="admin-section-head"><div><h2 id="createLearningContentTitle">Create New Content</h2><p>Start with the basic information. You can build the full chapter and lesson structure next.</p></div><button type="button" class="admin-action" id="closeCreateLearningContent" aria-label="Close">✕</button></header>
+    <fieldset class="admin-fields">
+      <label>Content title<input name="title" required maxlength="140" placeholder="e.g. The 7 Habits of Highly Effective People"></label>
+      <div class="admin-filters"><label>Content type<select name="type"><option value="book">Book</option><option value="course">Course</option><option value="program">Custom Learning Program</option></select></label><label>Author / Instructor<input name="author" maxlength="120"></label></div>
+      <label>Short description<textarea name="description" rows="3" maxlength="500" required></textarea></label>
+      <label>Cover image URL<input name="cover" type="url" maxlength="2048" placeholder="https://…"></label>
+      <label>Book summary video URL (under 20 minutes)<input name="summaryVideo" type="url" maxlength="2048" placeholder="https://…"></label>
+      <label>Learning objectives<textarea name="objectives" rows="4" placeholder="One objective per line"></textarea></label>
+      <div class="admin-filters"><label>Estimated duration<input name="duration" maxlength="80" placeholder="e.g. 3 hours"></label><label>Category<input name="category" maxlength="80" placeholder="e.g. Personal growth"></label></div>
+      <label>Difficulty level<select name="difficulty"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>All levels</option></select></label>
+    </fieldset>
+    <p class="admin-message" id="createLearningContentError" role="alert" hidden></p>
+    <div class="admin-dialog-actions"><button class="btn yellow" type="submit">Create and build structure</button></div>
+  </form>
+</dialog>
+<dialog class="admin-dialog content-preview-dialog" id="learningContentPreviewDialog" aria-labelledby="learningContentPreviewTitle">
+  <header class="admin-section-head"><h2 id="learningContentPreviewTitle">Learner preview</h2><button class="admin-action" type="button" id="closeLearningContentPreview">Close</button></header>
+  <div id="learningContentPreview" class="student-content-preview"></div>
+</dialog>
 <dialog class="admin-dialog" id="courseDialog" aria-labelledby="courseDialogTitle">
   <form id="courseForm">
     <header class="admin-section-head"><h2 id="courseDialogTitle">Add course</h2><button type="button" class="admin-action" id="closeCourse" aria-label="Close course editor">✕</button></header>

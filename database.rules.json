@@ -170,6 +170,25 @@
           }
         }
       },
+      "learningContents": {
+        "$content": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+          ".validate": "$content.matches(/^[a-z0-9-]{1,80}$/) && newData.hasChildren(['payload', 'revision']) && newData.child('payload').isString() && newData.child('payload').val().length > 0 && newData.child('payload').val().length <= 10000000 && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+          "payload": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10000000" },
+          "revision": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "learningContentIndex": {
+        "$content": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
+          ".validate": "$content.matches(/^[a-z0-9-]{1,80}$/) && newData.hasChildren(['meta', 'revision', 'contentRevision']) && newData.child('meta').isString() && newData.child('meta').val().length > 0 && newData.child('meta').val().length <= 100000 && newData.child('revision').isNumber() && newData.child('contentRevision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
+          "meta": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100000" },
+          "revision": { ".validate": "newData.isNumber()" },
+          "contentRevision": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
       "blogPosts": {
         "$post": {
           ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && newData.exists()",
