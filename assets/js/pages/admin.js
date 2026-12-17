@@ -11,9 +11,10 @@ import { LAB_COPY, LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
 import { initLabEditor } from "./admin-lab.js";
 import { articleEditor } from "./article-editor.js";
 import { initBlogEditor } from "./admin-blog.js";
+import { initContentBuilder } from "./admin-content-builder.js";
 
 const $ = id => document.getElementById(id);
-const { db, ref, onValue, runTransaction, update, serverTimestamp } = await siteDatabase();
+const { db, ref, onValue, runTransaction, update, get, serverTimestamp } = await siteDatabase();
 const coursePath = "siteContent/courses";
 const courseForm = $("courseForm"), courseDialog = $("courseDialog"), modulesBox = $("courseModules");
 const archiveDialog = $("archiveDialog");
@@ -25,6 +26,7 @@ let user, role, subscriptions = [], accessCheck = 0;
 let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
 let labSettings, labRevision;
 let userRecords, userEmails, editingUser, deletingUser;
+const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, role: () => role });
 const articleReaders = new WeakMap();
 let projectReader;
 const blogEditor = initBlogEditor({ addOptions, button, courses: () => listCourses(records), errorText, message, saveVersion, text });
@@ -69,7 +71,7 @@ async function saveVersion(path, value, revision) {
 }
 
 function showPanel() {
-  const panels = ["courses", "lab", "blog", "pages", "users"];
+  const panels = ["courses", "content-builder", "lab", "blog", "pages", "users"];
   const hash = location.hash.slice(1);
   const active = panels.includes(hash) ? hash : "courses";
   for (const id of panels) {
@@ -718,6 +720,7 @@ $("confirmDeleteUser").onclick = async () => {
 };
 
 function disconnectWorkspace() {
+  contentBuilder.stop();
   subscriptions.forEach(stop => stop());
   subscriptions = [];
   labEditor.reset();
@@ -748,6 +751,7 @@ function openWorkspace(access) {
   $("adminWorkspace").hidden = false;
   $("adminIdentity").textContent = user.email || user.displayName || "Signed-in account";
   $("adminRole").textContent = "Admin";
+  contentBuilder.start();
 
   const listen = (path, receive, onError) => subscriptions.push(onValue(ref(db, path), snap => {
     if (canManageSite(role)) receive(snap.val());
@@ -782,7 +786,7 @@ function openWorkspace(access) {
 }
 
 async function leaveAdmin() {
-  try { await signOut(auth); }
+  try { await contentBuilder.flush(); await signOut(auth); }
   catch (error) {
     if (canManageSite(role)) message(errorText(error));
     else $("adminGateMessage").textContent = errorText(error);

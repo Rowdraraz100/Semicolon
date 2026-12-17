@@ -1,0 +1,408 @@
+const $ = id => document.getElementById(id);
+const safeText = value => String(value ?? "").replace(/[&<>\"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+const uid = prefix => `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
+const slug = value => value.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 45) || "learning-content";
+const labels = { book: "Book", course: "Course", program: "Custom Learning Program" };
+const templateSections = ["Lesson Introduction", "What You Will Learn", "Main Explanation", "Important Concepts", "Examples and Illustrations", "Real-Life Situations", "Key Takeaways", "Practice Activity", "Situation-Based Quiz", "Lesson Summary"];
+const blockTypes = ["heading", "subheading", "paragraph", "bullet", "numbered", "quote", "highlight", "table", "image", "video", "audio", "pdf", "code", "link", "callout", "practice", "quiz"];
+const blockLabel = { heading: "Main heading", subheading: "Subheading", paragraph: "Paragraph", bullet: "Bullet points", numbered: "Numbered list", quote: "Quote", highlight: "Highlighted text", table: "Table", image: "Image", video: "Video", audio: "Audio", pdf: "PDF resource", code: "Code block", link: "Link", callout: "Callout box", practice: "Practice activity", quiz: "Situation-based quiz" };
+const emptyContent = meta => ({ ...meta, status: "draft", nodes: [], intro: null, updatedAt: Date.now() });
+const makeModule = (title = "New chapter / module") => ({ id: uid("chapter"), type: "module", title, collapsed: false, lessons: [] });
+const makeLesson = (title = "New lesson") => ({ id: uid("lesson"), type: "lesson", title, blocks: [], practice: null, quiz: null });
+const newBlock = type => ({ id: uid("block"), type, text: type === "heading" ? "New heading" : "", url: "", items: type === "quiz" ? ["", "", ""] : [], correct: 0, explanation: "", points: 1, instructions: "", application: "", submission: "Written response" });
+
+export function initContentBuilder({ db, ref, onValue, runTransaction, get, role }) {
+  const root = "siteContent/learningContents", indexRoot = "siteContent/learningContentIndex";
+  const createDialog = $("createLearningContentDialog"), createForm = $("createLearningContentForm"), previewDialog = $("learningContentPreviewDialog");
+  let records = {}, active = null, selected = null, dirty = false, saving = false, timer = 0, stop = null, generation = 0, editingMeta = false, saveWaiters = [];
+  const list = $("learningContentList"), editor = $("learningContentEditor"), home = $("contentBuilderHome");
+  const error = message => { const el = $("createLearningContentError"); el.textContent = message || ""; el.hidden = !message; };
+  const status = value => { $("contentSaveStatus").textContent = value; };
+  const findNode = id => active?.nodes.find(node => node.id === id) || active?.nodes.flatMap(node => node.lessons || []).find(node => node.id === id);
+  const moduleForLesson = id => active?.nodes.find(node => node.lessons?.some(lesson => lesson.id === id));
+  const setDirty = () => {
+    if (!active) return;
+    dirty = true; generation++; active.updatedAt = Date.now(); status("Unsaved changes · saving…");
+    clearTimeout(timer); timer = setTimeout(() => void save(), 850);
+  };
+  async function save() {
+    if (!active || !dirty || role() !== "admin") return;
+    if (saving) return new Promise(resolve => saveWaiters.push(resolve));
+    saving = true; const savedGeneration = generation; const snapshot = JSON.stringify(active), savingId = active.id;
+    const record = records[savingId], expected = active?.revision || 0; let failed = false;
+    try {
+      const result = await runTransaction(ref(db, `${root}/${savingId}`), current => {
+        if ((current?.revision || 0) !== expected) return;
+        return { payload: snapshot, revision: expected + 1 };
+      }, { applyLocally: false });
+      if (!result.committed) throw new Error("Another admin updated this content. Reload it before continuing.");
+      const revision = result.snapshot.val().revision;
+      const next = indexRecord(active?.id === savingId ? active : JSON.parse(snapshot), revision);
+      if (active?.id === savingId) active.revision = revision;
+      const indexRevision = record?.revision || 0;
+      const indexSave = await runTransaction(ref(db, `${indexRoot}/${savingId}`), current => {
+        if ((current?.revision || 0) !== indexRevision) return;
+        return { ...next, revision: indexRevision + 1 };
+      }, { applyLocally: false });
+      if (!indexSave.committed) throw new Error("The content list changed while saving. Wait for it to refresh, then save again.");
+      records[savingId] = indexSave.snapshot.val();
+      if (active?.id === savingId) {
+        dirty = generation !== savedGeneration;
+        status(dirty ? "Changes pending…" : `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${active.status}`);
+      }
+      drawList();
+    } catch (failure) {
+      failed = true; dirty = true; status(`Save failed · ${failure.message}`);
+      $("reloadLatestLearningContent").hidden = !/another admin|changed while saving|list changed/i.test(failure.message);
+    } finally {
+      saving = false;
+      if (!failed && dirty) { clearTimeout(timer); timer = setTimeout(() => void save(), 300); }
+      else { const waiters = saveWaiters.splice(0); waiters.forEach(resolve => resolve(!failed && !dirty)); }
+    }
+    return !failed && !dirty;
+  }
+
+  function drawList() {
+    const query = $("learningContentSearch").value.trim().toLowerCase(), filter = $("learningContentStatus").value;
+    const matches = Object.entries(records).map(([id, record]) => { try { return [id, record, JSON.parse(record.meta)]; } catch { return null; } }).filter(Boolean)
+      .filter(([, , item]) => (filter === "all" || item.status === filter) && (!query || `${item.title} ${item.author} ${item.description} ${item.category} ${item.outline || ""}`.toLowerCase().includes(query)))
+      .sort((a, b) => (b[2].updatedAt || 0) - (a[2].updatedAt || 0));
+    list.replaceChildren();
+    if (!matches.length) { const row = document.createElement("li"); row.textContent = query ? "No content matches your search." : "No learning content yet. Create your first book, course, or program."; list.append(row); return; }
+    for (const [id, record, item] of matches) {
+      const row = document.createElement("li"), info = document.createElement("div"), actions = document.createElement("div");
+      info.className = "admin-user-info"; actions.className = "admin-row-actions";
+      const title = document.createElement("strong"), detail = document.createElement("small"); title.textContent = item.title; detail.className = "admin-status";
+      detail.textContent = `${labels[item.type] || item.type} · ${item.status} · ${item.moduleCount || 0} chapters · ${record.revision || 0} saves`;
+      info.append(title, detail);
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "admin-action"; edit.textContent = "Open builder"; edit.onclick = () => void openContent(id, record);
+      const copy = document.createElement("button"); copy.type = "button"; copy.className = "admin-action"; copy.textContent = "Duplicate"; copy.onclick = () => duplicateRecord(item);
+      actions.append(edit, copy); row.append(info, actions); list.append(row);
+    }
+  }
+  let openRequest = 0;
+  async function openContent(id, record) {
+    if (dirty && active?.id !== id) { void save().then(saved => { if (saved && records[id]) void openContent(id, records[id]); }); return; }
+    const request = ++openRequest; status("Loading content…");
+    let body;
+    try { body = (await get(ref(db, `${root}/${id}`))).val(); } catch { status("Could not load content. Check your connection."); return; }
+    if (request !== openRequest || !body?.payload) return;
+    try { active = JSON.parse(body.payload); } catch { status("This saved content could not be opened."); return; }
+    if ((body.revision || 0) !== (record?.contentRevision || 0)) {
+      const updated = indexRecord(active, body.revision || 0), expectedIndex = record?.revision || 0;
+      const synced = await runTransaction(ref(db, `${indexRoot}/${id}`), current => (current?.revision || 0) === expectedIndex ? { ...updated, revision: expectedIndex + 1 } : undefined, { applyLocally: false });
+      if (synced.committed) records[id] = synced.snapshot.val();
+    }
+    active.id = id; active.revision = body.revision || 0; selected = null; dirty = false; generation++;
+    $("reloadLatestLearningContent").hidden = true;
+    home.hidden = true; editor.hidden = false; drawTree(); drawMeta(); drawNode(); status(`${active.status === "published" ? "Published" : "Draft"} · Saved`);
+    $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish";
+  }
+  function indexRecord(item, revision) {
+    const outline = (item.nodes || []).flatMap(module => [module.title, ...(module.lessons || []).map(lesson => lesson.title)]).join(" ").slice(0, 90000);
+    const meta = { id: item.id, title: item.title, type: item.type, author: item.author, description: item.description, status: item.status, category: item.category, difficulty: item.difficulty, updatedAt: item.updatedAt || Date.now(), outline, moduleCount: (item.nodes || []).length, lessonCount: (item.nodes || []).reduce((sum, module) => sum + (module.lessons || []).length, 0) };
+    return { meta: JSON.stringify(meta), revision, contentRevision: revision };
+  }
+  function drawMeta() {
+    if (!active) return;
+    const summary = $("contentMetaSummary"); summary.replaceChildren();
+    const title = document.createElement("strong"); title.textContent = active.title;
+    const words = wordCount(active), duration = Math.max(1, Math.ceil(words / 200));
+    const info = document.createElement("span"); info.textContent = `${labels[active.type]} · ${active.difficulty || "All levels"} · ${words} words · ${duration} min reading time`;
+    const objectives = Array.isArray(active.objectives) ? active.objectives : [];
+    summary.append(title, info);
+    const editMeta = document.createElement("button"); editMeta.type = "button"; editMeta.className = "admin-action"; editMeta.textContent = "Edit content details"; editMeta.onclick = editMetadata;
+    summary.append(editMeta);
+    if (active.cover) { const img = document.createElement("img"); img.src = active.cover; img.alt = `${active.title} cover`; img.loading = "lazy"; img.onerror = () => img.remove(); summary.append(img); }
+    if (objectives.length) { const line = document.createElement("small"); line.textContent = `${objectives.length} learning objectives`; summary.append(line); }
+  }
+  function wordCount(item) {
+    const text = [item.title, item.description, ...(item.objectives || []), ...(item.nodes || []).flatMap(n => [n.title, n.overview || "", ...(n.lessons || []).flatMap(l => [l.title, ...(l.blocks || []).flatMap(b => [b.text, b.url, b.instructions, b.application, b.explanation, ...(b.items || [])]), ...(l.practice ? Object.values(l.practice) : []), ...(l.quiz ? Object.values(l.quiz).flat() : [])])])].join(" ").replace(/<[^>]*>/g, " ");
+    return (text.match(/[\p{L}\p{N}]+/gu) || []).length;
+  }
+  function editMetadata() {
+    editingMeta = true; fillMetaForm(active); $("createLearningContentTitle").textContent = "Edit content details";
+    createForm.querySelector('[type="submit"]').textContent = "Save details"; error(""); createDialog.showModal();
+  }
+  function fillMetaForm(item = null) {
+    for (const key of ["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"]) createForm.elements[key].value = item?.[key] || (key === "type" ? "book" : key === "difficulty" ? "Beginner" : "");
+    createForm.elements.objectives.value = (item?.objectives || []).join("\n");
+  }
+  function drawTree() {
+    const tree = $("contentTree"), query = $("contentTreeSearch").value.trim().toLowerCase(); tree.replaceChildren();
+    if (!active) return;
+    active.nodes.forEach((module, moduleIndex) => {
+      const matching = !query || module.title.toLowerCase().includes(query) || module.lessons.some(lesson => lesson.title.toLowerCase().includes(query));
+      if (!matching) return;
+      const group = document.createElement("section"); group.className = "tree-module";
+      const row = document.createElement("div"); row.className = `tree-row tree-module-row${selected === module.id ? " selected" : ""}`; row.draggable = true; row.dataset.nodeId = module.id;
+      const collapse = treeButton(module.collapsed ? "▸" : "▾", "Collapse or expand", () => { module.collapsed = !module.collapsed; drawTree(); setDirty(); });
+      const pick = treeButton(module.title, "Edit chapter or module", () => { selected = module.id; drawTree(); drawNode(); }); pick.classList.add("tree-title");
+      const order = treeButton("↕", "Move chapter", () => moveModulePrompt(module.id));
+      const menu = nodeMenu(module, null); row.append(collapse, pick, order, menu); bindDrag(row, module, null); group.append(row);
+      if (!module.collapsed) module.lessons.forEach((lesson, lessonIndex) => {
+        if (query && !lesson.title.toLowerCase().includes(query) && !module.title.toLowerCase().includes(query)) return;
+        const lessonRow = document.createElement("div"); lessonRow.className = `tree-row tree-lesson-row${selected === lesson.id ? " selected" : ""}`; lessonRow.draggable = true; lessonRow.dataset.nodeId = lesson.id;
+        const indent = document.createElement("span"); indent.className = "tree-indent"; indent.textContent = "└";
+        const pickLesson = treeButton(lesson.title, "Edit lesson", () => { selected = lesson.id; drawTree(); drawNode(); }); pickLesson.classList.add("tree-title");
+        const orderLesson = treeButton("↕", "Move lesson", () => moveLessonPrompt(lesson.id));
+        lessonRow.append(indent, pickLesson, orderLesson, nodeMenu(lesson, module.id)); bindDrag(lessonRow, lesson, module.id); group.append(lessonRow);
+      });
+      tree.append(group);
+    });
+    if (!tree.children.length) { const empty = document.createElement("p"); empty.className = "admin-muted"; empty.textContent = "No matching chapters or lessons."; tree.append(empty); }
+  }
+  function treeButton(label, title, action) { const button = document.createElement("button"); button.type = "button"; button.className = "tree-button"; button.textContent = label; button.title = title; button.onclick = action; return button; }
+  function nodeMenu(node, parentId) {
+    const wrap = document.createElement("details"); wrap.className = "tree-menu"; const summary = document.createElement("summary"); summary.textContent = "•••"; summary.title = "Node actions";
+    const actions = document.createElement("div"); actions.className = "tree-menu-items";
+    for (const [label, action] of [["Rename", () => renameNode(node)], ["Duplicate", () => duplicateNode(node, parentId)], ["Delete", () => deleteNode(node.id, parentId)]]) actions.append(treeButton(label, label, action));
+    wrap.append(summary, actions); return wrap;
+  }
+  function renameNode(node) { const value = prompt("Name", node.title); if (value?.trim()) { node.title = value.trim(); setDirty(); drawTree(); drawNode(); } }
+  function duplicateNode(node, parentId) {
+    const copy = structuredClone(node); copy.id = uid(node.type); copy.title += " (copy)";
+    if (copy.lessons) copy.lessons = copy.lessons.map(lesson => ({ ...lesson, id: uid("lesson"), blocks: lesson.blocks.map(block => ({ ...block, id: uid("block") })) }));
+    if (parentId) { const parent = findNode(parentId); parent.lessons.splice(parent.lessons.findIndex(item => item.id === node.id) + 1, 0, copy); }
+    else active.nodes.splice(active.nodes.findIndex(item => item.id === node.id) + 1, 0, copy);
+    selected = copy.id; setDirty(); drawTree(); drawNode();
+  }
+  function deleteNode(id, parentId) {
+    const node = findNode(id); if (!node || !confirm(`Delete “${node.title}” and its content?`)) return;
+    const parent = parentId ? findNode(parentId) : null, items = parent ? parent.lessons : active.nodes;
+    items.splice(items.findIndex(item => item.id === id), 1); if (selected === id) selected = null;
+    setDirty(); drawTree(); drawNode();
+  }
+  function moveModulePrompt(id) { const node = findNode(id); const target = prompt(`Move “${node.title}” to position 1–${active.nodes.length}`, String(active.nodes.indexOf(node) + 1)); if (target === null) return; reorder(active.nodes, id, Number(target) - 1); }
+  function moveLessonPrompt(id) { const parent = moduleForLesson(id); const targetModule = prompt("Move lesson to a chapter or module. Enter its number.\n" + active.nodes.map((item, index) => `${index + 1}. ${item.title}`).join("\n"), String(active.nodes.indexOf(parent) + 1)); if (targetModule === null) return; const destination = active.nodes[Number(targetModule) - 1]; if (!destination) return; const lesson = parent.lessons.find(item => item.id === id); parent.lessons.splice(parent.lessons.indexOf(lesson), 1); destination.lessons.push(lesson); setDirty(); drawTree(); }
+  function reorder(items, id, position) { const from = items.findIndex(item => item.id === id); if (from < 0) return; const [item] = items.splice(from, 1); items.splice(Math.max(0, Math.min(items.length, position)), 0, item); setDirty(); drawTree(); }
+  function bindDrag(row, node, parentId) {
+    row.addEventListener("dragstart", event => { event.dataTransfer.setData("text/plain", JSON.stringify({ id: node.id, parentId })); event.dataTransfer.effectAllowed = "move"; row.classList.add("dragging"); });
+    row.addEventListener("dragend", () => row.classList.remove("dragging"));
+    row.addEventListener("dragover", event => { event.preventDefault(); row.classList.add("drop-target"); });
+    row.addEventListener("dragleave", () => row.classList.remove("drop-target"));
+    row.addEventListener("drop", event => {
+      event.preventDefault(); row.classList.remove("drop-target"); let source;
+      try { source = JSON.parse(event.dataTransfer.getData("text/plain")); } catch { return; }
+      if (source.id === node.id) return;
+      const moving = findNode(source.id); if (!moving) return;
+      if (moving.type === "module" && node.type === "module") { const from = active.nodes.indexOf(moving), destination = active.nodes.indexOf(node); reorder(active.nodes, moving.id, destination - (from < destination ? 1 : 0)); }
+      else if (moving.type === "lesson" && node.type === "lesson") {
+        const oldParent = moduleForLesson(moving.id), destination = moduleForLesson(node.id); oldParent.lessons.splice(oldParent.lessons.indexOf(moving), 1); destination.lessons.splice(destination.lessons.indexOf(node), 0, moving); setDirty(); drawTree();
+      } else if (moving.type === "lesson" && node.type === "module") {
+        const oldParent = moduleForLesson(moving.id); if (oldParent.id === node.id) return; oldParent.lessons.splice(oldParent.lessons.indexOf(moving), 1); node.lessons.push(moving); node.collapsed = false; setDirty(); drawTree();
+      }
+    });
+  }
+  function addModule() { const node = makeModule(); active.nodes.push(node); selected = node.id; setDirty(); drawTree(); drawNode(); }
+  function addLesson() {
+    let parent = selected ? (findNode(selected)?.type === "module" ? findNode(selected) : moduleForLesson(selected)) : active.nodes.at(-1);
+    if (!parent || parent.type !== "module") { parent = active.nodes.at(-1); }
+    if (!parent) { parent = makeModule(); active.nodes.push(parent); }
+    const lesson = makeLesson(); parent.lessons.push(lesson); parent.collapsed = false; selected = lesson.id; setDirty(); drawTree(); drawNode();
+  }
+  function drawNode() {
+    const panel = $("contentNodeEditor"); panel.replaceChildren(); const node = selected ? findNode(selected) : null;
+    if (!node) { const empty = document.createElement("div"); empty.className = "content-empty-state"; empty.innerHTML = "<span>✍️</span><h3>Choose a chapter or lesson</h3><p>Your content outline will appear in the left panel.</p>"; panel.append(empty); return; }
+    const name = document.createElement("input"); name.className = "content-node-title"; name.value = node.title; name.setAttribute("aria-label", "Title"); name.oninput = () => { node.title = name.value; setDirty(); drawTree(); };
+    const heading = document.createElement("div"); heading.className = "content-node-heading"; heading.append(name);
+    const deleteButton = treeButton("Delete", "Delete selected node", () => deleteNode(node.id, node.type === "lesson" ? moduleForLesson(node.id).id : null)); heading.append(deleteButton); panel.append(heading);
+    if (node.type === "module") {
+      const note = document.createElement("p"); note.className = "admin-muted"; note.textContent = "Chapter or module. Add lessons from the left panel or write an introductory overview here."; panel.append(note);
+      const overview = editorBlockInput(node, "overview", "Chapter overview", true); panel.append(overview);
+      const add = document.createElement("button"); add.type = "button"; add.className = "btn yellow"; add.textContent = "+ Add lesson to this chapter"; add.onclick = () => addLesson(); panel.append(add); return;
+    }
+    renderLessonEditor(node, panel);
+  }
+  function editorBlockInput(node, key, label, multiline) {
+    const wrap = document.createElement("label"); wrap.className = "content-field"; wrap.textContent = label;
+    const field = document.createElement(multiline ? "textarea" : "input"); field.value = node[key] || ""; field.rows = 5; field.oninput = () => { node[key] = field.value; setDirty(); }; wrap.append(field); return wrap;
+  }
+  function renderLessonEditor(lesson, panel) {
+    const help = document.createElement("p"); help.className = "admin-muted"; help.textContent = "Add and rearrange blocks. Use the lesson template if you want a ready-made teaching flow."; panel.append(help);
+    const controls = document.createElement("div"); controls.className = "block-toolbar";
+    const selector = document.createElement("select"); selector.setAttribute("aria-label", "Content block type"); blockTypes.forEach(type => selector.add(new Option(blockLabel[type], type)));
+    const insert = document.createElement("button"); insert.type = "button"; insert.className = "admin-action"; insert.textContent = "Insert block"; insert.onclick = () => { lesson.blocks.push(newBlock(selector.value)); setDirty(); drawNode(); };
+    const template = document.createElement("button"); template.type = "button"; template.className = "admin-action"; template.textContent = "Insert lesson template"; template.onclick = () => {
+      if (lesson.blocks.length && !confirm("Add the lesson template after the current blocks?")) return;
+      for (const title of templateSections) lesson.blocks.push({ ...newBlock("heading"), text: title }, newBlock("paragraph")); setDirty(); drawNode();
+    };
+    controls.append(selector, insert, template); panel.append(controls);
+    const blocks = document.createElement("div"); blocks.className = "content-block-list";
+    lesson.blocks.forEach((block, index) => blocks.append(renderBlock(block, lesson, index)));
+    panel.append(blocks);
+    const sectionActions = document.createElement("div"); sectionActions.className = "optional-practice-actions";
+    for (const [label, kind] of [["+ Practice activity", "practice"], ["+ Situation quiz", "quiz"]]) {
+      const button = document.createElement("button"); button.type = "button"; button.className = "admin-action"; button.textContent = label;
+      button.onclick = () => { if (!lesson[kind]) lesson[kind] = kind === "practice" ? { title: "Practice", instructions: "", application: "", submission: "Written response" } : { question: "", options: ["", "", ""], correct: 0, explanation: "", points: 1 }; setDirty(); drawNode(); };
+      sectionActions.append(button);
+    }
+    panel.append(sectionActions);
+    if (lesson.practice) panel.append(renderPractice(lesson));
+    if (lesson.quiz) panel.append(renderQuiz(lesson));
+  }
+  function renderBlock(block, lesson, index) {
+    const card = document.createElement("article"); card.className = "content-block"; card.draggable = true; card.dataset.blockId = block.id;
+    card.addEventListener("dragstart", e => { e.dataTransfer.setData("text/plain", JSON.stringify({ block: block.id, lesson: lesson.id })); });
+    card.addEventListener("dragover", e => { if (e.dataTransfer.types.includes("text/plain")) { e.preventDefault(); card.classList.add("drop-target"); } });
+    card.addEventListener("dragleave", () => card.classList.remove("drop-target"));
+    card.addEventListener("drop", e => { let item; try { item = JSON.parse(e.dataTransfer.getData("text/plain")); } catch { return; } if (!item.block || item.lesson !== lesson.id) return; e.preventDefault(); const from = lesson.blocks.findIndex(b => b.id === item.block); const [moved] = lesson.blocks.splice(from, 1); lesson.blocks.splice(lesson.blocks.findIndex(b => b.id === block.id), 0, moved); setDirty(); drawNode(); });
+    const head = document.createElement("header"), kind = document.createElement("strong"); head.className = "content-block-head"; kind.textContent = `${index + 1}. ${blockLabel[block.type]}`;
+    const up = treeButton("↑", "Move block up", () => moveBlock(lesson, index, -1)); const down = treeButton("↓", "Move block down", () => moveBlock(lesson, index, 1)); const remove = treeButton("Remove", "Remove block", () => { lesson.blocks.splice(index, 1); setDirty(); drawNode(); });
+    head.append(kind, up, down, remove); card.append(head);
+    if (["practice", "quiz"].includes(block.type)) { card.append(block.type === "quiz" ? renderQuizBlock(block) : renderPracticeBlock(block)); return card; }
+    if (["image", "video", "audio", "pdf", "link"].includes(block.type)) {
+      const url = document.createElement("input"); url.placeholder = "https:// media URL"; url.value = block.url || ""; url.oninput = () => { block.url = url.value.trim(); setDirty(); updateMediaPreview(card, block); }; card.append(url);
+      const caption = document.createElement("input"); caption.placeholder = "Caption or accessible description"; caption.value = block.text || ""; caption.oninput = () => { block.text = caption.value; setDirty(); }; card.append(caption);
+      if (block.type !== "link") {
+        const file = document.createElement("input"); file.type = "file"; file.accept = ({ image: "image/*", video: "video/*", audio: "audio/*", pdf: "application/pdf" })[block.type]; file.setAttribute("aria-label", `Upload ${blockLabel[block.type]}`); file.className = "content-media-upload";
+        file.onchange = async () => {
+          const selectedFile = file.files?.[0]; if (!selectedFile) return;
+          if (role() !== "admin") { alert("Admin access is required to add media."); file.value = ""; return; }
+          if (selectedFile.size > 5 * 1024 * 1024) { alert("Choose a file smaller than 5 MB. Larger media can be added with a hosted HTTPS link."); file.value = ""; return; }
+          const button = card.querySelector(".content-media-upload"); button.disabled = true; button.title = "Uploading…";
+          try {
+            block.url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Could not read this file.")); reader.readAsDataURL(selectedFile); });
+            url.value = block.url; block.text ||= selectedFile.name; caption.value = block.text;
+            setDirty(); updateMediaPreview(card, block);
+          } catch (failure) { alert(`Could not add this file. ${failure.message}`); }
+          finally { button.disabled = false; button.title = "Upload a file"; file.value = ""; }
+        };
+        card.append(file);
+      }
+      const preview = document.createElement("div"); preview.className = "media-block-preview"; card.append(preview); updateMediaPreview(card, block); return card;
+    }
+    const toolbar = document.createElement("div"); toolbar.className = "inline-format-toolbar";
+    for (const [label, command, title] of [["B", "bold", "Bold"], ["I", "italic", "Italic"], ["Highlight", "highlight", "Highlight selection"], ["• List", "insertUnorderedList", "Bullet list"], ["1. List", "insertOrderedList", "Numbered list"], ["Link", "createLink", "Insert link"]]) {
+      const button = document.createElement("button"); button.type = "button"; button.title = title; button.textContent = label;
+      button.onclick = () => { const editor = card.querySelector("[contenteditable]"); editor.focus(); if (command === "createLink") { const href = prompt("Link URL (https://)"); if (href && /^https:\/\//i.test(href)) document.execCommand(command, false, href); } else if (command === "highlight") { const selection = getSelection()?.toString(); if (selection) document.execCommand("insertHTML", false, `<mark>${safeText(selection)}</mark>`); } else document.execCommand(command, false); block.text = sanitizeRichHtml(editor.innerHTML); setDirty(); };
+      toolbar.append(button);
+    }
+    card.append(toolbar);
+    const rich = document.createElement("div"); rich.className = `rich-block rich-${block.type}`; rich.contentEditable = "true"; rich.setAttribute("role", "textbox"); rich.setAttribute("aria-multiline", "true"); rich.dataset.placeholder = `Write ${blockLabel[block.type].toLowerCase()}…`;
+    rich.innerHTML = sanitizeRichHtml(block.text || (block.type === "table" ? "<table><tbody><tr><td>Header</td><td>Header</td></tr><tr><td>Value</td><td>Value</td></tr></tbody></table>" : ""));
+    rich.oninput = () => { block.text = sanitizeRichHtml(rich.innerHTML); setDirty(); updateMetaOnly(); };
+    card.append(rich); return card;
+  }
+  function moveBlock(lesson, index, delta) { const target = index + delta; if (target < 0 || target >= lesson.blocks.length) return; [lesson.blocks[index], lesson.blocks[target]] = [lesson.blocks[target], lesson.blocks[index]]; setDirty(); drawNode(); }
+  function updateMediaPreview(card, block) {
+    const preview = card.querySelector(".media-block-preview"); if (!preview) return; preview.replaceChildren();
+    const localData = new RegExp(`^data:${({ image: "image/", video: "video/", audio: "audio/", pdf: "application/pdf" })[block.type]?.replace("/", "\\/") || "unsupported"}`, "i").test(block.url || "");
+    if (!/^https:\/\//i.test(block.url || "") && !localData) { preview.textContent = "Add a hosted HTTPS URL or upload a file to preview this media."; return; }
+    let url; try { url = new URL(block.url); } catch { preview.textContent = "Check the media URL."; return; }
+    if (block.type === "image") { const img = document.createElement("img"); img.src = url.href; img.alt = block.text || "Lesson image preview"; img.onerror = () => { img.alt = "Image preview could not load"; }; preview.append(img); }
+    else if (block.type === "video" && (url.hostname.includes("youtube.com") || url.hostname === "youtu.be")) { const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v"); if (id) { const frame = document.createElement("iframe"); frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}`; frame.title = block.text || "Video preview"; frame.allowFullscreen = true; preview.append(frame); } }
+    else if (block.type === "video") { const player = document.createElement("video"); player.controls = true; player.src = url.href; player.title = block.text || "Video preview"; player.preload = "metadata"; preview.append(player); }
+    else if (block.type === "audio") { const player = document.createElement("audio"); player.controls = true; player.src = url.href; preview.append(player); }
+    else if (block.type === "pdf") { const link = document.createElement("a"); link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Open PDF resource"; preview.append(link); }
+    else { const link = document.createElement("a"); link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = block.type === "pdf" ? "Open PDF resource" : block.type === "audio" ? "Open audio resource" : "Open video resource"; preview.append(link); }
+  }
+  function renderPractice(lesson) {
+    const data = lesson.practice, box = document.createElement("section"); box.className = "dedicated-practice"; box.append(sectionHeader("Practice activity", () => { lesson.practice = null; setDirty(); drawNode(); }));
+    box.append(inputField("Title", data, "title"), inputField("Instructions", data, "instructions", true), inputField("Real-life application", data, "application", true));
+    const select = document.createElement("select"); ["Written response", "File upload", "Reflection", "Checklist", "Presentation"].forEach(item => select.add(new Option(item, item))); select.value = data.submission || "Written response"; select.onchange = () => { data.submission = select.value; setDirty(); };
+    const label = document.createElement("label"); label.textContent = "Answer submission type"; label.append(select); box.append(label); return box;
+  }
+  function renderQuiz(lesson) {
+    const data = lesson.quiz, box = document.createElement("section"); box.className = "dedicated-practice dedicated-quiz"; box.append(sectionHeader("Situation-based quiz", () => { lesson.quiz = null; setDirty(); drawNode(); }));
+    box.append(inputField("Question", data, "question", true)); data.options ||= ["", "", ""];
+    data.options.forEach((value, index) => { const input = document.createElement("input"); input.placeholder = `Answer option ${index + 1}`; input.value = value; input.oninput = () => { data.options[index] = input.value; setDirty(); }; const label = document.createElement("label"); label.textContent = `Option ${index + 1}`; label.append(input); box.append(label); });
+    const correct = document.createElement("select"); data.options.forEach((_, index) => correct.add(new Option(`Option ${index + 1}`, String(index)))); correct.value = String(data.correct || 0); correct.onchange = () => { data.correct = Number(correct.value); setDirty(); };
+    const label = document.createElement("label"); label.textContent = "Correct answer"; label.append(correct); box.append(label, inputField("Explanation", data, "explanation", true), inputField("Points", data, "points")); return box;
+  }
+  function renderPracticeBlock(block) { const box = document.createElement("div"); box.className = "practice-block-body"; box.append(inputField("Title", block, "text"), inputField("Instructions", block, "instructions", true), inputField("Real-life application", block, "application", true)); return box; }
+  function renderQuizBlock(block) { const box = document.createElement("div"); box.className = "practice-block-body"; box.append(inputField("Question", block, "text", true)); block.items ||= ["", "", ""]; block.items.forEach((value, index) => box.append(inputField(`Answer option ${index + 1}`, block.items, index))); const select = document.createElement("select"); block.items.forEach((_, index) => select.add(new Option(`Option ${index + 1}`, String(index)))); select.value = String(block.correct || 0); select.onchange = () => { block.correct = Number(select.value); setDirty(); }; const label = document.createElement("label"); label.textContent = "Correct answer"; label.append(select); box.append(label, inputField("Explanation", block, "explanation", true), inputField("Points", block, "points")); return box; }
+  function inputField(labelText, object, key, multiline = false) { const label = document.createElement("label"); label.textContent = labelText; const field = document.createElement(multiline ? "textarea" : "input"); field.value = object[key] ?? ""; if (multiline) field.rows = 3; field.oninput = () => { object[key] = key === "points" ? Number(field.value) || 0 : field.value; setDirty(); }; label.append(field); return label; }
+  function sectionHeader(title, remove) { const head = document.createElement("header"); const strong = document.createElement("strong"); strong.textContent = title; const button = treeButton("Remove", `Remove ${title}`, remove); head.append(strong, button); return head; }
+  function sanitizeRichHtml(html) {
+    const doc = new DOMParser().parseFromString(`<body>${html || ""}</body>`, "text/html"), allowed = new Set(["P", "H1", "H2", "H3", "STRONG", "B", "EM", "I", "U", "UL", "OL", "LI", "BLOCKQUOTE", "TABLE", "TBODY", "THEAD", "TR", "TD", "TH", "A", "BR", "SPAN", "MARK", "PRE", "CODE"]);
+    const clean = node => [...node.childNodes].forEach(child => { if (child.nodeType === Node.ELEMENT_NODE) { if (!allowed.has(child.tagName)) { clean(child); child.replaceWith(...child.childNodes); return; } for (const attr of [...child.attributes]) if (!(child.tagName === "A" && attr.name === "href" && /^https:\/\//i.test(attr.value)) && !(child.tagName === "SPAN" && attr.name === "style" && /^background-color:\s*(yellow|#(?:fff(?:f)?00|fef08a|fde047))\s*;?$/i.test(attr.value))) child.removeAttribute(attr.name); clean(child); } else if (child.nodeType !== Node.TEXT_NODE) child.remove(); });
+    clean(doc.body); return doc.body.innerHTML;
+  }
+  function updateMetaOnly() { if (active) { const text = $("contentMetaSummary").querySelector("span"); if (text) text.textContent = `${labels[active.type]} · ${active.difficulty || "All levels"} · ${wordCount(active)} words · ${Math.max(1, Math.ceil(wordCount(active) / 200))} min reading time`; } }
+  function preview() {
+    if (!active) return;
+    if (dirty) void save();
+    const target = $("learningContentPreview"); target.replaceChildren();
+    const cover = active.cover ? `<img class="student-content-cover" src="${safeText(active.cover)}" alt="">` : "";
+    const objectives = (active.objectives || []).map(value => `<li>${safeText(value)}</li>`).join("");
+    const summary = (() => { try { const url = new URL(active.summaryVideo); const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.hostname.endsWith("youtube.com") ? url.searchParams.get("v") : ""; return id ? `<section><h2>Book summary video</h2><div class="content-video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Book summary" loading="lazy" allowfullscreen></iframe></div></section>` : ""; } catch { return ""; } })();
+    target.innerHTML = `<header>${cover}<div><span>${safeText(labels[active.type])} · ${safeText(active.category || "Learning path")} · ${safeText(active.difficulty || "All levels")}</span><h1>${safeText(active.title)}</h1><p>${safeText(active.description)}</p><small>${safeText(active.author || "")} · ${safeText(active.duration || "Self-paced")}</small></div></header>${objectives ? `<section><h2>Learning objectives</h2><ul>${objectives}</ul></section>` : ""}${summary}<nav><h2>Contents</h2><ol>${active.nodes.map(module => `<li>${safeText(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#preview-${lesson.id}">${safeText(lesson.title)}</a></li>`).join("")}</ol></li>`).join("")}</ol></nav>${active.nodes.map(module => `<section class="preview-module"><h2>${safeText(module.title)}</h2>${module.overview ? `<p>${safeText(module.overview)}</p>` : ""}${module.lessons.map(lesson => `<article id="preview-${lesson.id}"><h3>${safeText(lesson.title)}</h3>${lesson.blocks.map(renderPreviewBlock).join("")}${lesson.practice ? `<aside><h4>${safeText(lesson.practice.title || "Practice")}</h4><p>${safeText(lesson.practice.instructions)}</p><p>${safeText(lesson.practice.application)}</p></aside>` : ""}${lesson.quiz ? quizMarkup({ ...lesson.quiz, text: lesson.quiz.question, items: lesson.quiz.options }) : ""}</article>`).join("")}</section>`).join("")}`;
+    target.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); feedback.textContent = !selected ? "Choose an answer first." : Number(selected.value) === Number(form.dataset.correct) ? `That’s right. ${form.dataset.explanation}` : `Not quite. ${form.dataset.explanation}`; feedback.classList.toggle("correct", !!selected && Number(selected.value) === Number(form.dataset.correct)); feedback.classList.toggle("incorrect", !!selected && Number(selected.value) !== Number(form.dataset.correct)); }));
+    previewDialog.showModal();
+  }
+  function quizMarkup(quiz) {
+    const id = `preview-quiz-${uid("q")}`, options = quiz.items || quiz.options || [];
+    return `<form class="content-quiz" data-quiz="${id}" data-correct="${Math.max(0, Number(quiz.correct) || 0)}" data-explanation="${safeText(quiz.explanation)}"><h4>Quick check · ${safeText(quiz.text || quiz.question || "Choose the best answer")}</h4><small>${Math.max(0, Number(quiz.points) || 1)} point${Number(quiz.points) === 1 ? "" : "s"}</small>${options.map((option, index) => `<label><input type="radio" name="${id}" value="${index}"> <span>${safeText(option)}</span></label>`).join("")}<button type="submit">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></form>`;
+  }
+  function renderPreviewBlock(block) {
+    const rich = sanitizeRichHtml(block.text || "");
+    if (block.type === "image" && (/^https:\/\//i.test(block.url || "") || /^data:image\//i.test(block.url || ""))) return `<figure><img src="${safeText(block.url)}" alt="${safeText(block.text)}"><figcaption>${safeText(block.text)}</figcaption></figure>`;
+    if (block.type === "video" && (/^https:\/\//i.test(block.url || "") || /^data:video\//i.test(block.url || ""))) {
+      let url; try { url = new URL(block.url); } catch { url = null; }
+      const videoId = url?.hostname === "youtu.be" ? url.pathname.slice(1) : url?.hostname.endsWith("youtube.com") ? url.searchParams.get("v") : null;
+      return videoId ? `<div class="content-video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}" title="${safeText(block.text || "Lesson video")}" loading="lazy" allowfullscreen></iframe></div>` : `<video controls preload="metadata" src="${safeText(block.url)}"></video>`;
+    }
+    if (block.type === "audio" && (/^https:\/\//i.test(block.url || "") || /^data:audio\//i.test(block.url || ""))) return `<audio controls preload="metadata" src="${safeText(block.url)}"></audio>`;
+    if (["pdf", "link"].includes(block.type) && /^https:\/\//i.test(block.url || "")) return `<p><a href="${safeText(block.url)}" target="_blank" rel="noopener noreferrer">${safeText(block.text || `Open ${blockLabel[block.type]}`)}</a></p>`;
+    if (block.type === "callout") return `<aside class="preview-callout">${rich}</aside>`;
+    if (block.type === "highlight") return `<mark>${rich}</mark>`;
+    if (block.type === "quote") return `<blockquote>${rich}</blockquote>`;
+    if (block.type === "code") return `<pre><code>${safeText(block.text)}</code></pre>`;
+    if (block.type === "practice") return `<aside><h4>${safeText(block.text || "Practice")}</h4><p>${safeText(block.instructions)}</p><p>${safeText(block.application)}</p></aside>`;
+    if (block.type === "quiz") return quizMarkup({ ...block, question: block.text, options: block.items });
+    if (block.type === "heading") return `<h2>${rich}</h2>`;
+    if (block.type === "subheading") return `<h3>${rich}</h3>`;
+    if (block.type === "bullet") return /^<ul[\s>]/i.test(rich) ? rich : `<ul>${rich}</ul>`;
+    if (block.type === "numbered") return /^<ol[\s>]/i.test(rich) ? rich : `<ol>${rich}</ol>`;
+    return rich;
+  }
+  function duplicateRecord(item) {
+    const copy = structuredClone(item); copy.id = uid(slug(copy.title)); copy.title += " (copy)"; copy.status = "draft"; copy.updatedAt = Date.now(); copy.nodes = copy.nodes.map(module => ({ ...module, id: uid("chapter"), lessons: module.lessons.map(lesson => ({ ...lesson, id: uid("lesson"), blocks: lesson.blocks.map(block => ({ ...block, id: uid("block") })) })) }));
+    const payload = JSON.stringify(copy); void runTransaction(ref(db, `${root}/${copy.id}`), current => current ? undefined : { payload, revision: 1 }, { applyLocally: false }).then(async result => { if (result.committed) { const index = indexRecord(copy, 1); const savedIndex = await runTransaction(ref(db, `${indexRoot}/${copy.id}`), current => current ? undefined : { ...index, revision: 1 }, { applyLocally: false }); if (savedIndex.committed) { records[copy.id] = savedIndex.snapshot.val(); drawList(); } } }).catch(failure => alert(`Could not duplicate content. ${failure.message}`));
+  }
+  function wire() {
+    $("createLearningContent").onclick = () => { editingMeta = false; createForm.reset(); fillMetaForm(); $("createLearningContentTitle").textContent = "Create New Content"; createForm.querySelector('[type="submit"]').textContent = "Create and build structure"; error(""); createDialog.showModal(); };
+    $("closeCreateLearningContent").onclick = () => createDialog.close();
+    createForm.onsubmit = async event => {
+      event.preventDefault(); if (role() !== "admin") return;
+      const fields = Object.fromEntries(["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"].map(key => [key, String(createForm.elements[key].value || "").trim()]));
+      if (fields.cover && !/^https:\/\//i.test(fields.cover)) { error("Use an HTTPS URL for the cover image."); return; }
+      if (fields.summaryVideo && !/^https:\/\//i.test(fields.summaryVideo)) { error("Use an HTTPS link for the book summary video."); return; }
+      const objectives = createForm.elements.objectives.value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+      if (editingMeta && active) { Object.assign(active, fields, { objectives }); editingMeta = false; createDialog.close(); setDirty(); drawMeta(); drawTree(); return; }
+      const content = emptyContent({ ...fields, objectives, id: uid(slug(fields.title)) });
+      content.nodes.push(makeModule("Introduction — Full Overview"));
+      const payload = JSON.stringify(content); const submit = createForm.querySelector('[type="submit"]'); submit.disabled = true; error("");
+      try {
+        const result = await runTransaction(ref(db, `${root}/${content.id}`), current => current ? undefined : { payload, revision: 1 }, { applyLocally: false });
+        if (!result.committed) throw new Error("A content item with a similar title already exists. Open it or change the title.");
+        const index = indexRecord(content, 1);
+        const indexed = await runTransaction(ref(db, `${indexRoot}/${content.id}`), current => current ? undefined : { ...index, revision: 1 }, { applyLocally: false });
+        if (!indexed.committed) throw new Error("Could not add the content to the admin list. Retry in a moment.");
+        records[content.id] = indexed.snapshot.val(); createDialog.close(); drawList(); void openContent(content.id, records[content.id]);
+      } catch (failure) { error(failure.message); } finally { submit.disabled = false; }
+    };
+    $("backToContentList").onclick = () => { if (dirty) { void save().then(saved => { if (saved) returnToList(); }); return; } returnToList(); };
+    $("addContentModule").onclick = addModule; $("addContentLesson").onclick = addLesson;
+    $("addFinalProject").onclick = () => { const project = makeModule("Final Project"); active.nodes.push(project); selected = project.id; setDirty(); drawTree(); drawNode(); };
+    $("contentTreeSearch").oninput = drawTree; $("learningContentSearch").oninput = drawList; $("learningContentStatus").onchange = drawList;
+    $("previewLearningContent").onclick = preview; $("closeLearningContentPreview").onclick = () => previewDialog.close();
+    $("duplicateLearningContent").onclick = () => { if (active) duplicateRecord(active); };
+    $("reloadLatestLearningContent").onclick = () => {
+      if (!active || !confirm("Discard local edits and reload the latest saved version?")) return;
+      const id = active.id; dirty = false; void openContent(id, records[id]);
+    };
+    $("publishLearningContent").onclick = () => { if (!active) return; active.status = active.status === "published" ? "draft" : "published"; $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish"; setDirty(); status(`${active.status === "published" ? "Publishing" : "Returning to draft"}…`); };
+  }
+  function returnToList() { active = null; selected = null; editor.hidden = true; home.hidden = false; drawList(); }
+  wire();
+  return {
+    start() {
+      if (stop) return;
+      stop = onValue(ref(db, indexRoot), snapshot => { records = snapshot.val() || {}; drawList(); if (active && records[active.id] && !dirty && records[active.id].contentRevision > (active.revision || 0)) void openContent(active.id, records[active.id]); });
+    },
+    stop() { if (stop) { stop(); stop = null; } if (dirty) { clearTimeout(timer); timer = setTimeout(() => void save(), 0); } else clearTimeout(timer); },
+    flush() { return dirty ? save() : Promise.resolve(true); }
+  };
+}

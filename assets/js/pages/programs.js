@@ -1,5 +1,6 @@
 // Programs page: category boxes first. Opening one (#technology etc.) shows only its programs.
 import { catBox, escapeMarkup as esc, publicCatalog, readCourses } from "../data/site-courses.js";
+import { readSiteData } from "../core/site-data.js";
 
 const holder = document.getElementById("sections");
 let worlds = publicCatalog();
@@ -26,9 +27,18 @@ function route(scroll = true) {
 }
 window.addEventListener("hashchange", route);
 route();
-readCourses().then(records => {
-  if (!records) return;
-  worlds = publicCatalog(records);
+Promise.all([readCourses(), readSiteData("learningContentIndex").catch(() => null)]).then(([records, contentRecords]) => {
+  if (records) worlds = publicCatalog(records);
+  const books = Object.entries(contentRecords || {}).flatMap(([id, record]) => {
+    try {
+      const item = JSON.parse(record.meta);
+      if (item.status !== "published") return [];
+      const lessons = item.lessonCount || 0;
+      return [[item.type === "book" ? "📖" : item.type === "course" ? "🎓" : "✨", item.title, item.description || "Explore this learning path.", item.difficulty || "Self-paced", lessons, id, `content-viewer.html#${encodeURIComponent(id)}`]];
+    } catch { return []; }
+  });
+  const bookWorld = worlds.find(world => world.id === "book-club");
+  if (bookWorld) bookWorld.programs = books;
   const focused = holder.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
   route(false);
   if (focused) [...holder.querySelectorAll("a")].find(a => a.getAttribute("href") === focused)?.focus({ preventScroll: true });
