@@ -426,6 +426,9 @@
 .content-published-lesson>p,.content-published-lesson li{line-height:1.8}
 .content-published-lesson pre{white-space:pre-wrap;padding:14px;border-radius:10px;background:#f3f0ea;overflow:auto}
 .content-callout,.content-practice,.content-quiz{margin:16px 0;padding:16px;border:1px solid #e8dbb2;border-radius:12px;background:#fff7df}
+.content-completion{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0;padding:18px;border:1px solid #d8b458;border-radius:14px;background:#fff9e8}
+.content-completion-status{margin:0;font-weight:800}.content-completion button,.content-lesson-complete{border:0;border-radius:99px;padding:10px 16px;background:#f9a912;color:#24221f;font:800 14px Nunito,sans-serif;cursor:pointer}
+.content-completion button[hidden]{display:none}.content-lesson-complete{display:block;margin:18px 0 4px;background:#eee9f7}.content-lesson-complete.completed{background:#dff3e4;color:#205b37}
 .content-quiz label{display:flex;align-items:flex-start;gap:8px;padding:8px;border-radius:8px;cursor:pointer}
 .content-quiz label:hover{background:#fff}
 .content-quiz input{margin-top:5px;accent-color:#8c62ce}

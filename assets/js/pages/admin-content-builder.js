@@ -138,15 +138,17 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
       const row = document.createElement("div"); row.className = `tree-row tree-module-row${selected === module.id ? " selected" : ""}`; row.draggable = true; row.dataset.nodeId = module.id;
       const collapse = treeButton(module.collapsed ? "▸" : "▾", "Collapse or expand", () => { module.collapsed = !module.collapsed; drawTree(); setDirty(); });
       const pick = treeButton(module.title, "Edit chapter or module", () => { selected = module.id; drawTree(); drawNode(); }); pick.classList.add("tree-title");
-      const order = treeButton("↕", "Move chapter", () => moveModulePrompt(module.id));
-      const menu = nodeMenu(module, null); row.append(collapse, pick, order, menu); bindDrag(row, module, null); group.append(row);
+      const up = treeButton("↑", "Move chapter up", () => moveModule(module.id, -1));
+      const down = treeButton("↓", "Move chapter down", () => moveModule(module.id, 1));
+      const menu = nodeMenu(module, null); row.append(collapse, pick, up, down, menu); bindDrag(row, module, null); group.append(row);
       if (!module.collapsed) module.lessons.forEach((lesson, lessonIndex) => {
         if (query && !lesson.title.toLowerCase().includes(query) && !module.title.toLowerCase().includes(query)) return;
         const lessonRow = document.createElement("div"); lessonRow.className = `tree-row tree-lesson-row${selected === lesson.id ? " selected" : ""}`; lessonRow.draggable = true; lessonRow.dataset.nodeId = lesson.id;
         const indent = document.createElement("span"); indent.className = "tree-indent"; indent.textContent = "└";
         const pickLesson = treeButton(lesson.title, "Edit lesson", () => { selected = lesson.id; drawTree(); drawNode(); }); pickLesson.classList.add("tree-title");
-        const orderLesson = treeButton("↕", "Move lesson", () => moveLessonPrompt(lesson.id));
-        lessonRow.append(indent, pickLesson, orderLesson, nodeMenu(lesson, module.id)); bindDrag(lessonRow, lesson, module.id); group.append(lessonRow);
+        const upLesson = treeButton("↑", "Move lesson up", () => moveLesson(lesson.id, -1));
+        const downLesson = treeButton("↓", "Move lesson down", () => moveLesson(lesson.id, 1));
+        lessonRow.append(indent, pickLesson, upLesson, downLesson, nodeMenu(lesson, module.id)); bindDrag(lessonRow, lesson, module.id); group.append(lessonRow);
       });
       tree.append(group);
     });
@@ -159,7 +161,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     for (const [label, action] of [["Rename", () => renameNode(node)], ["Duplicate", () => duplicateNode(node, parentId)], ["Delete", () => deleteNode(node.id, parentId)]]) actions.append(treeButton(label, label, action));
     wrap.append(summary, actions); return wrap;
   }
-  function renameNode(node) { const value = prompt("Name", node.title); if (value?.trim()) { node.title = value.trim(); setDirty(); drawTree(); drawNode(); } }
+  function renameNode(node) { selected = node.id; drawTree(); drawNode(); $("contentNodeEditor").querySelector(".content-node-title")?.focus(); }
   function duplicateNode(node, parentId) {
     const copy = structuredClone(node); copy.id = uid(node.type); copy.title += " (copy)";
     if (copy.lessons) copy.lessons = copy.lessons.map(lesson => ({ ...lesson, id: uid("lesson"), blocks: lesson.blocks.map(block => ({ ...block, id: uid("block") })) }));
@@ -173,8 +175,8 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     items.splice(items.findIndex(item => item.id === id), 1); if (selected === id) selected = null;
     setDirty(); drawTree(); drawNode();
   }
-  function moveModulePrompt(id) { const node = findNode(id); const target = prompt(`Move “${node.title}” to position 1–${active.nodes.length}`, String(active.nodes.indexOf(node) + 1)); if (target === null) return; reorder(active.nodes, id, Number(target) - 1); }
-  function moveLessonPrompt(id) { const parent = moduleForLesson(id); const targetModule = prompt("Move lesson to a chapter or module. Enter its number.\n" + active.nodes.map((item, index) => `${index + 1}. ${item.title}`).join("\n"), String(active.nodes.indexOf(parent) + 1)); if (targetModule === null) return; const destination = active.nodes[Number(targetModule) - 1]; if (!destination) return; const lesson = parent.lessons.find(item => item.id === id); parent.lessons.splice(parent.lessons.indexOf(lesson), 1); destination.lessons.push(lesson); setDirty(); drawTree(); }
+  function moveModule(id, delta) { const from = active.nodes.findIndex(item => item.id === id), target = from + delta; if (target < 0 || target >= active.nodes.length) return; reorder(active.nodes, id, target); }
+  function moveLesson(id, delta) { const parent = moduleForLesson(id), from = parent?.lessons.findIndex(item => item.id === id) ?? -1, target = from + delta; if (!parent || target < 0 || target >= parent.lessons.length) return; reorder(parent.lessons, id, target); }
   function reorder(items, id, position) { const from = items.findIndex(item => item.id === id); if (from < 0) return; const [item] = items.splice(from, 1); items.splice(Math.max(0, Math.min(items.length, position)), 0, item); setDirty(); drawTree(); }
   function bindDrag(row, node, parentId) {
     row.addEventListener("dragstart", event => { event.dataTransfer.setData("text/plain", JSON.stringify({ id: node.id, parentId })); event.dataTransfer.effectAllowed = "move"; row.classList.add("dragging"); });
@@ -259,7 +261,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
         file.onchange = async () => {
           const selectedFile = file.files?.[0]; if (!selectedFile) return;
           if (role() !== "admin") { alert("Admin access is required to add media."); file.value = ""; return; }
-          if (selectedFile.size > 5 * 1024 * 1024) { alert("Choose a file smaller than 5 MB. Larger media can be added with a hosted HTTPS link."); file.value = ""; return; }
+          if (selectedFile.size > 2 * 1024 * 1024) { alert("Choose a file smaller than 2 MB. Larger media can be added with a hosted HTTPS link."); file.value = ""; return; }
           const button = card.querySelector(".content-media-upload"); button.disabled = true; button.title = "Uploading…";
           try {
             block.url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Could not read this file.")); reader.readAsDataURL(selectedFile); });
@@ -316,7 +318,28 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
   function sectionHeader(title, remove) { const head = document.createElement("header"); const strong = document.createElement("strong"); strong.textContent = title; const button = treeButton("Remove", `Remove ${title}`, remove); head.append(strong, button); return head; }
   function sanitizeRichHtml(html) {
     const doc = new DOMParser().parseFromString(`<body>${html || ""}</body>`, "text/html"), allowed = new Set(["P", "H1", "H2", "H3", "STRONG", "B", "EM", "I", "U", "UL", "OL", "LI", "BLOCKQUOTE", "TABLE", "TBODY", "THEAD", "TR", "TD", "TH", "A", "BR", "SPAN", "MARK", "PRE", "CODE"]);
-    const clean = node => [...node.childNodes].forEach(child => { if (child.nodeType === Node.ELEMENT_NODE) { if (!allowed.has(child.tagName)) { clean(child); child.replaceWith(...child.childNodes); return; } for (const attr of [...child.attributes]) if (!(child.tagName === "A" && attr.name === "href" && /^https:\/\//i.test(attr.value)) && !(child.tagName === "SPAN" && attr.name === "style" && /^background-color:\s*(yellow|#(?:fff(?:f)?00|fef08a|fde047))\s*;?$/i.test(attr.value))) child.removeAttribute(attr.name); clean(child); } else if (child.nodeType !== Node.TEXT_NODE) child.remove(); });
+    const clean = node => [...node.childNodes].forEach(child => {
+      if (child.nodeType !== Node.ELEMENT_NODE) { if (child.nodeType !== Node.TEXT_NODE) child.remove(); return; }
+      if (!allowed.has(child.tagName)) { clean(child); child.replaceWith(...child.childNodes); return; }
+      for (const attr of [...child.attributes]) {
+        if (child.tagName === "A" && attr.name === "href" && /^https:\/\//i.test(attr.value)) continue;
+        if (child.tagName === "SPAN" && attr.name === "style") {
+          const styles = [];
+          for (const property of ["background-color", "font-family", "font-size", "font-weight", "font-style", "color"]) {
+            const value = child.style.getPropertyValue(property).trim();
+            if (property === "background-color" && /^(yellow|#[0-9a-f]{6})$/i.test(value)) styles.push(`${property}:${value}`);
+            if (property === "color" && /^#[0-9a-f]{6}$/i.test(value)) styles.push(`${property}:${value}`);
+            if (property === "font-family" && /^(Arial|Georgia|Verdana|Courier New|Nunito)(, (sans-serif|serif|monospace))?$/i.test(value)) styles.push(`${property}:${value}`);
+            if (property === "font-size" && /^(12|14|16|18|20|22|24|28|32|36|40|44|48)px$/.test(value)) styles.push(`${property}:${value}`);
+            if (property === "font-weight" && /^(bold|600|700|800|900)$/i.test(value)) styles.push(`${property}:${value}`);
+            if (property === "font-style" && /^(italic|normal)$/i.test(value)) styles.push(`${property}:${value}`);
+          }
+          if (styles.length) { child.setAttribute("style", styles.join(";")); continue; }
+        }
+        child.removeAttribute(attr.name);
+      }
+      clean(child);
+    });
     clean(doc.body); return doc.body.innerHTML;
   }
   function updateMetaOnly() { if (active) { const text = $("contentMetaSummary").querySelector("span"); if (text) text.textContent = `${labels[active.type]} · ${active.difficulty || "All levels"} · ${wordCount(active)} words · ${Math.max(1, Math.ceil(wordCount(active) / 200))} min reading time`; } }
@@ -326,7 +349,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     const target = $("learningContentPreview"); target.replaceChildren();
     const cover = active.cover ? `<img class="student-content-cover" src="${safeText(active.cover)}" alt="">` : "";
     const objectives = (active.objectives || []).map(value => `<li>${safeText(value)}</li>`).join("");
-    const summary = (() => { try { const url = new URL(active.summaryVideo); const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.hostname.endsWith("youtube.com") ? url.searchParams.get("v") : ""; return id ? `<section><h2>Book summary video</h2><div class="content-video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Book summary" loading="lazy" allowfullscreen></iframe></div></section>` : ""; } catch { return ""; } })();
+    const summary = (() => { try { const url = new URL(active.summaryVideo); const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.hostname.endsWith("youtube.com") ? url.searchParams.get("v") : ""; return id ? `<section><h2>Book summary video</h2><div class="content-video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Book summary" loading="lazy" allowfullscreen></iframe></div></section>` : active.summaryVideo ? `<section><h2>Book summary video</h2><video controls preload="metadata" src="${safeText(active.summaryVideo)}"></video></section>` : ""; } catch { return ""; } })();
     target.innerHTML = `<header>${cover}<div><span>${safeText(labels[active.type])} · ${safeText(active.category || "Learning path")} · ${safeText(active.difficulty || "All levels")}</span><h1>${safeText(active.title)}</h1><p>${safeText(active.description)}</p><small>${safeText(active.author || "")} · ${safeText(active.duration || "Self-paced")}</small></div></header>${objectives ? `<section><h2>Learning objectives</h2><ul>${objectives}</ul></section>` : ""}${summary}<nav><h2>Contents</h2><ol>${active.nodes.map(module => `<li>${safeText(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#preview-${lesson.id}">${safeText(lesson.title)}</a></li>`).join("")}</ol></li>`).join("")}</ol></nav>${active.nodes.map(module => `<section class="preview-module"><h2>${safeText(module.title)}</h2>${module.overview ? `<p>${safeText(module.overview)}</p>` : ""}${module.lessons.map(lesson => `<article id="preview-${lesson.id}"><h3>${safeText(lesson.title)}</h3>${lesson.blocks.map(renderPreviewBlock).join("")}${lesson.practice ? `<aside><h4>${safeText(lesson.practice.title || "Practice")}</h4><p>${safeText(lesson.practice.instructions)}</p><p>${safeText(lesson.practice.application)}</p></aside>` : ""}${lesson.quiz ? quizMarkup({ ...lesson.quiz, text: lesson.quiz.question, items: lesson.quiz.options }) : ""}</article>`).join("")}</section>`).join("")}`;
     target.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); feedback.textContent = !selected ? "Choose an answer first." : Number(selected.value) === Number(form.dataset.correct) ? `That’s right. ${form.dataset.explanation}` : `Not quite. ${form.dataset.explanation}`; feedback.classList.toggle("correct", !!selected && Number(selected.value) === Number(form.dataset.correct)); feedback.classList.toggle("incorrect", !!selected && Number(selected.value) !== Number(form.dataset.correct)); }));
     previewDialog.showModal();
@@ -363,12 +386,24 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
   }
   function wire() {
     $("createLearningContent").onclick = () => { editingMeta = false; createForm.reset(); fillMetaForm(); $("createLearningContentTitle").textContent = "Create New Content"; createForm.querySelector('[type="submit"]').textContent = "Create and build structure"; error(""); createDialog.showModal(); };
+    createForm.elements.summaryVideoFile.onchange = () => {
+      const file = createForm.elements.summaryVideoFile.files?.[0]; if (!file) return;
+      if (!file.type.startsWith("video/")) { error("Choose a valid video file."); createForm.elements.summaryVideoFile.value = ""; return; }
+      if (file.size > 2 * 1024 * 1024) { error("Choose a summary video smaller than 2 MB. Paste a YouTube or hosted video URL for a larger file."); createForm.elements.summaryVideoFile.value = ""; return; }
+      const reader = new FileReader(); reader.onload = () => { createForm.elements.summaryVideo.value = String(reader.result); error(""); }; reader.onerror = () => error("Could not read this video file."); reader.readAsDataURL(file);
+    };
+    createForm.elements.coverFile.onchange = () => {
+      const file = createForm.elements.coverFile.files?.[0]; if (!file) return;
+      if (!file.type.startsWith("image/")) { error("Choose a valid image file."); createForm.elements.coverFile.value = ""; return; }
+      if (file.size > 2 * 1024 * 1024) { error("Choose a cover image smaller than 2 MB. You can paste a hosted image URL for a larger file."); createForm.elements.coverFile.value = ""; return; }
+      const reader = new FileReader(); reader.onload = () => { createForm.elements.cover.value = String(reader.result); error(""); }; reader.onerror = () => error("Could not read this image file."); reader.readAsDataURL(file);
+    };
     $("closeCreateLearningContent").onclick = () => createDialog.close();
     createForm.onsubmit = async event => {
       event.preventDefault(); if (role() !== "admin") return;
       const fields = Object.fromEntries(["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"].map(key => [key, String(createForm.elements[key].value || "").trim()]));
-      if (fields.cover && !/^https:\/\//i.test(fields.cover)) { error("Use an HTTPS URL for the cover image."); return; }
-      if (fields.summaryVideo && !/^https:\/\//i.test(fields.summaryVideo)) { error("Use an HTTPS link for the book summary video."); return; }
+      if (fields.cover && !/^https:\/\//i.test(fields.cover) && !/^data:image\//i.test(fields.cover)) { error("Paste an HTTPS image URL or upload an image file."); return; }
+      if (fields.summaryVideo && !/^https:\/\//i.test(fields.summaryVideo) && !/^data:video\//i.test(fields.summaryVideo)) { error("Paste an HTTPS video link or upload a video file."); return; }
       const objectives = createForm.elements.objectives.value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
       if (editingMeta && active) { Object.assign(active, fields, { objectives }); editingMeta = false; createDialog.close(); setDirty(); drawMeta(); drawTree(); return; }
       const content = emptyContent({ ...fields, objectives, id: uid(slug(fields.title)) });
@@ -385,7 +420,17 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     };
     $("backToContentList").onclick = () => { if (dirty) { void save().then(saved => { if (saved) returnToList(); }); return; } returnToList(); };
     $("addContentModule").onclick = addModule; $("addContentLesson").onclick = addLesson;
-    $("addFinalProject").onclick = () => { const project = makeModule("Final Project"); active.nodes.push(project); selected = project.id; setDirty(); drawTree(); drawNode(); };
+    $("addFinalProject").onclick = () => {
+      let project = active.nodes.find(node => node.finalProject);
+      if (!project) {
+        project = makeModule("Final Project"); project.finalProject = true;
+        const lesson = makeLesson("Your real-life application");
+        lesson.blocks.push({ ...newBlock("heading"), text: "Put the ideas into practice" }, { ...newBlock("paragraph"), text: "Describe the outcome you want to achieve using what you learned." });
+        lesson.practice = { title: "Final project", instructions: "Choose one idea from this course or book and apply it to a real situation.", application: "Write what you will try, when you will try it, and how you will know it helped.", submission: "Written response" };
+        project.lessons.push(lesson); active.nodes.push(project); selected = lesson.id;
+      } else selected = project.id;
+      setDirty(); drawTree(); drawNode();
+    };
     $("contentTreeSearch").oninput = drawTree; $("learningContentSearch").oninput = drawList; $("learningContentStatus").onchange = drawList;
     $("previewLearningContent").onclick = preview; $("closeLearningContentPreview").onclick = () => previewDialog.close();
     $("duplicateLearningContent").onclick = () => { if (active) duplicateRecord(active); };
