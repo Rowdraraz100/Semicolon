@@ -169,3 +169,33 @@ export const submitAssessment = onCall({ region: REGION }, async request => {
   return grade;
 });
 
+
+// Content-builder progress is also validated against the published structure
+// before merging device changes. Practice answers remain separate from exams.
+export const syncContentProgress = onCall({ region: REGION }, async request => {
+  const uid = await learner(request), { key, state } = request.data || {};
+  if (!keyOk(key) || !state || JSON.stringify(state).length > 1000000) throw new HttpsError("invalid-argument", "Invalid content progress.");
+  const record = await read("siteContent/learningContents/" + key);
+  let item; try { item = JSON.parse(record?.payload || "null"); } catch {}
+  if (!item || item.status !== "published") throw new HttpsError("failed-precondition", "This learning content is not published.");
+  const { modules, lessons, checks } = contentQuestions(item);
+  const lessonIds = new Set(lessons.map(lesson => lesson.id)), quizIds = new Set(checks.map(check => check.key));
+  const projectIds = new Set(modules.filter(module => module.project).map(module => module.id));
+  const now = Date.now();
+  const at = value => number(value, now + 86400000);
+  const clean = {
+    lessons: Object.fromEntries(Object.entries(object(state.lessons)).filter(([id, value]) => lessonIds.has(id) && typeof value?.done === "boolean").map(([id, value]) => [id, { done: value.done, at: at(value.at) }])),
+    quizzes: Object.fromEntries(Object.entries(object(state.quizzes)).filter(([id, value]) => quizIds.has(id) && value === true)),
+    projects: Object.fromEntries(Object.entries(object(state.projects)).filter(([id, value]) => projectIds.has(id) && typeof value?.completed === "boolean").map(([id, value]) => [id, { completed: value.completed, at: at(value.at), submitted: value.submitted === true, response: String(value.response || "").slice(0, 20000), resourceUrl: String(value.resourceUrl || "").slice(0, 2048) }])),
+    certificateId: String(state.certificateId || "").slice(0, 100)
+  };
+  const result = await db().ref("users/" + uid + "/contentProgress/" + key).transaction(old => {
+    const current = old || {}, latest = (left, right) => {
+      const merged = { ...left };
+      for (const [id, value] of Object.entries(right)) if (!merged[id] || value.at >= merged[id].at) merged[id] = value;
+      return merged;
+    };
+    return { lessons: latest(current.lessons || {}, clean.lessons), quizzes: { ...current.quizzes, ...clean.quizzes }, projects: latest(current.projects || {}, clean.projects), certificateId: /^SC-[A-F0-9]{24}$/.test(clean.certificateId) ? clean.certificateId : current.certificateId || clean.certificateId };
+  });
+  return { progress: result.snapshot.val() };
+});

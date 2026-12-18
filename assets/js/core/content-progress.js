@@ -2,6 +2,7 @@
 // Each lesson/project has its own revision so concurrent devices don't erase unrelated work.
 import { onAccessChanged, currentAccess } from "./access.js";
 import { siteDatabase } from "./site-data.js";
+import { learningCall } from "./learning-api.js";
 
 const PREFIX = "semicolon-content-completion-";
 const validId = key => /^[a-zA-Z0-9_-]{1,160}$/.test(key);
@@ -66,15 +67,14 @@ async function syncOne(uid, id) {
   const snapshot = local(uid, id);
   pending.set(key, true);
   try {
-    const sdk = await siteDatabase();
     if (account !== uid) return;
-    const result = await sdk.runTransaction(sdk.ref(sdk.db, "users/" + uid + "/contentProgress/" + id), cloud => merge(cloud, snapshot), { applyLocally: false });
+    const result = await learningCall("syncContentProgress", { key: id, state: snapshot });
     if (account !== uid) return;
     const current = local(uid, id);
-    const merged = merge(result.snapshot.val(), current);
+    const merged = merge(result.progress, current);
     saveLocal(uid, id, merged);
     notify();
-    if (JSON.stringify(current) !== JSON.stringify(snapshot) && JSON.stringify(merged) !== JSON.stringify(normalize(result.snapshot.val()))) {
+    if (JSON.stringify(current) !== JSON.stringify(snapshot) && JSON.stringify(merged) !== JSON.stringify(normalize(result.progress))) {
       setTimeout(() => void syncOne(uid, id), 0);
     }
   } catch (error) {
@@ -88,9 +88,8 @@ function syncAll() {
 export async function flushContentProgress(id) {
   const uid = owner();
   if (uid === "guest") return;
-  const sdk = await siteDatabase();
-  const result = await sdk.runTransaction(sdk.ref(sdk.db, "users/" + uid + "/contentProgress/" + id), cloud => merge(cloud, local(uid, id)), { applyLocally: false });
-  if (owner() === uid) saveLocal(uid, id, merge(result.snapshot.val(), local(uid, id)));
+  const result = await learningCall("syncContentProgress", { key: id, state: local(uid, id) });
+  if (owner() === uid) saveLocal(uid, id, merge(result.progress, local(uid, id)));
 }
 onAccessChanged(async ({ status, user }) => {
   const next = status === "user" ? user.uid : null;

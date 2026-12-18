@@ -8,7 +8,7 @@ import { listCourses, readCourses, escapeMarkup as esc } from "../data/site-cour
 const host = document.getElementById("learningDashboard");
 const worlds = CATALOG.filter(world => world.id !== "book-club");
 let courses = listCourses(), content = {}, issued = {};
-let stopIssued, accountUID;
+let stopIssued, stopVerified, accountUID, verifiedXP = 0;
 let selectedWorld = "";
 const meter = (n, total) => '<progress class="upgrade-meter" value="' + Math.min(n, total) + '" max="' + Math.max(total, 1) + '"></progress>';
 const day = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return localDay(date); };
@@ -39,7 +39,7 @@ function draw() {
     const done = Object.values(state.lessons).filter(record => record.done).length;
     return [{ id, meta, done }];
   });
-  const links = '<div class="upgrade-flex"><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
+  const links = '<div class="upgrade-flex"><a class="btn ghost" href="study.html#notes">Notes &amp; bookmarks</a><a class="btn ghost" href="study.html#flashcards">Flashcards</a><a class="btn ghost" href="study.html#notifications">Notifications</a><a class="btn ghost" href="study.html#portfolio">Portfolio</a><a class="btn ghost" href="assessment.html">Final assessments</a><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
   host.innerHTML = '<div class="pf-sec-head"><h2>Learning dashboard</h2><span class="pf-count">Your next steps</span></div>' +
     '<div class="upgrade-grid"><article class="upgrade-card"><h3>🗺️ Smart roadmap</h3><label class="upgrade-field">Learning goal<select id="roadmapWorld">' +
     worlds.map(w => '<option value="' + w.id + '"' + (world === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>').join("") +
@@ -52,7 +52,7 @@ function draw() {
     '<article class="upgrade-card"><h3>📚 Books & custom courses</h3>' + (custom.length ? '<ul class="upgrade-list">' +
     custom.map(({ id, meta, done }) => '<li><a href="content-viewer.html#' + encodeURIComponent(id) + '">' + esc(meta.title) + '</a><small> · ' + Math.min(done, meta.lessonCount) + '/' + meta.lessonCount + ' lessons</small>' + meter(done, meta.lessonCount) + '</li>').join("") +
     '</ul>' : '<p>Your started books and custom courses will appear here.</p>') + '<a class="btn ghost" href="programs.html#book-club">Explore the Book Club</a></article>' +
-    '<article class="upgrade-card"><h3>🎓 Verified certificates</h3>' + (Object.values(issued).length ? '<ul class="upgrade-list">' + Object.values(issued).map(record => '<li><a href="verify-certificate.html#' + encodeURIComponent(record.id) + '">' + esc(record.title) + '</a><small> · ' + esc(record.completed) + '</small></li>').join('') + '</ul>' : '<p>Verified completion certificates will appear here when you issue them.</p>') + '<a href="verify-certificate.html">Verify a certificate</a></article>' +
+    '<article class="upgrade-card"><h3>🎓 Verified certificates</h3><p><b>' + verifiedXP + ' verified XP</b> · Server-checked lessons and assessments.</p>' + (Object.values(issued).length ? '<ul class="upgrade-list">' + Object.values(issued).map(record => '<li><a href="verify-certificate.html#' + encodeURIComponent(record.id) + '">' + esc(record.title) + '</a><small> · ' + esc(record.completed) + '</small></li>').join('') + '</ul>' : '<p>Verified completion certificates will appear here when you issue them.</p>') + '<a href="verify-certificate.html">Verify a certificate</a></article>' +
     '<article class="upgrade-card"><h3>🧠 Review centre</h3>' + (reviews.length ? '<ul class="upgrade-list">' + reviews.map(({ course, count }) => '<li><a href="' + esc(course.link) + '">' + esc(course.name) + '</a><small> · ' + count + ' due</small></li>').join("") + '</ul>' : '<p>No questions due for review. Keep learning to build your memory.</p>') + '<h3>Learning tools</h3>' + links + '</article></div>';
   host.querySelector("#roadmapWorld").onchange = event => { selectedWorld = event.target.value; draw(); host.querySelector("#roadmapWorld").focus(); };
 }
@@ -61,7 +61,7 @@ Promise.all([withSiteFallback(readCourses(), null), withSiteFallback(readSiteDat
 for (const event of ["semicolon:synced", "semicolon:content-progress", "semicolon:about", "storage"]) window.addEventListener(event, draw);
 
 onAccessChanged(async ({ status, user }) => {
-  stopIssued?.(); stopIssued = null; issued = {};
+  stopIssued?.(); stopVerified?.(); stopIssued = stopVerified = null; issued = {}; verifiedXP = 0;
   accountUID = status === "user" ? user.uid : null; draw();
   if (!accountUID) return;
   const uid = accountUID;
@@ -69,5 +69,6 @@ onAccessChanged(async ({ status, user }) => {
     const sdk = await siteDatabase();
     if (uid !== accountUID) return;
     stopIssued = sdk.onValue(sdk.ref(sdk.db, "users/" + uid + "/issuedCertificates"), snap => { issued = snap.val() || {}; draw(); }, () => {});
+    stopVerified = sdk.onValue(sdk.ref(sdk.db, "users/" + uid + "/verifiedProgress"), snap => { verifiedXP = snap.val()?.xp || 0; draw(); }, () => {});
   } catch {}
 });

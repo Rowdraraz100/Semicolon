@@ -29,7 +29,6 @@
           }
         },
         "contentProgress": {
-          ".write": "auth != null && auth.uid === $uid && data.parent().child('role').val() === 'user' && auth.token.firebase.sign_in_provider !== 'anonymous'",
           "$content": {
             ".validate": "$content.matches(/^[a-z0-9-]{1,80}$/)",
             "lessons": {

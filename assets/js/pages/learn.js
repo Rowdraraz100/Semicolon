@@ -9,6 +9,7 @@ import { withSiteFallback } from "../core/site-data.js";
 import { currentAccess, onAccessChanged, signInPage } from "../core/access.js";
 import "../core/auth.js";
 import { recordLessonEvidence } from "../core/verified-progress.js";
+import { translateLearningNodes } from "../core/learning-translation.js";
 import { learningCourses, lessonArticle, readCourses } from "../data/site-courses.js";
 import { decodeArticle, renderArticle } from "../core/article.js";
 
@@ -383,6 +384,11 @@ function render() {
   $("path").innerHTML = review + `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + project + trophy(c, n >= L);
   $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
   if (due) $("reviewGo").onclick = openReview;
+  const requested = new URLSearchParams(location.search).get("lesson");
+  if (requested !== null && /^\d+$/.test(requested)) {
+    const node = $("path").querySelector('.node[data-i="' + requested + '"]');
+    if (node) { node.closest("details").open = true; requestAnimationFrame(() => node.scrollIntoView({ block: "center" })); }
+  }
 }
 
 // The last stop on every path: the course certificate.
@@ -468,7 +474,7 @@ function step() {
   if (kind === "article") {
     const module = c.modules.find(item => lessonIndex >= item.start && lessonIndex < item.end);
     B.innerHTML = `<article class="learning-article">
-      <header class="article-header"><p>${esc(module?.name || c.name)}</p><h2>${esc(lesson.n)}</h2></header>
+      <header class="article-header"><p>${esc(module?.name || c.name)}</p><h2>${esc(lesson.n)}</h2><a class="article-study-link" target="_blank" rel="noopener" href="study.html?kind=bookmark&amp;title=${encodeURIComponent(lesson.n)}&amp;href=${encodeURIComponent("learn.html?lesson=" + lessonIndex + "#" + c.slug)}#notes">Save note or bookmark</a></header>
       <div class="prose">${renderArticle(s.blocks)}</div>
     </article>`;
     foot("", "", "", lesson.s.length > 1 ? "START PRACTICE" : "FINISH LESSON");
@@ -506,6 +512,7 @@ function step() {
     });
   }
   if ($("bitAsk")) { bitHints = 0; $("bitAsk").onclick = askForHint; }
+  void translateLearningNodes(B);
 }
 
 // ---- Ask Bit: AI hints (assets/js/core/tutor.js → functions/index.js) ----

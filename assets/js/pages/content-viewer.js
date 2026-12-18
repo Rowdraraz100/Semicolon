@@ -1,3 +1,4 @@
+import { translateLearningNodes } from "../core/learning-translation.js";
 import { auth } from "../core/firebase.js";
 import { readSiteData, siteDatabase } from "../core/site-data.js";
 import { readContentProgress, saveContentProgress, flushContentProgress } from "../core/content-progress.js";
@@ -109,6 +110,7 @@ function draw(item) {
   const outline = visibleModules.map(module => `<li>${escapeHTML(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#${encodeURIComponent(lesson.id)}" data-content-lesson="${escapeHTML(lesson.id)}">${escapeHTML(lesson.title)}</a></li>`).join("")}</ol></li>`).join("");
   const sections = visibleModules.map((module, moduleIndex) => `<section class="content-published-module" data-module-index="${moduleIndex}"><div class="content-module-heading"><h2>${escapeHTML(module.title)}</h2><span class="content-module-state"></span></div>${moduleMedia(module)}${module.overview ? `<p>${escapeHTML(module.overview)}</p>` : ""}${module.lessons.map(lesson => `<article id="${escapeHTML(lesson.id)}" class="content-published-lesson" data-lesson-id="${escapeHTML(lesson.id)}"><h3>${escapeHTML(lesson.title)}</h3>${(lesson.blocks || []).map(block => renderBlock(block, `${lesson.id}-${block.id || "block-quiz"}`)).join("")}${(lesson.quizzes || []).map((quiz, index) => quizMarkup({ ...quiz, text: quiz.question, items: quiz.options }, `${lesson.id}-quiz-${index}`)).join("")}${lesson.practice ? `<aside class="content-practice"><h4>${escapeHTML(lesson.practice.title || "Practice activity")}</h4><p>${escapeHTML(lesson.practice.instructions)}</p><p><strong>Try it in real life</strong><br>${escapeHTML(lesson.practice.application)}</p><small>Submit as ${escapeHTML(lesson.practice.submission || "Written response")}</small></aside>` : ""}<button type="button" class="content-lesson-complete" data-lesson-complete="${escapeHTML(lesson.id)}">Mark lesson complete</button></article>`).join("")}${moduleProject(module)}<p class="content-module-complete-note"></p></section>`).join("");
   host.innerHTML = `<header>${image}<div><span>${escapeHTML(type)} · ${escapeHTML(activeItem.difficulty || "All levels")}</span><h1>${escapeHTML(activeItem.title)}</h1><p>${escapeHTML(activeItem.description)}</p><small>${escapeHTML(activeItem.author || "")} · ${escapeHTML(activeItem.duration || "Self-paced")}</small></div></header>${objectives}${summary}<nav class="content-outline"><h2>Course outline</h2><ol>${outline}</ol></nav>${sections}`;
+  const save = document.createElement("a"); save.textContent = "Save note or bookmark"; save.href = "study.html?kind=bookmark&title=" + encodeURIComponent(activeItem.title) + "&href=" + encodeURIComponent("content-viewer.html#" + contentId) + "#notes"; save.target = "_blank"; save.rel = "noopener"; host.querySelector("header")?.append(save);
   host.querySelectorAll("[data-content-lesson]").forEach(link => link.onclick = event => {
     event.preventDefault(); document.getElementById(link.dataset.contentLesson)?.scrollIntoView({ block: "start" });
   });
@@ -180,6 +182,7 @@ function draw(item) {
   host.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); if (!selected) { feedback.textContent = "Choose an answer first."; return; } const correct = Number(form.dataset.correct) === Number(selected.value); feedback.textContent = `${correct ? "That’s right." : "Not quite."} ${form.dataset.explanation || ""}`; feedback.classList.toggle("correct", correct); feedback.classList.toggle("incorrect", !correct); if (correct && form.dataset.quizKey) { learnerProgress.quizzes[form.dataset.quizKey] = true; writeLearnerProgress(); updateCompletion(); } }));
   refreshCompletion = updateCompletion;
   updateCompletion();
+  void translateLearningNodes(host);
   if (currentAccess().status === "user") {
     const uid = currentAccess().user.uid;
     siteDatabase().then(async sdk => {

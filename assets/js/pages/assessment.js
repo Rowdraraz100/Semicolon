@@ -1,3 +1,4 @@
+import { translateLearningNodes } from "../core/learning-translation.js";
 import { learningCall } from "../core/learning-api.js";
 import { listCourses, readCourses } from "../data/site-courses.js";
 import { readSiteData, withSiteFallback } from "../core/site-data.js";
@@ -24,6 +25,7 @@ function renderQuestions(questions) {
     else control = '<label class="upgrade-field">Your answer<input required name="q' + i + '" autocomplete="off"></label>';
     return '<fieldset class="upgrade-card"><legend><b>' + (i + 1) + '. ' + esc(q.q) + '</b></legend>' + control + '</fieldset>';
   }).join("");
+  void translateLearningNodes($("examQuestions"));
   $("examQuestions").querySelectorAll("[data-pieces]").forEach(group => {
     const chosen = $("examQuestions").querySelector('[data-chosen="' + group.dataset.pieces + '"]');
     const reset = $("examQuestions").querySelector('[data-reset="' + group.dataset.pieces + '"]');

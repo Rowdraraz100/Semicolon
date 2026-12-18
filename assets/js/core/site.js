@@ -45,12 +45,15 @@
 
   const primary = [
     ["Home", "home", "index.html"],
+    ["Search", "compass", "study.html#search"],
     ["My Learning", "book", "learn.html", null, true],
     ["All courses", "compass", "learn.html#courses", "all", true],
     ["Completed", "cap", "learn.html#completed", "done", true],
     ["The Lab", "flask", "lab.html", null, true],
     ["Profile", "user", "profile.html", null, true],
     ["Learning Studio", "spark", "studio.html", null, true],
+    ["Study centre", "book", "study.html#notes", null, true],
+    ["Notifications", "talk", "study.html#notifications", null, true],
     ["Programs", "map", "programs.html"]
   ];
   const additional = [

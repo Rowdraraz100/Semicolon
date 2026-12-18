@@ -78,7 +78,7 @@ const adminMenu = $("adminNavigation"), menuToggle = $("adminMenuToggle");
 const mobileAdmin = matchMedia("(max-width: 740px)");
 function positionSignOut() {
   const button = $("adminSignOut");
-  const inMenu = mobileAdmin.matches && document.body.classList.contains("admin-authorized");
+  const inMenu = mobileAdmin.matches;
   const destination = inMenu ? adminMenu : menuToggle.parentElement;
   if (button.parentElement !== destination) destination.append(button);
 }
@@ -995,6 +995,7 @@ async function leaveAdmin() {
   }
 }
 $("adminSignOut").onclick = () => { setAdminMenu(false); void leaveAdmin(); };
+$("adminGateSignOut").onclick = leaveAdmin;
 
 onAccessChanged(({ status, user: account, role: accountRole }) => {
   if (status !== "admin" || user !== account || role !== accountRole) {
@@ -1005,11 +1006,13 @@ onAccessChanged(({ status, user: account, role: accountRole }) => {
   if (status !== "checking") window.SemicolonSession?.set(user);
   document.body.classList.toggle("admin-authorized", status === "admin");
   positionSignOut();
-  menuToggle.hidden = status !== "admin";
+  menuToggle.hidden = status !== "admin" && status !== "checking";
+  menuToggle.disabled = status !== "admin";
   if (status !== "admin") setAdminMenu(false);
   $("adminLoading").hidden = status !== "checking";
   $("adminGate").hidden = status === "checking" || status === "admin";
-  $("adminSignOut").hidden = !user;
+  $("adminSignOut").hidden = !user || status === "checking";
+  $("adminGateSignOut").hidden = !user || status === "checking" || status === "admin";
   $("adminLogin").hidden = status !== "guest";
   $("adminRetry").hidden = status !== "error";
   if (status === "admin") { openWorkspace(accountRole || "admin"); return; }

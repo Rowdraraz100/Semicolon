@@ -37,6 +37,7 @@
     <nav class="ft-col" aria-label="Learn">
       <h4>Learn</h4>
       ${link("programs.html", "Learning Programs")}
+      ${link("study.html#search", "Search Semicolon")}
       ${link("how-it-works.html", "How It Works")}
       <a href="learn.html#beginner">🐍 Python Beginner</a>
       <a href="learn.html#advanced">⚙️ Python Advanced</a>

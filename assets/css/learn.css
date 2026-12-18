@@ -316,3 +316,5 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 .sk-line2{display:block;width:var(--w);height:13px;margin:6px 0 11px}
 @keyframes sk-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 @media (prefers-reduced-motion:reduce){.sk,.sk-real .enroll-ico,.sk-real .enroll-go,.sk-real .node{animation:none}}
+
+.article-study-link { display: inline-block; color: inherit; font-size: .9rem; text-decoration: underline; margin-top: 8px; }
