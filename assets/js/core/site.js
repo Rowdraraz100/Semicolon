@@ -44,30 +44,21 @@
   }
 
   const primary = [
+    ["Home", "home", "index.html"],
     ["My Learning", "book", "learn.html", null, true],
     ["All courses", "compass", "learn.html#courses", "all", true],
     ["Completed", "cap", "learn.html#completed", "done", true],
     ["The Lab", "flask", "lab.html", null, true],
     ["Profile", "user", "profile.html", null, true],
     ["Learning Studio", "spark", "studio.html", null, true],
-    ["Programs", "map", "programs.html"],
-    ["Home", "home", "index.html"]
+    ["Programs", "map", "programs.html"]
   ];
   const additional = [
     ["About Us", "spark", "about.html"], ["How It Works", "play", "how-it-works.html"],
     ["Blog", "page", "blog.html"], ["Team", "talk", "team.html"],
-    ["Contact", "keyboard", "contact.html"], ["Join the Team", "plus", "join-team.html"],
-    ["Privacy Policy", "lock", "privacy.html"], ["Terms of Use", "check", "terms.html"]
+    ["Contact", "keyboard", "contact.html"], ["Join the Team", "plus", "join-team.html"]
   ];
-  for (const args of primary) panel.append(entry(...args));
-
-  const more = document.createElement("details");
-  more.className = "site-menu-more";
-  const summary = document.createElement("summary");
-  summary.className = "site-menu-item";
-  summary.append(svg("compass", "site-menu-icon"), document.createTextNode("More pages"), svg("next", "site-menu-arrow"));
-  more.append(summary, ...additional.map(args => entry(...args)));
-  panel.append(more);
+  for (const args of [...primary, ...additional]) panel.append(entry(...args));
 
   const account = document.createElement("div");
   account.className = "site-menu-account";
@@ -90,14 +81,9 @@
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     if (open) {
-      const current = panel.querySelector('[aria-current="page"]');
-      more.open = !!current?.closest("details");
       panel.scrollTop = 0;
-      const focus = current?.getClientRects().length ? current : [...panel.children].find(el => el.getClientRects().length);
-      if (!focus) return;
-      focus.focus({ preventScroll: true });
-      const clipped = focus.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom + 8;
-      if (clipped > 0) panel.scrollTop = clipped;
+      const first = [...panel.querySelectorAll("a,button")].find(el => el.getClientRects().length);
+      first?.focus({ preventScroll: true });
     } else if (restoreFocus) burger.focus({ preventScroll: true });
   }
   setMenu(false);

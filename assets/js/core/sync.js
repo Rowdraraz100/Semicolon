@@ -1,12 +1,12 @@
 // Merge account and local progress without overwriting lessons completed on another device.
 import { app } from "./firebase.js";
 import { onAccessChanged } from "./access.js";
-import { getDatabase, ref, runTransaction, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import { getDatabase, ref, runTransaction, update, serverTimestamp, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeCloudProgress, mergeProgress } from "./progress.js";
 import { loadAbout, writeAboutLocal } from "./about.js";
 
 const db = getDatabase(app);
-let user = null, status = "local", revision = 0, timer, queuedProgress;
+let user = null, status = "local", revision = 0, timer, queuedProgress, stopProgressWatch;
 const backupKey = uid => "semicolon-progress-account-" + uid;
 function backup(uid, progress) {
   try { localStorage.setItem(backupKey(uid), JSON.stringify(progress)); } catch {}
@@ -57,13 +57,15 @@ async function sync(account, saveProfile = false) {
 
 onAccessChanged(({ status: accessStatus, user: account }) => {
   clearTimeout(timer);
+  stopProgressWatch?.(); stopProgressWatch = null;
   revision++;
   user = accessStatus === "user" ? account : null;
   queuedProgress = undefined;
   if (accessStatus === "checking" || accessStatus === "error") return;
   const owner = localStorage.getItem(OWNER_KEY);
   if (owner && (owner !== account?.uid || accessStatus === "disabled")) {
-    backup(owner, readProgress());
+    if (accessStatus === "disabled") localStorage.removeItem(backupKey(owner));
+    else backup(owner, readProgress());
     localStorage.removeItem(PROGRESS_KEY);
     localStorage.removeItem(OWNER_KEY);
     writeAboutLocal(null);
@@ -72,8 +74,17 @@ onAccessChanged(({ status: accessStatus, user: account }) => {
     localStorage.setItem(OWNER_KEY, account.uid);
     writeProgress(mergeProgress(readProgress(), restore(account.uid)));
     void sync(account, true);
+    if (navigator.onLine) {
+      stopProgressWatch = onValue(ref(db, "users/" + account.uid + "/progress"), snapshot => {
+        if (user !== account || !snapshot.exists()) return;
+        const old = readProgress(), merged = mergeCloudProgress(old, snapshot.val());
+        if (JSON.stringify(old) === JSON.stringify(merged)) return;
+        writeProgress(merged); backup(account.uid, merged);
+        if (status !== "syncing") announce("synced");
+      }, () => { /* Transaction retry handles connection and permission errors. */ });
+    }
     // Refresh this account's "about you" details (name, daily goal…) on this device.
-    loadAbout(account.uid).catch(err => console.warn("Semicolon: couldn’t load account details", err));
+    if (navigator.onLine) loadAbout(account.uid).catch(err => console.warn("Semicolon: couldn’t load account details", err));
   } else if (accessStatus === "guest") {
     localStorage.removeItem(OWNER_KEY);
     writeAboutLocal(null);

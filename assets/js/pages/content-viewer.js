@@ -1,7 +1,7 @@
 import { auth } from "../core/firebase.js";
 import { readSiteData, siteDatabase } from "../core/site-data.js";
 import { readContentProgress, saveContentProgress, flushContentProgress } from "../core/content-progress.js";
-import { currentAccess } from "../core/access.js";
+import { currentAccess, onAccessChanged } from "../core/access.js";
 import { issueVerifiedCertificate, verificationLink } from "../core/certificates.js";
 
 const host = document.getElementById("publishedLearningContent");
@@ -106,9 +106,12 @@ function draw(item) {
   const objectives = (activeItem.objectives || []).length ? `<section><h2>What you’ll learn</h2><ul>${activeItem.objectives.map(objective => `<li>${escapeHTML(objective)}</li>`).join("")}</ul></section>` : "";
   const summary = activeItem.summaryVideo ? `<section><h2>Book summary video</h2>${validMedia(activeItem.summaryVideo, "video") ? videoMarkup(activeItem.summaryVideo, "Book summary video") : ""}</section>` : "";
   const visibleModules = activeItem.nodes;
-  const outline = visibleModules.map(module => `<li>${escapeHTML(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#${encodeURIComponent(lesson.id)}">${escapeHTML(lesson.title)}</a></li>`).join("")}</ol></li>`).join("");
+  const outline = visibleModules.map(module => `<li>${escapeHTML(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#${encodeURIComponent(lesson.id)}" data-content-lesson="${escapeHTML(lesson.id)}">${escapeHTML(lesson.title)}</a></li>`).join("")}</ol></li>`).join("");
   const sections = visibleModules.map((module, moduleIndex) => `<section class="content-published-module" data-module-index="${moduleIndex}"><div class="content-module-heading"><h2>${escapeHTML(module.title)}</h2><span class="content-module-state"></span></div>${moduleMedia(module)}${module.overview ? `<p>${escapeHTML(module.overview)}</p>` : ""}${module.lessons.map(lesson => `<article id="${escapeHTML(lesson.id)}" class="content-published-lesson" data-lesson-id="${escapeHTML(lesson.id)}"><h3>${escapeHTML(lesson.title)}</h3>${(lesson.blocks || []).map(block => renderBlock(block, `${lesson.id}-${block.id || "block-quiz"}`)).join("")}${(lesson.quizzes || []).map((quiz, index) => quizMarkup({ ...quiz, text: quiz.question, items: quiz.options }, `${lesson.id}-quiz-${index}`)).join("")}${lesson.practice ? `<aside class="content-practice"><h4>${escapeHTML(lesson.practice.title || "Practice activity")}</h4><p>${escapeHTML(lesson.practice.instructions)}</p><p><strong>Try it in real life</strong><br>${escapeHTML(lesson.practice.application)}</p><small>Submit as ${escapeHTML(lesson.practice.submission || "Written response")}</small></aside>` : ""}<button type="button" class="content-lesson-complete" data-lesson-complete="${escapeHTML(lesson.id)}">Mark lesson complete</button></article>`).join("")}${moduleProject(module)}<p class="content-module-complete-note"></p></section>`).join("");
   host.innerHTML = `<header>${image}<div><span>${escapeHTML(type)} · ${escapeHTML(activeItem.difficulty || "All levels")}</span><h1>${escapeHTML(activeItem.title)}</h1><p>${escapeHTML(activeItem.description)}</p><small>${escapeHTML(activeItem.author || "")} · ${escapeHTML(activeItem.duration || "Self-paced")}</small></div></header>${objectives}${summary}<nav class="content-outline"><h2>Course outline</h2><ol>${outline}</ol></nav>${sections}`;
+  host.querySelectorAll("[data-content-lesson]").forEach(link => link.onclick = event => {
+    event.preventDefault(); document.getElementById(link.dataset.contentLesson)?.scrollIntoView({ block: "start" });
+  });
   const allLessons = visibleModules.flatMap(module => module.lessons);
   const requireProjectsForCertificate = activeItem.certificate?.requireProjects !== false;
   const requiredProjects = requireProjectsForCertificate ? visibleModules.filter(module => module.project?.required !== false && module.project) : [];
@@ -138,21 +141,23 @@ function draw(item) {
   };
   completion.append(completionStatus, certificateButton, verifyButton, verifyLink); host.append(completion);
   function updateCompletion() {
-    const courseReady = allLessons.every(lesson => learnerProgress.completed.includes(lesson.id)) && requiredProjects.every(module => learnerProgress.projects[module.id]?.completed === true);
+    const checking = currentAccess().status === "checking";
+    const courseReady = allLessons.length > 0 && allLessons.every(lesson => learnerProgress.completed.includes(lesson.id)) && requiredProjects.every(module => learnerProgress.projects[module.id]?.completed === true);
     visibleModules.forEach((module, index) => {
       const section = host.querySelector(`[data-module-index="${index}"]`), unlocked = moduleReady(index), complete = moduleComplete(module);
       section.classList.toggle("locked", !unlocked); section.querySelector(".content-module-state").textContent = complete ? "Completed" : unlocked ? "In progress" : "Locked";
       section.querySelector(".content-module-complete-note").textContent = !unlocked ? "Complete the previous module to unlock this one." : complete ? "Module complete. Continue to the next module." : "Finish every lesson and the project to complete this module.";
-      section.querySelectorAll("[data-lesson-complete]").forEach(button => { const lesson = allLessons.find(item => item.id === button.dataset.lessonComplete), done = learnerProgress.completed.includes(button.dataset.lessonComplete), ready = lessonReady(lesson); button.disabled = !unlocked || (!done && !ready); button.textContent = done ? "Completed ✓ · Undo" : ready ? "Mark lesson complete" : "Complete the quiz first"; button.classList.toggle("completed", done); });
+      section.querySelectorAll("[data-lesson-complete]").forEach(button => { const lesson = allLessons.find(item => item.id === button.dataset.lessonComplete), done = learnerProgress.completed.includes(button.dataset.lessonComplete), ready = lessonReady(lesson); button.disabled = checking || !unlocked || (!done && !ready); button.textContent = done ? "Completed ✓ · Undo" : ready ? "Mark lesson complete" : "Complete the quiz first"; button.classList.toggle("completed", done); });
       const projectButton = section.querySelector("[data-project-complete]");
-      if (projectButton) { const done = learnerProgress.projects[projectButton.dataset.projectComplete]?.completed === true; projectButton.disabled = !unlocked || !module.lessons.every(lesson => learnerProgress.completed.includes(lesson.id)); projectButton.textContent = done ? "Project completed ✓ · Undo" : "Mark project complete"; projectButton.classList.toggle("completed", done); }
+      if (projectButton) { const done = learnerProgress.projects[projectButton.dataset.projectComplete]?.completed === true; projectButton.disabled = checking || !unlocked || !module.lessons.every(lesson => learnerProgress.completed.includes(lesson.id)); projectButton.textContent = done ? "Project completed ✓ · Undo" : "Mark project complete"; projectButton.classList.toggle("completed", done); }
       const projectForm = section.querySelector(".content-project-form");
-      if (projectForm) projectForm.querySelectorAll("input, textarea, button").forEach(control => { control.disabled = !unlocked || !module.lessons.every(lesson => learnerProgress.completed.includes(lesson.id)); });
+      if (projectForm) projectForm.querySelectorAll("input, textarea, button").forEach(control => { control.disabled = checking || !unlocked || !module.lessons.every(lesson => learnerProgress.completed.includes(lesson.id)); });
     });
-    completionStatus.textContent = courseReady ? "Course complete! Your certificate is ready." : `${allLessons.filter(lesson => learnerProgress.completed.includes(lesson.id)).length} of ${allLessons.length} lessons complete`;
-    certificateButton.hidden = !courseReady;
+    host.querySelectorAll("form.content-quiz input, form.content-quiz button").forEach(control => { control.disabled = checking; });
+    completionStatus.textContent = checking ? "Checking your learning account…" : courseReady ? "Course complete! Your certificate is ready." : `${allLessons.filter(lesson => learnerProgress.completed.includes(lesson.id)).length} of ${allLessons.length} lessons complete`;
+    certificateButton.hidden = checking || !courseReady;
     const verified = /^SC-[A-F0-9]{24}$/.test(learnerProgress.certificateId);
-    verifyButton.hidden = !courseReady || verified || currentAccess().status !== "user";
+    verifyButton.hidden = checking || !courseReady || verified || currentAccess().status !== "user";
     verifyLink.hidden = !courseReady || !verified;
     if (verified) verifyLink.href = verificationLink(learnerProgress.certificateId);
   }
@@ -161,16 +166,30 @@ function draw(item) {
   host.querySelectorAll(".content-project-form").forEach(form => form.onsubmit = async event => {
     event.preventDefault(); const projectId = form.dataset.projectForm, response = form.elements.response.value.trim(), resourceUrl = form.elements.resourceUrl.value.trim();
     learnerProgress.projects[projectId] = { ...(learnerProgress.projects[projectId] || {}), response, resourceUrl, completed: true, submitted: false }; writeLearnerProgress(); form.querySelector(".content-project-status").textContent = "Saved on this device. Sign in to send it to the admin for review."; updateCompletion();
-    if (currentAccess().status !== "user") return;
+    if (currentAccess().status !== "user" || !navigator.onLine) return;
+    const account = auth.currentUser;
     try {
-      let studentName = auth.currentUser.displayName || auth.currentUser.email || "Learner"; try { studentName = JSON.parse(localStorage.getItem("semicolon-about"))?.name || studentName; } catch {}
-      const sdk = await siteDatabase(); await sdk.set(sdk.ref(sdk.db, `contentSubmissions/${contentId}/${auth.currentUser.uid}/${projectId}`), { contentId, uid: auth.currentUser.uid, contentTitle: activeItem.title, studentName, projectId, projectTitle: visibleModules.find(module => module.id === projectId)?.project?.title || "Module project", response, resourceUrl, status: "submitted", feedback: "", updatedAt: sdk.serverTimestamp(), reviewedAt: 0 });
+      let studentName = account.displayName || account.email || "Learner"; try { studentName = JSON.parse(localStorage.getItem("semicolon-about"))?.name || studentName; } catch {}
+      const sdk = await siteDatabase(); if (auth.currentUser?.uid !== account.uid) return; await sdk.set(sdk.ref(sdk.db, `contentSubmissions/${contentId}/${account.uid}/${projectId}`), { contentId, uid: account.uid, contentTitle: activeItem.title, studentName, projectId, projectTitle: visibleModules.find(module => module.id === projectId)?.project?.title || "Module project", response, resourceUrl, status: "submitted", feedback: "", updatedAt: sdk.serverTimestamp(), reviewedAt: 0 });
+      if (auth.currentUser?.uid !== account.uid) return;
       learnerProgress.projects[projectId].submitted = true; writeLearnerProgress(); form.querySelector(".content-project-status").textContent = "Submitted to the admin for review.";
     } catch { form.querySelector(".content-project-status").textContent = "Saved locally, but could not send it to the admin yet."; }
   });
   host.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); if (!selected) { feedback.textContent = "Choose an answer first."; return; } const correct = Number(form.dataset.correct) === Number(selected.value); feedback.textContent = `${correct ? "That’s right." : "Not quite."} ${form.dataset.explanation || ""}`; feedback.classList.toggle("correct", correct); feedback.classList.toggle("incorrect", !correct); if (correct && form.dataset.quizKey) { learnerProgress.quizzes[form.dataset.quizKey] = true; writeLearnerProgress(); updateCompletion(); } }));
   refreshCompletion = updateCompletion;
   updateCompletion();
+  if (currentAccess().status === "user") {
+    const uid = currentAccess().user.uid;
+    siteDatabase().then(async sdk => {
+      const records = (await sdk.get(sdk.ref(sdk.db, "contentSubmissions/" + contentId + "/" + uid))).val() || {};
+      if (currentAccess().user?.uid !== uid) return;
+      host.querySelectorAll(".content-project-form").forEach(form => {
+        const record = records[form.dataset.projectForm];
+        if (!record) return;
+        form.querySelector(".content-project-status").textContent = record.status === "reviewed" ? "Reviewed: " + (record.feedback || "No additional feedback.") : "Submitted to the admin for review.";
+      });
+    }).catch(() => {});
+  }
 }
 
 async function printCertificate(item) {
@@ -200,6 +219,7 @@ window.addEventListener("semicolon:content-progress", () => {
   learnerProgress = readLearnerProgress();
   refreshCompletion?.();
 });
+onAccessChanged(() => { if (activeItem) { const uid = currentAccess().status === "user" ? currentAccess().user.uid : "guest"; if (activeOwner !== uid) draw(activeItem); else refreshCompletion?.(); } });
 
 try {
   if (!/^[a-z0-9-]{1,80}$/.test(contentId)) throw new Error("Choose a book or course from the Book Club.");

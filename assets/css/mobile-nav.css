@@ -29,10 +29,6 @@ header > nav > .site-mobile-menu{left:clamp(14px,5vw,64px);right:clamp(14px,5vw,
 .site-mobile-menu .site-menu-item:focus-visible{outline:2px solid #9c74e6;outline-offset:-2px}
 .site-menu-icon,.site-menu-arrow{display:block;width:20px;height:20px;flex:none}
 .site-menu-arrow{margin-inline-start:auto;width:16px;height:16px;opacity:.63}
-.site-mobile-menu summary{list-style:none}
-.site-mobile-menu summary::-webkit-details-marker{display:none}
-.site-menu-more[open] summary .site-menu-arrow{transform:rotate(90deg)}
-.site-menu-more a{margin-inline-start:10px}
 .site-menu-account{display:grid;border-top:1px solid var(--muted);padding-top:7px;margin-top:3px}
 .site-menu-account button{color:var(--muted)}
 .shared-menu-header{max-width:1180px;margin:auto;padding:12px clamp(12px,4vw,40px)}
