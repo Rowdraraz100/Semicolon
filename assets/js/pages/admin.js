@@ -819,7 +819,11 @@ function openWorkspace(access) {
 }
 
 async function leaveAdmin() {
-  try { await contentBuilder.flush(); await signOut(auth); }
+  try {
+    await contentBuilder.flush();
+    await signOut(auth);
+    location.replace("index.html");
+  }
   catch (error) {
     if (canManageSite(role)) message(errorText(error));
     else $("adminGateMessage").textContent = errorText(error);
