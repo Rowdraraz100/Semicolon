@@ -1,4 +1,4 @@
-:root[data-signed-in="yes"] :is(.lab-demo-page, [data-lab-demo]) { display: none; }
+:root[data-signed-in="yes"] :is(.lab-demo-page, [data-lab-demo]), :root.signed-in :is(.lab-demo-page, [data-lab-demo]) { display: none; }
 .lab-demo-page { width: min(100% - 32px, 640px); margin: 24px auto 60px; }
 .lab-demo-heading { margin-bottom: 18px; }
 .lab-demo-heading p { margin: 4px 0 0; }
