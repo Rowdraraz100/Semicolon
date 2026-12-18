@@ -25,8 +25,8 @@ const userForm = $("userForm"), userDialog = $("userDialog"), deleteUserDialog =
 let user, role, subscriptions = [], accessCheck = 0;
 let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
 let labSettings, labRevision;
-let userRecords, userEmails, editingUser, deletingUser;
-const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, role: () => role });
+let userRecords, userEmails, editingUser, deletingUser, submissionRecords;
+const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, update, role: () => role });
 const articleReaders = new WeakMap();
 let projectReader;
 const blogEditor = initBlogEditor({ addOptions, button, courses: () => listCourses(records), errorText, message, saveVersion, text });
@@ -71,7 +71,7 @@ async function saveVersion(path, value, revision) {
 }
 
 function showPanel() {
-  const panels = ["courses", "content-builder", "lab", "blog", "pages", "users"];
+  const panels = ["courses", "content-builder", "lab", "blog", "pages", "submissions", "users"];
   const hash = location.hash.slice(1);
   const active = panels.includes(hash) ? hash : "courses";
   for (const id of panels) {
@@ -82,6 +82,34 @@ function showPanel() {
   }
   message("");
 }
+
+function drawSubmissions() {
+  const list = $("submissionList"), query = $("submissionSearch").value.trim().toLowerCase(), filter = $("submissionStatus").value;
+  const entries = Object.entries(submissionRecords || {}).flatMap(([contentId, users]) => Object.entries(users || {}).flatMap(([uid, projects]) => Object.entries(projects || {}).map(([projectId, record]) => ({ contentId, uid, projectId, ...record }))));
+  const matches = entries.filter(item => (filter === "all" || item.status === filter) && (!query || `${item.contentTitle} ${item.projectTitle} ${item.studentName} ${item.uid} ${item.response}`.toLowerCase().includes(query)));
+  $("submissionCount").textContent = `${matches.length} submission${matches.length === 1 ? "" : "s"}`;
+  list.replaceChildren();
+  if (!matches.length) { list.append(text("li", "No project submissions match these filters.")); return; }
+  for (const item of matches.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))) {
+    const row = document.createElement("li"), info = document.createElement("div"), actions = document.createElement("div");
+    info.className = "admin-user-info"; actions.className = "admin-submission-actions";
+    info.append(text("strong", item.projectTitle || "Module project"), text("small", `${item.contentTitle || item.contentId} · ${item.studentName || item.uid}`, "admin-status"));
+    if (item.response) info.append(text("p", item.response, "admin-submission-response"));
+    if (item.resourceUrl) { const link = document.createElement("a"); link.href = item.resourceUrl; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Open student resource"; info.append(link); }
+    const status = document.createElement("select"); [["submitted", "Submitted"], ["reviewed", "Reviewed"]].forEach(([value, label]) => status.add(new Option(label, value))); status.value = item.status === "reviewed" ? "reviewed" : "submitted";
+    const feedback = document.createElement("textarea"); feedback.rows = 2; feedback.placeholder = "Feedback for the student"; feedback.value = item.feedback || "";
+    const save = button("Save review", async () => {
+      save.disabled = true;
+      try { await update(ref(db, `contentSubmissions/${item.contentId}/${item.uid}/${item.projectId}`), { status: status.value, feedback: feedback.value.trim(), reviewedAt: serverTimestamp() }); }
+      catch (error) { message(errorText(error)); }
+      finally { save.disabled = false; }
+    });
+    actions.append(status, feedback, save); row.append(info, actions); list.append(row);
+  }
+}
+
+$("submissionSearch").oninput = drawSubmissions;
+$("submissionStatus").onchange = drawSubmissions;
 window.addEventListener("hashchange", showPanel);
 showPanel();
 $("adminHome").onclick = event => {
@@ -725,7 +753,7 @@ function disconnectWorkspace() {
   subscriptions = [];
   labEditor.reset();
   blogEditor.reset();
-  role = records = notice = pages = labSettings = userRecords = userEmails = undefined;
+  role = records = notice = pages = labSettings = userRecords = userEmails = submissionRecords = undefined;
   editingUser = deletingUser = undefined;
   userForm.reset();
   $("userEmail").textContent = $("deleteUserText").textContent = "";
@@ -742,6 +770,8 @@ function disconnectWorkspace() {
   if (userDialog.open) userDialog.close();
   if (deleteUserDialog.open) deleteUserDialog.close();
   $("userList").replaceChildren(text("li", "Loading accounts…"));
+  $("submissionList").replaceChildren(text("li", "Loading submissions…"));
+  $("submissionCount").textContent = "Loading submissions…";
 }
 
 function openWorkspace(access) {
@@ -782,6 +812,9 @@ function openWorkspace(access) {
     const first = pages === undefined;
     pages = value;
     if (first) { $("pageFields").disabled = false; void fillPage(); }
+  });
+  listen("contentSubmissions", value => { submissionRecords = value || {}; drawSubmissions(); }, () => {
+    $("submissionList").replaceChildren(text("li", "Project submissions could not load."));
   });
 }
 

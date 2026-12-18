@@ -6,12 +6,39 @@ const labels = { book: "Book", course: "Course", program: "Custom Learning Progr
 const templateSections = ["Lesson Introduction", "What You Will Learn", "Main Explanation", "Important Concepts", "Examples and Illustrations", "Real-Life Situations", "Key Takeaways", "Practice Activity", "Situation-Based Quiz", "Lesson Summary"];
 const blockTypes = ["heading", "subheading", "paragraph", "bullet", "numbered", "quote", "highlight", "table", "image", "video", "audio", "pdf", "code", "link", "callout", "practice", "quiz"];
 const blockLabel = { heading: "Main heading", subheading: "Subheading", paragraph: "Paragraph", bullet: "Bullet points", numbered: "Numbered list", quote: "Quote", highlight: "Highlighted text", table: "Table", image: "Image", video: "Video", audio: "Audio", pdf: "PDF resource", code: "Code block", link: "Link", callout: "Callout box", practice: "Practice activity", quiz: "Situation-based quiz" };
-const emptyContent = meta => ({ ...meta, status: "draft", nodes: [], intro: null, updatedAt: Date.now() });
-const makeModule = (title = "New chapter / module") => ({ id: uid("chapter"), type: "module", title, collapsed: false, lessons: [] });
-const makeLesson = (title = "New lesson") => ({ id: uid("lesson"), type: "lesson", title, blocks: [], practice: null, quiz: null });
+const emptyContent = meta => ({ ...meta, status: "draft", nodes: [], intro: null, certificate: { title: "Certificate of completion", accent: "#d8b458", signature: "Semicolon Learning Team", requireProjects: true }, updatedAt: Date.now() });
+const makeProject = (title = "Real-life application") => ({ title, instructions: "", application: "", submission: "Written response", resourceUrl: "", required: true });
+const makeModule = (title = "New chapter / module") => ({ id: uid("chapter"), type: "module", title, status: "published", collapsed: false, overview: "", cover: "", introVideo: "", resources: [], project: null, lessons: [] });
+const makeLesson = (title = "New lesson") => ({ id: uid("lesson"), type: "lesson", title, status: "published", blocks: [], practice: null, quizzes: [] });
 const newBlock = type => ({ id: uid("block"), type, text: type === "heading" ? "New heading" : "", url: "", items: type === "quiz" ? ["", "", ""] : [], correct: 0, explanation: "", points: 1, instructions: "", application: "", submission: "Written response" });
 
-export function initContentBuilder({ db, ref, onValue, runTransaction, get, role }) {
+function normalizeProject(project) {
+  if (!project || typeof project !== "object") return null;
+  return { ...makeProject(), ...project, required: project.required !== false };
+}
+
+function normalizeContent(content) {
+  const value = content && typeof content === "object" ? content : {};
+  value.certificate = { ...emptyContent({}).certificate, ...(value.certificate || {}) };
+  value.nodes = Array.isArray(value.nodes) ? value.nodes : [];
+  value.nodes.forEach(module => {
+    module.status ||= "published";
+    module.lessons = Array.isArray(module.lessons) ? module.lessons : [];
+    module.resources = Array.isArray(module.resources) ? module.resources : [];
+    module.project = normalizeProject(module.project);
+    module.lessons.forEach(lesson => {
+      lesson.status ||= "published";
+      lesson.blocks = Array.isArray(lesson.blocks) ? lesson.blocks : [];
+      if (!Array.isArray(lesson.quizzes)) {
+        lesson.quizzes = Array.isArray(lesson.quiz) ? lesson.quiz : lesson.quiz ? [lesson.quiz] : [];
+        delete lesson.quiz;
+      }
+    });
+  });
+  return value;
+}
+
+export function initContentBuilder({ db, ref, onValue, runTransaction, get, update, role }) {
   const root = "siteContent/learningContents", indexRoot = "siteContent/learningContentIndex";
   const createDialog = $("createLearningContentDialog"), createForm = $("createLearningContentForm"), previewDialog = $("learningContentPreviewDialog");
   let records = {}, active = null, selected = null, dirty = false, saving = false, timer = 0, stop = null, generation = 0, editingMeta = false, saveWaiters = [];
@@ -63,9 +90,9 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
   }
 
   function drawList() {
-    const query = $("learningContentSearch").value.trim().toLowerCase(), filter = $("learningContentStatus").value;
+    const query = $("learningContentSearch").value.trim().toLowerCase(), filter = $("learningContentStatus").value, typeFilter = $("learningContentType").value;
     const matches = Object.entries(records).map(([id, record]) => { try { return [id, record, JSON.parse(record.meta)]; } catch { return null; } }).filter(Boolean)
-      .filter(([, , item]) => (filter === "all" || item.status === filter) && (!query || `${item.title} ${item.author} ${item.description} ${item.category} ${item.outline || ""}`.toLowerCase().includes(query)))
+      .filter(([, , item]) => (filter === "all" || item.status === filter) && (typeFilter === "all" || item.type === typeFilter) && (!query || `${item.title} ${item.author} ${item.description} ${item.category} ${item.outline || ""}`.toLowerCase().includes(query)))
       .sort((a, b) => (b[2].updatedAt || 0) - (a[2].updatedAt || 0));
     list.replaceChildren();
     if (!matches.length) { const row = document.createElement("li"); row.textContent = query ? "No content matches your search." : "No learning content yet. Create your first book, course, or program."; list.append(row); return; }
@@ -87,7 +114,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     let body;
     try { body = (await get(ref(db, `${root}/${id}`))).val(); } catch { status("Could not load content. Check your connection."); return; }
     if (request !== openRequest || !body?.payload) return;
-    try { active = JSON.parse(body.payload); } catch { status("This saved content could not be opened."); return; }
+    try { active = normalizeContent(JSON.parse(body.payload)); } catch { status("This saved content could not be opened."); return; }
     if ((body.revision || 0) !== (record?.contentRevision || 0)) {
       const updated = indexRecord(active, body.revision || 0), expectedIndex = record?.revision || 0;
       const synced = await runTransaction(ref(db, `${indexRoot}/${id}`), current => (current?.revision || 0) === expectedIndex ? { ...updated, revision: expectedIndex + 1 } : undefined, { applyLocally: false });
@@ -117,7 +144,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     if (objectives.length) { const line = document.createElement("small"); line.textContent = `${objectives.length} learning objectives`; summary.append(line); }
   }
   function wordCount(item) {
-    const text = [item.title, item.description, ...(item.objectives || []), ...(item.nodes || []).flatMap(n => [n.title, n.overview || "", ...(n.lessons || []).flatMap(l => [l.title, ...(l.blocks || []).flatMap(b => [b.text, b.url, b.instructions, b.application, b.explanation, ...(b.items || [])]), ...(l.practice ? Object.values(l.practice) : []), ...(l.quiz ? Object.values(l.quiz).flat() : [])])])].join(" ").replace(/<[^>]*>/g, " ");
+    const text = [item.title, item.description, ...(item.objectives || []), ...(item.nodes || []).flatMap(n => [n.title, n.overview || "", n.project ? Object.values(n.project) : [], ...(n.lessons || []).flatMap(l => [l.title, ...(l.blocks || []).flatMap(b => [b.text, b.url, b.instructions, b.application, b.explanation, ...(b.items || [])]), ...(l.practice ? Object.values(l.practice) : []), ...(l.quizzes || []).flatMap(quiz => Object.values(quiz).flat())])])].flat(Infinity).join(" ").replace(/<[^>]*>/g, " ");
     return (text.match(/[\p{L}\p{N}]+/gu) || []).length;
   }
   function editMetadata() {
@@ -127,6 +154,11 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
   function fillMetaForm(item = null) {
     for (const key of ["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"]) createForm.elements[key].value = item?.[key] || (key === "type" ? "book" : key === "difficulty" ? "Beginner" : "");
     createForm.elements.objectives.value = (item?.objectives || []).join("\n");
+    const certificate = item?.certificate || emptyContent({}).certificate;
+    createForm.elements.certificateTitle.value = certificate.title || "Certificate of completion";
+    createForm.elements.certificateSignature.value = certificate.signature || "Semicolon Learning Team";
+    createForm.elements.certificateAccent.value = certificate.accent || "#d8b458";
+    createForm.elements.certificateRequireProjects.checked = certificate.requireProjects !== false;
   }
   function drawTree() {
     const tree = $("contentTree"), query = $("contentTreeSearch").value.trim().toLowerCase(); tree.replaceChildren();
@@ -208,13 +240,66 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     if (!node) { const empty = document.createElement("div"); empty.className = "content-empty-state"; empty.innerHTML = "<span>✍️</span><h3>Choose a chapter or lesson</h3><p>Your content outline will appear in the left panel.</p>"; panel.append(empty); return; }
     const name = document.createElement("input"); name.className = "content-node-title"; name.value = node.title; name.setAttribute("aria-label", "Title"); name.oninput = () => { node.title = name.value; setDirty(); drawTree(); };
     const heading = document.createElement("div"); heading.className = "content-node-heading"; heading.append(name);
+    const publish = document.createElement("label"); publish.className = "content-status-toggle";
+    const publishInput = document.createElement("input"); publishInput.type = "checkbox"; publishInput.checked = node.status !== "unpublished";
+    publishInput.onchange = () => { node.status = publishInput.checked ? "published" : "unpublished"; setDirty(); drawTree(); };
+    publish.append(publishInput, document.createTextNode("Published")); heading.append(publish);
     const deleteButton = treeButton("Delete", "Delete selected node", () => deleteNode(node.id, node.type === "lesson" ? moduleForLesson(node.id).id : null)); heading.append(deleteButton); panel.append(heading);
     if (node.type === "module") {
-      const note = document.createElement("p"); note.className = "admin-muted"; note.textContent = "Chapter or module. Add lessons from the left panel or write an introductory overview here."; panel.append(note);
+      const note = document.createElement("p"); note.className = "admin-muted"; note.textContent = "Module overview, media and project first; lessons follow below."; panel.append(note);
+      panel.append(renderModuleMedia(node));
       const overview = editorBlockInput(node, "overview", "Chapter overview", true); panel.append(overview);
+      panel.append(renderModuleProject(node));
       const add = document.createElement("button"); add.type = "button"; add.className = "btn yellow"; add.textContent = "+ Add lesson to this chapter"; add.onclick = () => addLesson(); panel.append(add); return;
     }
     renderLessonEditor(node, panel);
+  }
+  function readSmallFile(file, accept) {
+    if (!file || !file.type.startsWith(accept) || file.size > 2 * 1024 * 1024) return Promise.reject(new Error("Choose a valid file smaller than 2 MB."));
+    return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Could not read this file.")); reader.readAsDataURL(file); });
+  }
+  function mediaInput(parent, label, key, accept) {
+    const row = document.createElement("div"); row.className = "content-media-field";
+    const url = document.createElement("input"); url.placeholder = label + " URL (HTTPS)"; url.value = parent[key] || ""; url.oninput = () => { parent[key] = url.value.trim(); setDirty(); };
+    const file = document.createElement("input"); file.type = "file"; file.accept = accept; file.setAttribute("aria-label", "Upload " + label); file.onchange = async () => {
+      try { parent[key] = await readSmallFile(file.files?.[0], accept.split("/")[0] + "/"); url.value = parent[key]; setDirty(); }
+      catch (failure) { alert(failure.message); }
+      finally { file.value = ""; }
+    };
+    row.append(url, file); return row;
+  }
+  function renderModuleMedia(module) {
+    const box = document.createElement("section"); box.className = "content-module-settings";
+    const title = document.createElement("h3"); title.textContent = "Module media and resources"; box.append(title);
+    box.append(mediaInput(module, "Cover image", "cover", "image/*"), mediaInput(module, "Intro video", "introVideo", "video/*"));
+    const resources = document.createElement("div"); resources.className = "content-resource-list";
+    const drawResources = () => {
+      resources.replaceChildren();
+      module.resources.forEach((resource, index) => {
+        const row = document.createElement("div"); row.className = "content-resource-row";
+        const type = document.createElement("select"); [["pdf", "PDF"], ["video", "Video"], ["audio", "Audio"], ["link", "External link"]].forEach(([value, label]) => type.add(new Option(label, value))); type.value = resource.type || "link"; type.onchange = () => { resource.type = type.value; setDirty(); };
+        const name = document.createElement("input"); name.placeholder = "Resource title"; name.value = resource.title || ""; name.oninput = () => { resource.title = name.value; setDirty(); };
+        const url = document.createElement("input"); url.placeholder = "HTTPS resource URL"; url.value = resource.url || ""; url.oninput = () => { resource.url = url.value.trim(); setDirty(); };
+        const file = document.createElement("input"); file.type = "file"; file.accept = resource.type === "pdf" ? "application/pdf" : resource.type === "video" ? "video/*" : resource.type === "audio" ? "audio/*" : ""; file.onchange = async () => { try { const accept = resource.type === "pdf" ? "application/" : resource.type + "/"; resource.url = await readSmallFile(file.files?.[0], accept); setDirty(); drawResources(); } catch (failure) { alert(failure.message); } finally { file.value = ""; } };
+        const remove = treeButton("Remove", "Remove resource", () => { module.resources.splice(index, 1); setDirty(); drawResources(); });
+        row.append(type, name, url, file, remove); resources.append(row);
+      });
+    };
+    const add = document.createElement("button"); add.type = "button"; add.className = "admin-action"; add.textContent = "+ Add resource"; add.onclick = () => { module.resources.push({ type: "link", title: "", url: "" }); setDirty(); drawResources(); };
+    box.append(resources, add); drawResources(); return box;
+  }
+  function renderModuleProject(module) {
+    const box = document.createElement("section"); box.className = "dedicated-practice module-project";
+    const head = document.createElement("header"), title = document.createElement("strong"); title.textContent = "Module project / real-life application"; head.append(title); box.append(head);
+    if (!module.project) {
+      const add = document.createElement("button"); add.type = "button"; add.className = "admin-action"; add.textContent = "+ Add module project"; add.onclick = () => { module.project = makeProject(); setDirty(); drawNode(); }; box.append(add); return box;
+    }
+    box.append(inputField("Project title", module.project, "title"), inputField("Instructions", module.project, "instructions", true), inputField("Real-life application", module.project, "application", true));
+    const submit = document.createElement("select"); [["Written response", "Written response"], ["File upload", "File upload"], ["Reflection", "Reflection"], ["Checklist", "Checklist"], ["Presentation", "Presentation"]].forEach(([value, label]) => submit.add(new Option(label, value))); submit.value = module.project.submission || "Written response"; submit.onchange = () => { module.project.submission = submit.value; setDirty(); };
+    const submitLabel = document.createElement("label"); submitLabel.textContent = "Student submission type"; submitLabel.append(submit); box.append(submitLabel);
+    const required = document.createElement("label"); required.className = "admin-toggle"; const requiredInput = document.createElement("input"); requiredInput.type = "checkbox"; requiredInput.checked = module.project.required !== false; requiredInput.onchange = () => { module.project.required = requiredInput.checked; setDirty(); }; required.append(requiredInput, document.createTextNode("Required before the next module")); box.append(required);
+    box.append(mediaInput(module.project, "Supporting resource", "resourceUrl", "application/pdf"));
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "admin-action"; remove.textContent = "Remove project"; remove.onclick = () => { module.project = null; setDirty(); drawNode(); }; box.append(remove); return box;
   }
   function editorBlockInput(node, key, label, multiline) {
     const wrap = document.createElement("label"); wrap.className = "content-field"; wrap.textContent = label;
@@ -234,14 +319,14 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     lesson.blocks.forEach((block, index) => blocks.append(renderBlock(block, lesson, index)));
     panel.append(blocks);
     const sectionActions = document.createElement("div"); sectionActions.className = "optional-practice-actions";
-    for (const [label, kind] of [["+ Practice activity", "practice"], ["+ Situation quiz", "quiz"]]) {
+    for (const [label, kind] of [["+ Practice activity", "practice"], ["+ Quiz question", "quiz"]]) {
       const button = document.createElement("button"); button.type = "button"; button.className = "admin-action"; button.textContent = label;
-      button.onclick = () => { if (!lesson[kind]) lesson[kind] = kind === "practice" ? { title: "Practice", instructions: "", application: "", submission: "Written response" } : { question: "", options: ["", "", ""], correct: 0, explanation: "", points: 1 }; setDirty(); drawNode(); };
+      button.onclick = () => { if (kind === "practice") lesson.practice ||= { title: "Practice", instructions: "", application: "", submission: "Written response" }; else lesson.quizzes.push({ question: "", options: ["", "", ""], correct: 0, explanation: "", points: 1, required: true }); setDirty(); drawNode(); };
       sectionActions.append(button);
     }
     panel.append(sectionActions);
     if (lesson.practice) panel.append(renderPractice(lesson));
-    if (lesson.quiz) panel.append(renderQuiz(lesson));
+    if (lesson.quizzes.length) panel.append(renderQuizzes(lesson));
   }
   function renderBlock(block, lesson, index) {
     const card = document.createElement("article"); card.className = "content-block"; card.draggable = true; card.dataset.blockId = block.id;
@@ -275,7 +360,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
       const preview = document.createElement("div"); preview.className = "media-block-preview"; card.append(preview); updateMediaPreview(card, block); return card;
     }
     const toolbar = document.createElement("div"); toolbar.className = "inline-format-toolbar";
-    for (const [label, command, title] of [["B", "bold", "Bold"], ["I", "italic", "Italic"], ["Highlight", "highlight", "Highlight selection"], ["• List", "insertUnorderedList", "Bullet list"], ["1. List", "insertOrderedList", "Numbered list"], ["Link", "createLink", "Insert link"]]) {
+    for (const [label, command, title] of [["B", "bold", "Bold"], ["I", "italic", "Italic"], ["U", "underline", "Underline"], ["Highlight", "highlight", "Highlight selection"], ["• List", "insertUnorderedList", "Bullet list"], ["1. List", "insertOrderedList", "Numbered list"], ["Link", "createLink", "Insert link"]]) {
       const button = document.createElement("button"); button.type = "button"; button.title = title; button.textContent = label;
       button.onclick = () => { const editor = card.querySelector("[contenteditable]"); editor.focus(); if (command === "createLink") { const href = prompt("Link URL (https://)"); if (href && /^https:\/\//i.test(href)) document.execCommand(command, false, href); } else if (command === "highlight") { const selection = getSelection()?.toString(); if (selection) document.execCommand("insertHTML", false, `<mark>${safeText(selection)}</mark>`); } else document.execCommand(command, false); block.text = sanitizeRichHtml(editor.innerHTML); setDirty(); };
       toolbar.append(button);
@@ -305,12 +390,20 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     const select = document.createElement("select"); ["Written response", "File upload", "Reflection", "Checklist", "Presentation"].forEach(item => select.add(new Option(item, item))); select.value = data.submission || "Written response"; select.onchange = () => { data.submission = select.value; setDirty(); };
     const label = document.createElement("label"); label.textContent = "Answer submission type"; label.append(select); box.append(label); return box;
   }
-  function renderQuiz(lesson) {
-    const data = lesson.quiz, box = document.createElement("section"); box.className = "dedicated-practice dedicated-quiz"; box.append(sectionHeader("Situation-based quiz", () => { lesson.quiz = null; setDirty(); drawNode(); }));
-    box.append(inputField("Question", data, "question", true)); data.options ||= ["", "", ""];
-    data.options.forEach((value, index) => { const input = document.createElement("input"); input.placeholder = `Answer option ${index + 1}`; input.value = value; input.oninput = () => { data.options[index] = input.value; setDirty(); }; const label = document.createElement("label"); label.textContent = `Option ${index + 1}`; label.append(input); box.append(label); });
-    const correct = document.createElement("select"); data.options.forEach((_, index) => correct.add(new Option(`Option ${index + 1}`, String(index)))); correct.value = String(data.correct || 0); correct.onchange = () => { data.correct = Number(correct.value); setDirty(); };
-    const label = document.createElement("label"); label.textContent = "Correct answer"; label.append(correct); box.append(label, inputField("Explanation", data, "explanation", true), inputField("Points", data, "points")); return box;
+  function renderQuizzes(lesson) {
+    const box = document.createElement("section"); box.className = "dedicated-practice dedicated-quiz";
+    const heading = document.createElement("header"), title = document.createElement("strong"); title.textContent = "Quiz questions"; heading.append(title); box.append(heading);
+    lesson.quizzes.forEach((data, quizIndex) => {
+      data.options ||= ["", "", ""];
+      const item = document.createElement("article"); item.className = "content-quiz-editor";
+      item.append(inputField(`Question ${quizIndex + 1}`, data, "question", true));
+      data.options.forEach((value, index) => { const input = document.createElement("input"); input.placeholder = `Answer option ${index + 1}`; input.value = value; input.oninput = () => { data.options[index] = input.value; setDirty(); }; const label = document.createElement("label"); label.textContent = `Option ${index + 1}`; label.append(input); item.append(label); });
+      const correct = document.createElement("select"); data.options.forEach((_, index) => correct.add(new Option(`Option ${index + 1}`, String(index)))); correct.value = String(data.correct || 0); correct.onchange = () => { data.correct = Number(correct.value); setDirty(); };
+      const label = document.createElement("label"); label.textContent = "Correct answer"; label.append(correct); item.append(label, inputField("Explanation", data, "explanation", true), inputField("Points", data, "points"));
+      const required = document.createElement("label"); required.className = "admin-toggle"; const requiredInput = document.createElement("input"); requiredInput.type = "checkbox"; requiredInput.checked = data.required !== false; requiredInput.onchange = () => { data.required = requiredInput.checked; setDirty(); }; required.append(requiredInput, document.createTextNode("Required to complete the lesson")); item.append(required);
+      const remove = treeButton("Remove question", "Remove quiz question", () => { lesson.quizzes.splice(quizIndex, 1); setDirty(); drawNode(); }); item.append(remove); box.append(item);
+    });
+    return box;
   }
   function renderPracticeBlock(block) { const box = document.createElement("div"); box.className = "practice-block-body"; box.append(inputField("Title", block, "text"), inputField("Instructions", block, "instructions", true), inputField("Real-life application", block, "application", true)); return box; }
   function renderQuizBlock(block) { const box = document.createElement("div"); box.className = "practice-block-body"; box.append(inputField("Question", block, "text", true)); block.items ||= ["", "", ""]; block.items.forEach((value, index) => box.append(inputField(`Answer option ${index + 1}`, block.items, index))); const select = document.createElement("select"); block.items.forEach((_, index) => select.add(new Option(`Option ${index + 1}`, String(index)))); select.value = String(block.correct || 0); select.onchange = () => { block.correct = Number(select.value); setDirty(); }; const label = document.createElement("label"); label.textContent = "Correct answer"; label.append(select); box.append(label, inputField("Explanation", block, "explanation", true), inputField("Points", block, "points")); return box; }
@@ -343,6 +436,16 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     clean(doc.body); return doc.body.innerHTML;
   }
   function updateMetaOnly() { if (active) { const text = $("contentMetaSummary").querySelector("span"); if (text) text.textContent = `${labels[active.type]} · ${active.difficulty || "All levels"} · ${wordCount(active)} words · ${Math.max(1, Math.ceil(wordCount(active) / 200))} min reading time`; } }
+  function moduleMediaPreview(module) {
+    const cover = module.cover ? `<img class="student-content-cover" src="${safeText(module.cover)}" alt="">` : "";
+    const video = module.introVideo ? `<p><a href="${safeText(module.introVideo)}" target="_blank" rel="noopener noreferrer">Watch module introduction</a></p>` : "";
+    const resources = (module.resources || []).filter(resource => /^https:\/\//i.test(resource.url || "")).map(resource => `<li><a href="${safeText(resource.url)}" target="_blank" rel="noopener noreferrer">${safeText(resource.title || resource.type || "Resource")}</a></li>`).join("");
+    return `${cover}${video}${resources ? `<ul>${resources}</ul>` : ""}`;
+  }
+  function projectPreview(project) {
+    if (!project) return "";
+    return `<aside class="content-practice content-module-project"><h3>${safeText(project.title || "Module project")}</h3><p>${safeText(project.instructions)}</p><p>${safeText(project.application)}</p>${project.resourceUrl ? `<p><a href="${safeText(project.resourceUrl)}" target="_blank" rel="noopener noreferrer">Open project resource</a></p>` : ""}<small>${safeText(project.submission || "Written response")}${project.required === false ? " · optional" : " · required"}</small></aside>`;
+  }
   function preview() {
     if (!active) return;
     if (dirty) void save();
@@ -350,7 +453,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     const cover = active.cover ? `<img class="student-content-cover" src="${safeText(active.cover)}" alt="">` : "";
     const objectives = (active.objectives || []).map(value => `<li>${safeText(value)}</li>`).join("");
     const summary = (() => { try { const url = new URL(active.summaryVideo); const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.hostname.endsWith("youtube.com") ? url.searchParams.get("v") : ""; return id ? `<section><h2>Book summary video</h2><div class="content-video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Book summary" loading="lazy" allowfullscreen></iframe></div></section>` : active.summaryVideo ? `<section><h2>Book summary video</h2><video controls preload="metadata" src="${safeText(active.summaryVideo)}"></video></section>` : ""; } catch { return ""; } })();
-    target.innerHTML = `<header>${cover}<div><span>${safeText(labels[active.type])} · ${safeText(active.category || "Learning path")} · ${safeText(active.difficulty || "All levels")}</span><h1>${safeText(active.title)}</h1><p>${safeText(active.description)}</p><small>${safeText(active.author || "")} · ${safeText(active.duration || "Self-paced")}</small></div></header>${objectives ? `<section><h2>Learning objectives</h2><ul>${objectives}</ul></section>` : ""}${summary}<nav><h2>Contents</h2><ol>${active.nodes.map(module => `<li>${safeText(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#preview-${lesson.id}">${safeText(lesson.title)}</a></li>`).join("")}</ol></li>`).join("")}</ol></nav>${active.nodes.map(module => `<section class="preview-module"><h2>${safeText(module.title)}</h2>${module.overview ? `<p>${safeText(module.overview)}</p>` : ""}${module.lessons.map(lesson => `<article id="preview-${lesson.id}"><h3>${safeText(lesson.title)}</h3>${lesson.blocks.map(renderPreviewBlock).join("")}${lesson.practice ? `<aside><h4>${safeText(lesson.practice.title || "Practice")}</h4><p>${safeText(lesson.practice.instructions)}</p><p>${safeText(lesson.practice.application)}</p></aside>` : ""}${lesson.quiz ? quizMarkup({ ...lesson.quiz, text: lesson.quiz.question, items: lesson.quiz.options }) : ""}</article>`).join("")}</section>`).join("")}`;
+    target.innerHTML = `<header>${cover}<div><span>${safeText(labels[active.type])} · ${safeText(active.category || "Learning path")} · ${safeText(active.difficulty || "All levels")}</span><h1>${safeText(active.title)}</h1><p>${safeText(active.description)}</p><small>${safeText(active.author || "")} · ${safeText(active.duration || "Self-paced")}</small></div></header>${objectives ? `<section><h2>Learning objectives</h2><ul>${objectives}</ul></section>` : ""}${summary}<nav><h2>Contents</h2><ol>${active.nodes.filter(module => module.status !== "unpublished").map(module => `<li>${safeText(module.title)}<ol>${module.lessons.filter(lesson => lesson.status !== "unpublished").map(lesson => `<li><a href="#preview-${lesson.id}">${safeText(lesson.title)}</a></li>`).join("")}</ol></li>`).join("")}</ol></nav>${active.nodes.filter(module => module.status !== "unpublished").map(module => `<section class="preview-module"><h2>${safeText(module.title)}</h2><div class="preview-module-media">${moduleMediaPreview(module)}</div>${module.overview ? `<p>${safeText(module.overview)}</p>` : ""}${module.lessons.filter(lesson => lesson.status !== "unpublished").map(lesson => `<article id="preview-${lesson.id}"><h3>${safeText(lesson.title)}</h3>${lesson.blocks.map(renderPreviewBlock).join("")}${lesson.practice ? `<aside><h4>${safeText(lesson.practice.title || "Practice")}</h4><p>${safeText(lesson.practice.instructions)}</p><p>${safeText(lesson.practice.application)}</p></aside>` : ""}${(lesson.quizzes || []).map(quiz => quizMarkup({ ...quiz, text: quiz.question, items: quiz.options })).join("")}</article>`).join("")}${projectPreview(module.project)}</section>`).join("")}`;
     target.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); feedback.textContent = !selected ? "Choose an answer first." : Number(selected.value) === Number(form.dataset.correct) ? `That’s right. ${form.dataset.explanation}` : `Not quite. ${form.dataset.explanation}`; feedback.classList.toggle("correct", !!selected && Number(selected.value) === Number(form.dataset.correct)); feedback.classList.toggle("incorrect", !!selected && Number(selected.value) !== Number(form.dataset.correct)); }));
     previewDialog.showModal();
   }
@@ -381,7 +484,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     return rich;
   }
   function duplicateRecord(item) {
-    const copy = structuredClone(item); copy.id = uid(slug(copy.title)); copy.title += " (copy)"; copy.status = "draft"; copy.updatedAt = Date.now(); copy.nodes = copy.nodes.map(module => ({ ...module, id: uid("chapter"), lessons: module.lessons.map(lesson => ({ ...lesson, id: uid("lesson"), blocks: lesson.blocks.map(block => ({ ...block, id: uid("block") })) })) }));
+    const copy = normalizeContent(structuredClone(item)); copy.id = uid(slug(copy.title)); copy.title += " (copy)"; copy.status = "draft"; copy.updatedAt = Date.now(); copy.nodes = copy.nodes.map(module => ({ ...module, id: uid("chapter"), lessons: module.lessons.map(lesson => ({ ...lesson, id: uid("lesson"), blocks: lesson.blocks.map(block => ({ ...block, id: uid("block") })) })) }));
     const payload = JSON.stringify(copy); void runTransaction(ref(db, `${root}/${copy.id}`), current => current ? undefined : { payload, revision: 1 }, { applyLocally: false }).then(async result => { if (result.committed) { const index = indexRecord(copy, 1); const savedIndex = await runTransaction(ref(db, `${indexRoot}/${copy.id}`), current => current ? undefined : { ...index, revision: 1 }, { applyLocally: false }); if (savedIndex.committed) { records[copy.id] = savedIndex.snapshot.val(); drawList(); } } }).catch(failure => alert(`Could not duplicate content. ${failure.message}`));
   }
   function wire() {
@@ -402,11 +505,12 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
     createForm.onsubmit = async event => {
       event.preventDefault(); if (role() !== "admin") return;
       const fields = Object.fromEntries(["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"].map(key => [key, String(createForm.elements[key].value || "").trim()]));
+      const certificate = { title: String(createForm.elements.certificateTitle.value || "Certificate of completion").trim(), signature: String(createForm.elements.certificateSignature.value || "Semicolon Learning Team").trim(), accent: String(createForm.elements.certificateAccent.value || "#d8b458"), requireProjects: createForm.elements.certificateRequireProjects.checked };
       if (fields.cover && !/^https:\/\//i.test(fields.cover) && !/^data:image\//i.test(fields.cover)) { error("Paste an HTTPS image URL or upload an image file."); return; }
       if (fields.summaryVideo && !/^https:\/\//i.test(fields.summaryVideo) && !/^data:video\//i.test(fields.summaryVideo)) { error("Paste an HTTPS video link or upload a video file."); return; }
       const objectives = createForm.elements.objectives.value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
-      if (editingMeta && active) { Object.assign(active, fields, { objectives }); editingMeta = false; createDialog.close(); setDirty(); drawMeta(); drawTree(); return; }
-      const content = emptyContent({ ...fields, objectives, id: uid(slug(fields.title)) });
+      if (editingMeta && active) { Object.assign(active, fields, { objectives, certificate }); editingMeta = false; createDialog.close(); setDirty(); drawMeta(); drawTree(); return; }
+      const content = normalizeContent(emptyContent({ ...fields, objectives, certificate, id: uid(slug(fields.title)) }));
       content.nodes.push(makeModule("Introduction — Full Overview"));
       const payload = JSON.stringify(content); const submit = createForm.querySelector('[type="submit"]'); submit.disabled = true; error("");
       try {
@@ -431,9 +535,17 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, role
       } else selected = project.id;
       setDirty(); drawTree(); drawNode();
     };
-    $("contentTreeSearch").oninput = drawTree; $("learningContentSearch").oninput = drawList; $("learningContentStatus").onchange = drawList;
+    $("contentTreeSearch").oninput = drawTree; $("learningContentSearch").oninput = drawList; $("learningContentStatus").onchange = drawList; $("learningContentType").onchange = drawList;
     $("previewLearningContent").onclick = preview; $("closeLearningContentPreview").onclick = () => previewDialog.close();
     $("duplicateLearningContent").onclick = () => { if (active) duplicateRecord(active); };
+    $("deleteLearningContent").onclick = async () => {
+      if (!active || !confirm(`Delete “${active.title}” and all of its modules and lessons?`)) return;
+      const id = active.id;
+      try {
+        await update(ref(db), { [`${root}/${id}`]: null, [`${indexRoot}/${id}`]: null });
+        delete records[id]; active = null; selected = null; dirty = false; returnToList();
+      } catch (failure) { status(`Delete failed · ${failure.message}`); }
+    };
     $("reloadLatestLearningContent").onclick = () => {
       if (!active || !confirm("Discard local edits and reload the latest saved version?")) return;
       const id = active.id; dirty = false; void openContent(id, records[id]);
