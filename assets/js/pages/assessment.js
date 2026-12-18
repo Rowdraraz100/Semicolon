@@ -7,7 +7,7 @@ import { currentAccess } from "../core/access.js";
 
 const $ = id => document.getElementById(id);
 const selection = $("examCourse"), status = $("examStatus");
-let attempt, timer, selected;
+let attempt, timer, selected, attemptOwner;
 const [records, custom] = await Promise.all([withSiteFallback(readCourses(), null), withSiteFallback(readSiteData("learningContentIndex"), null)]);
 const items = listCourses(records).filter(c => !c.deleted).map(c => ({ kind: "course", key: c.key, title: c.name, link: c.link, certificate: "certificate.html#" + c.slug }));
 for (const [id, entry] of Object.entries(custom || {})) {
@@ -44,6 +44,7 @@ $("examPicker").onsubmit = async event => {
   event.preventDefault(); selected = selectedItem(); if (!selected || currentAccess().status !== "user") return;
   event.submitter.disabled = true; status.textContent = "Preparing assessment…"; $("examResult").hidden = true;
   try {
+    attemptOwner = currentAccess().user.uid;
     attempt = await learningCall("startAssessment", { kind: selected.kind, key: selected.key });
     history.replaceState(null, "", "#" + selection.value);
     renderQuestions(attempt.questions); $("examPicker").hidden = true; $("examForm").hidden = false; $("examTimer").hidden = false; status.textContent = attempt.title; tick(); clearInterval(timer); timer = setInterval(tick, 1000);
@@ -51,7 +52,7 @@ $("examPicker").onsubmit = async event => {
   finally { event.submitter.disabled = false; }
 };
 $("examForm").onsubmit = async event => {
-  event.preventDefault(); if (!attempt) return;
+  event.preventDefault(); if (!attempt || currentAccess().user?.uid !== attemptOwner) { status.textContent = "Sign in with the same account to finish the assessment."; return; }
   const data = new FormData(event.currentTarget);
   const answers = attempt.questions.map((q, i) => q.t === "mc" ? Number(data.get("q" + i)) : q.t === "ord" ? JSON.parse($("examQuestions").querySelector('[data-pieces="' + i + '"]').dataset.answer) : String(data.get("q" + i) || ""));
   if (answers.some((answer, i) => attempt.questions[i].t === "ord" && !answer.length)) { status.textContent = "Answer every question before submitting."; return; }

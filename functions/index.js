@@ -116,7 +116,7 @@ export const askBit = onCall({ region: REGION, secrets: [ANTHROPIC_API_KEY], tim
 
 // ---------------------------------------------------------------------------
 // Weekly league. Learners can't write leaderboard/ themselves (see database.rules.json):
-// these functions add up this week's XP from users/{uid}/progress/days and publish it.
+// these functions add up this week's XP from users/{uid}/verifiedProgress/days and publish it.
 // ---------------------------------------------------------------------------
 const DAY_CAP = 2000; // XP counted per day, so one bad record can't dominate the board
 
@@ -133,7 +133,7 @@ async function refreshLeague(uid) {
   let xp = 0;
   for (let i = 0; i < 7; i++) xp += Math.min(DAY_CAP, Math.max(0, Math.floor(+days?.[shiftDay(week, i)] || 0)));
   if (!xp) { await entry.remove(); return; }
-  await entry.set({ name: shortName(about || profile), xp, at: ServerValue.TIMESTAMP });
+  await entry.set({ name: shortName(about || profile), xp, verified: true, at: ServerValue.TIMESTAMP });
 }
 
 export const leaderboardOnProgress = onValueWritten({ ref: "/users/{uid}/verifiedProgress", region: REGION }, event => refreshLeague(event.params.uid));

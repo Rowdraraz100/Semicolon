@@ -18,7 +18,7 @@ export function saveStudyItem(item) {
 }
 async function flush() {
   if (!activeUID || !navigator.onLine || busy) return;
-  const uid = activeUID; busy = true;
+  const uid = activeUID; busy = true; let completed = false;
   try {
     const sdk = await siteDatabase();
     for (const [id, value] of Object.entries(read(pendingKey(uid)))) {
@@ -29,9 +29,9 @@ async function flush() {
       const cache = read(cacheKey(uid));
       if (!cache[id] || result.snapshot.val()?.at >= cache[id].at) { cache[id] = result.snapshot.val(); save(cacheKey(uid), cache); }
     }
-    event();
+    completed = true; event();
   } catch { window.dispatchEvent(new Event("semicolon:study-sync-error")); }
-  finally { busy = false; }
+  finally { busy = false; if (activeUID && (completed || activeUID !== uid) && Object.keys(read(pendingKey(activeUID))).length) setTimeout(flush, 0); }
 }
 onAccessChanged(async ({ status, user }) => {
   stop?.(); stop = null; activeUID = status === "user" ? user.uid : null; event();

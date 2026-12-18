@@ -1,5 +1,5 @@
 // Public learning shell and lesson assets. Never cache authenticated API or database responses.
-const CACHE = "semicolon-learning-v2";
+const CACHE = "semicolon-learning-v3";
 const urls = [
   "index.html",
   "programs.html",
@@ -104,11 +104,22 @@ const urls = [
   "assets/js/pages/studio.js",
   "assets/js/pages/verify-certificate.js",
   "assets/sandbox/runner.html",
-  "assets/sandbox/runner.js"
+  "assets/sandbox/runner.js",
+  "assessment.html",
+  "study.html",
+  "public-portfolio.html",
+  "assets/js/core/learning-api.js",
+  "assets/js/core/study-items.js",
+  "assets/js/core/media.js",
+  "assets/js/core/learning-translation.js",
+  "assets/js/core/verified-progress.js",
+  "assets/js/pages/assessment.js",
+  "assets/js/pages/public-portfolio.js",
+  "assets/js/pages/study.js"
 ];
 const absolute = path => new URL(path, self.location).href;
 const staticURLs = new Set(urls.map(absolute));
-const firebaseModules = ["firebase-app.js", "firebase-auth.js", "firebase-database.js", "firebase-analytics.js", "firebase-functions.js"].map(file => "https://www.gstatic.com/firebasejs/13.5.0/" + file);
+const firebaseModules = ["firebase-app.js", "firebase-auth.js", "firebase-database.js", "firebase-analytics.js", "firebase-functions.js", "firebase-storage.js"].map(file => "https://www.gstatic.com/firebasejs/13.5.0/" + file);
 const offlinePage = absolute("offline.html");
 
 self.addEventListener("install", event => {

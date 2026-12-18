@@ -21,7 +21,14 @@ export const prepareMediaAccess = onCall({ region: REGION }, async request => {
   return { ok: true };
 });
 export const staffMediaClaim = onValueWritten({ ref: "/users/{uid}/role", region: REGION }, async event => {
-  try { await setMediaClaim(event.params.uid, mediaRoles.has(event.data.after.val())); }
+  try {
+    const role = event.data.after.val();
+    await setMediaClaim(event.params.uid, mediaRoles.has(role));
+    if (role === "deleted") {
+      const id = createHash("sha256").update("portfolio:" + event.params.uid).digest("hex").slice(0, 32);
+      await getDatabase().ref("publicPortfolios/" + id).remove();
+    }
+  }
   catch (error) { if (error.code !== "auth/user-not-found") throw error; }
 });
 

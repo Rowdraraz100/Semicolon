@@ -9,19 +9,19 @@ async function flush() {
   const { status, user } = currentAccess();
   if (status !== "user" || !navigator.onLine || flushing) return;
   const uid = user.uid;
-  flushing = true;
+  flushing = true; let succeeded = true;
   try {
     for (const [id, proof] of Object.entries(read(uid))) {
       if (currentAccess().user?.uid !== uid) break;
       try { await learningCall("validateLesson", proof); }
       catch (error) {
-        if (!String(error.code).includes("failed-precondition")) break;
+        if (!String(error.code).includes("failed-precondition")) { succeeded = false; break; }
         // Outdated questions need a fresh attempt, not repeated network calls.
         window.dispatchEvent(new CustomEvent("semicolon:verification-error", { detail: proof }));
       }
       const current = read(uid); delete current[id]; save(uid, current);
     }
-  } finally { flushing = false; }
+  } finally { flushing = false; const next = currentAccess().user?.uid; if (next && (succeeded || next !== uid) && Object.keys(read(next)).length) setTimeout(flush, 0); }
 }
 export function recordLessonEvidence(course, index, answers) {
   const { status, user } = currentAccess();

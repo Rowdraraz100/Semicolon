@@ -59,7 +59,7 @@ async function start(user) {
   const top = sdk.query(sdk.ref(db, `leaderboard/${weekStart()}`), sdk.orderByChild("xp"), sdk.limitToLast(100));
   const stopBoard = sdk.onValue(top, snap => {
     rows = [];
-    snap.forEach(child => { const v = child.val(); if (v && typeof v.xp === "number") rows.push({ uid: child.key, name: String(v.name || "Learner"), xp: v.xp }); });
+    snap.forEach(child => { const v = child.val(); if (v?.verified === true && typeof v.xp === "number") rows.push({ uid: child.key, name: String(v.name || "Learner"), xp: v.xp }); });
     rows.sort((a, b) => b.xp - a.xp);
     draw();
   }, () => {});
