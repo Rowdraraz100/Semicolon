@@ -34,3 +34,4 @@
 .study-option input{accent-color:var(--purple);margin-top:.4em}
 .study-pieces{display:flex;flex-wrap:wrap;gap:8px}.study-pieces .btn{margin:0}.study-pieces .btn:disabled{opacity:.45}
 .upgrade-card fieldset{min-width:0}.upgrade-card legend{overflow-wrap:anywhere}
+.study-text{white-space:pre-wrap;overflow-wrap:anywhere}.upgrade-list li .btn{margin:7px 3px 3px 0}
