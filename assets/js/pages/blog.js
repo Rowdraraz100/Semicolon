@@ -78,7 +78,7 @@ function openPost(id, keepPosition = false) {
   $("readerBody").innerHTML = `<div class="reader-art" style="--c:${p.color}" aria-hidden="true">${p.emoji}</div>
     <small class="blog-tag">${t[0]} ${esc(p.tag)}</small><h2 id="readerTitle">${esc(p.title)}</h2>
     <div class="blog-meta"><span>📅 ${date(p.date)}</span><span>⏱️ ${p.mins} min read</span></div>
-    <div class="prose">${renderArticle(p.blocks)}</div>
+    <div class="prose" data-i18n-allow>${renderArticle(p.blocks)}</div>
     ${p.course ? `<a class="reader-cta" href="learn.html#${p.course}"><span aria-hidden="true">🚀</span><span><b>Try the lesson</b><small>Practise this in a free Semicolon course</small></span><span aria-hidden="true">→</span></a>`
       : `<a class="reader-cta" href="programs.html"><span aria-hidden="true">🧭</span><span><b>Find a course</b><small>Start a learning habit today</small></span><span aria-hidden="true">→</span></a>`}
     <nav class="reader-nav" aria-label="More articles">${prev ? `<button type="button" data-read="${prev.id}">← ${esc(prev.title)}</button>` : "<span></span>"}${next ? `<button type="button" data-read="${next.id}">${esc(next.title)} →</button>` : ""}</nav>`;

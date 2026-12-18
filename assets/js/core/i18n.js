@@ -4,7 +4,7 @@
 //   html     exact inner HTML of an element, for sentences whose word order changes → Bangla HTML
 //   patterns [regex, replacement] for text with numbers in it ("3 of 24 lessons")
 // Lesson content is translated per course instead (assets/js/data/lessons/bn/).
-// Code, answers and lesson text are never touched: see SKIP.
+// Code, answers and lesson text stay protected by the more specific lesson/code selectors below.
 (function () {
   var KEY = "semicolon-lang";
   var lang = "en";
@@ -40,7 +40,8 @@
 
   function addToggle() {
     if (document.querySelector(".lang-toggle")) return;
-    var spot = document.querySelector("header .right, nav .right, .right[data-profile-shortcut]") || document.querySelector("#site-footer .copy");
+    var spot = document.querySelector("header .right, nav .right, .right[data-profile-shortcut]")
+      || document.querySelector("#site-footer .copy, .admin-top, header, .card");
     if (!spot) return;
     var b = document.createElement("button");
     b.type = "button";
@@ -63,7 +64,7 @@
   setTimeout(reveal, 1500);
 
   var SKIP = "script,style,svg,pre,code,textarea,input,.opt,.chip,.chips,.slot,.prose,.learning-article,.code-editor,.bit-msg,.fd-code,.fd-out,[data-no-i18n]";
-  var ATTRS = ["aria-label", "title", "placeholder"];
+  var ATTRS = ["aria-label", "title", "placeholder", "data-tip"];
   var D = null;
   var norm = function (s) { return s.replace(/\s+/g, " ").trim(); };
 
@@ -80,7 +81,11 @@
     var m = s.match(/^(\s*)[\s\S]*?(\s*)$/);
     return m[1] + v + m[2];
   }
-  function skipped(el) { return el && el.closest && el.closest(SKIP); }
+  function skipped(el) {
+    if (!el || !el.closest) return false;
+    var blocked = el.closest(SKIP), allowed = el.closest("[data-i18n-allow]");
+    return !!blocked && blocked !== allowed;
+  }
   function element(el) {
     if (skipped(el)) return;
     var html = D.html[norm(el.innerHTML)];
@@ -116,7 +121,7 @@
         else if (r.type === "attributes") element(r.target);
         else for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     reveal();
   }
 
@@ -125,8 +130,20 @@
   s.onload = function () {
     D = window.I18N_BN;
     if (!D) return reveal();
-    D.patterns = (D.patterns || []).map(function (p) { return [new RegExp(p[0]), p[1]]; });
-    ready(start);
+    var extra = document.createElement("script");
+    extra.src = base + "assets/js/data/i18n-bn-pages.js";
+    extra.onload = function () {
+      var more = window.I18N_BN_PAGES || {};
+      Object.assign(D.text, more.text || {});
+      Object.assign(D.html, more.html || {});
+      D.patterns = (D.patterns || []).concat(more.patterns || []).map(function (p) { return [new RegExp(p[0]), p[1]]; });
+      ready(start);
+    };
+    extra.onerror = function () {
+      D.patterns = (D.patterns || []).map(function (p) { return [new RegExp(p[0]), p[1]]; });
+      ready(start);
+    };
+    document.head.appendChild(extra);
   };
   s.onerror = reveal;
   document.head.appendChild(s);

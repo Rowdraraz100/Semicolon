@@ -6,7 +6,7 @@ const holder = document.getElementById("sections");
 let worlds = publicCatalog();
 
 function sectionHTML(s) {
-  return `<a class="chip" href="#">← All categories</a>
+  return `<a class="chip" data-i18n-allow href="#">← All categories</a>
 <section class="prog-section" id="${s.id}" style="--sec:${s.color}">
   <div class="prog-head"><span class="prog-badge">${s.icon}</span><div><h2>${s.name}</h2><p>${s.blurb}</p></div></div>
   <div class="page-grid">${s.programs.map(c => {
