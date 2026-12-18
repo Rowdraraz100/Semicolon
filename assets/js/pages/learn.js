@@ -13,6 +13,8 @@ import { decodeArticle, renderArticle } from "../core/article.js";
 
 const BOT = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#f9a912" stroke="#23232b" stroke-width="3"/><circle cx="50" cy="52" r="29" fill="#1c2133"/><ellipse cx="41" cy="47" rx="5" ry="7" fill="#19d3e6"/><ellipse cx="59" cy="47" rx="5" ry="7" fill="#19d3e6"/><path d="M40 62Q50 72 60 62" stroke="#19d3e6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M26 22L18 6M74 22L82 6" stroke="#ec2a5c" stroke-width="5" stroke-linecap="round"/></svg>';
 const $ = id => document.getElementById(id);
+// Skeleton cards from learn.html, shown again while sign-in is still being checked.
+const SKELETON = document.getElementById("path").innerHTML;
 const icon = name => `<svg class="learn-icon" aria-hidden="true" focusable="false"><use href="assets/images/lesson-icons.svg#${name}"></use></svg>`;
 const heartIcon = full => icon(full ? "heart" : "heart-empty");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -322,7 +324,12 @@ function render() {
   const c = byKey.get(cur);
   tabs();
   panel();
-  $("hero").hidden = !c || c.archived;
+  // Until we know whether you're signed in, show the skeleton instead of a guest "Enroll" card.
+  const loading = currentAccess().status === "checking";
+  $("path").toggleAttribute("aria-busy", loading);
+  if (loading) { $("path").innerHTML = SKELETON; return; }
+  // The course header card ("Hi, I’m Bit!") is no longer shown; it stays in the page, hidden, as the anchor for the book video.
+  $("hero").hidden = true;
   if (!c || c.archived) {
     $("path").innerHTML = `<div class="enroll"><h2>${c?.deleted ? "This course has been deleted" : c?.archived ? "This course has been archived" : location.hash ? "Course unavailable" : "No courses are published yet"}</h2>` +
       `<p>${c?.archived ? "Your progress is still saved." : "Browse the catalog for available courses."}</p>` +

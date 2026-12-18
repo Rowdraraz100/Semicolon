@@ -296,3 +296,21 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 .bit-msg{position:relative;margin:0;padding:10px 14px;border:2px solid #19d3e6;border-radius:4px 16px 16px 16px;background:color-mix(in srgb,#19d3e6 12%,var(--surface));color:var(--ink);font-size:16px;line-height:1.5;white-space:pre-wrap;animation:lesson-appear .25s ease-out backwards}
 .bit-msg.bit-err{border-color:#ec2a5c;background:color-mix(in srgb,#ec2a5c 10%,var(--surface))}
 @media (prefers-reduced-motion:reduce){.bit-msg{animation:none}}
+
+/* Skeleton cards while a course loads (learn.html #path). */
+.path-skeleton{width:100%;display:grid;gap:12px}
+.sk-card{display:grid;gap:12px;padding:18px;border:2px solid var(--lesson-edge);border-radius:22px;background:var(--surface)}
+.sk-intro{justify-items:center;gap:14px;padding:26px 22px;border-radius:26px}
+.sk-head{display:grid;gap:8px}
+.sk-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sk{display:block;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 8%,transparent) 0%,color-mix(in srgb,var(--ink) 15%,transparent) 50%,color-mix(in srgb,var(--ink) 8%,transparent) 100%);background-size:200% 100%;animation:sk-shimmer 1.3s ease-in-out infinite}
+.sk-ico{width:84px;height:84px;border-radius:22px}
+.sk-line{height:16px}
+.sk-big{height:26px}
+.sk-thin{height:11px}
+.sk-chip{width:130px;height:30px;border-radius:99px}
+.sk-btn{width:min(100%,360px);height:52px;border-radius:16px}
+.sk-row{height:20px;width:85%}
+.sk-w20{width:20%}.sk-w40{width:40%}.sk-w50{width:50%}.sk-w60{width:60%}.sk-w70{width:70%}
+@keyframes sk-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}

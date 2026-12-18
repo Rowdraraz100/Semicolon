@@ -298,3 +298,18 @@
   .pf-hearts-row{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){.pf-hearts-row i{animation:none}}
+
+/* Weekly league (assets/js/pages/leaderboard.js) */
+.pf-league-join{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(110deg,color-mix(in srgb,#f9a912 18%,var(--surface)),var(--surface) 60%)}
+.pf-league-join h3{margin:0 0 6px}
+.pf-league-join p{margin:0 0 6px;max-width:58ch}
+.pf-league-note{color:var(--muted);font-size:14px}
+.pf-league-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pf-league-list li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.pf-league-list li.me{background:color-mix(in srgb,#f9a912 22%,var(--surface));outline:2px solid #f9a912}
+.pf-league-list + .pf-league-list{margin-top:10px;padding-top:10px;border-top:2px dashed var(--pf-line)}
+.pf-league-rank{font:800 18px "Baloo 2",Nunito,sans-serif;text-align:center}
+.pf-league-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-league-name small{color:var(--muted);font-weight:600}
+.pf-league-empty{margin:0;color:var(--muted)}
+.pf-league-leave{margin-top:12px;padding:0;border:0;background:none;color:var(--muted);font-weight:700;text-decoration:underline;cursor:pointer}
