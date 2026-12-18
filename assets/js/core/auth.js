@@ -31,4 +31,8 @@ onAccessChanged(({ status, user }) => {
   else document.documentElement.dataset.signedIn = learner ? "yes" : "no";
 });
 
-window.addEventListener("semicolon:signout", () => signOut(auth));
+window.addEventListener("semicolon:signout", () => {
+  signOut(auth)
+    .then(() => location.replace("index.html"))
+    .catch(error => console.error("Unable to sign out:", error));
+});
