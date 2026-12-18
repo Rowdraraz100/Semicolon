@@ -275,3 +275,24 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
   .opt:nth-of-type(4){animation-delay:.135s}
 }
 @keyframes lesson-appear{from{opacity:.3;translate:0 8px}to{opacity:1;translate:0 0}}
+
+/* Review your mistakes: a card above the modules when questions are due (spaced repetition). */
+.review-card{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px 16px;text-align:left;border:2px solid #23232b;border-radius:20px;background:linear-gradient(100deg,#ffe28a,#ffc1d5);color:#23232b;box-shadow:0 4px 0 #23232b;transition:transform .16s,box-shadow .16s}
+.review-card:hover{transform:translateY(-2px);box-shadow:0 6px 0 #23232b}
+.review-card:active{transform:translateY(2px);box-shadow:0 2px 0 #23232b}
+.review-card>span{flex:1;display:grid;gap:2px}
+.review-card b{font:800 18px "Baloo 2",Nunito,sans-serif}
+.review-card small{font-weight:700;color:#4a4a55}
+.review-card .learn-icon{flex:none;width:26px;height:26px}
+
+/* Ask Bit: AI hint button and replies under a question. */
+.bit-help{margin-top:14px;display:grid;gap:8px}
+.bit-ask{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 6px;border:2px solid var(--lesson-edge,#23232b);border-radius:99px;background:var(--surface);color:var(--ink);font:800 15px Nunito,sans-serif}
+.bit-ask:hover:not(:disabled){background:color-mix(in srgb,#f9a912 18%,var(--surface))}
+.bit-ask:disabled{opacity:.65;cursor:default}
+.bit-face svg{display:block;width:28px;height:28px}
+.bit-say{display:grid;gap:8px}
+.bit-say:empty{display:none}
+.bit-msg{position:relative;margin:0;padding:10px 14px;border:2px solid #19d3e6;border-radius:4px 16px 16px 16px;background:color-mix(in srgb,#19d3e6 12%,var(--surface));color:var(--ink);font-size:16px;line-height:1.5;white-space:pre-wrap;animation:lesson-appear .25s ease-out backwards}
+.bit-msg.bit-err{border-color:#ec2a5c;background:color-mix(in srgb,#ec2a5c 10%,var(--surface))}
+@media (prefers-reduced-motion:reduce){.bit-msg{animation:none}}
