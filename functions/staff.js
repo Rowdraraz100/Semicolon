@@ -8,8 +8,8 @@ const mediaRoles = new Set(["admin", "instructor", "editor"]);
 async function setMediaClaim(uid, allowed) {
   const auth = getAuth(), user = await auth.getUser(uid);
   const claims = { ...(user.customClaims || {}) };
-  if (Boolean(claims.learningMedia) === allowed) return;
-  if (allowed) claims.learningMedia = true; else delete claims.learningMedia;
+  if (allowed) { claims.learningMedia = true; claims.learningMediaUntil = Date.now() + 10 * 60 * 1000; }
+  else { if (!claims.learningMedia && !claims.learningMediaUntil) return; delete claims.learningMedia; delete claims.learningMediaUntil; }
   await auth.setCustomUserClaims(uid, claims);
 }
 export const prepareMediaAccess = onCall({ region: REGION }, async request => {

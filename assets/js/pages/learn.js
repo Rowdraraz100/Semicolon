@@ -139,7 +139,7 @@ function choose(k) {
       try { localStorage.setItem(LAST, k); } catch (e) {}
     }
     const h = "#" + course.slug;
-    if (location.hash !== h) history.replaceState(null, "", h);
+    if (location.hash !== h) history.replaceState(null, "", location.pathname + h);
   }
   render();
 }

@@ -23,7 +23,7 @@ export async function uploadLearningMedia(file, onProgress = () => {}) {
 }
 export async function listLearningMedia() {
   const sdk = await storage(), root = await sdk.listAll(sdk.ref(sdk.storage, "learningMedia"));
-  const directories = await Promise.all(root.prefixes.map(prefix => sdk.list(prefix, { maxResults: 100 })));
+  const directories = await Promise.all(root.prefixes.map(prefix => sdk.listAll(prefix)));
   const files = directories.flatMap(directory => directory.items);
   return Promise.all(files.map(async file => {
     const [metadata, url] = await Promise.all([sdk.getMetadata(file), sdk.getDownloadURL(file)]);

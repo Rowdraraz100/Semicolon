@@ -6,6 +6,7 @@ import { cleanProgress, mergeCloudProgress } from "./shared-progress.js";
 import { dayIn } from "./dates.js";
 
 const bank = JSON.parse(readFileSync(new URL("./course-questions.json", import.meta.url), "utf8"));
+const bundledLab = JSON.parse(readFileSync(new URL("./lab-rewards.json", import.meta.url), "utf8"));
 const db = () => getDatabase();
 const REGION = "us-central1";
 const keyOk = key => typeof key === "string" && /^[a-z0-9-]{1,80}$/.test(key);
@@ -62,7 +63,7 @@ function correct(q, answer) {
 export const syncLearningProgress = onCall({ region: REGION }, async request => {
   const uid = await learner(request), incoming = request.data?.progress;
   if (!incoming || JSON.stringify(incoming).length > 1500000) throw new HttpsError("invalid-argument", "Invalid progress.");
-  const records = await read("siteContent/courses");
+  const [records, labRecords] = await Promise.all([read("siteContent/courses"), read("labActivities")]);
   const p = cleanProgress(incoming);
   const known = new Set([...Object.keys(bank), ...Object.keys(object(records))]);
   for (const key of Object.keys(p.done)) {
@@ -75,6 +76,29 @@ export const syncLearningProgress = onCall({ region: REGION }, async request => 
       if (!course || (field !== "enrolled" && (p.done[key] || 0) < course.count)) delete p[field][key];
     }
   }
+  const activities = { ...bundledLab };
+  for (const mode of ["cases", "reverse"]) for (const [id, record] of Object.entries(object(labRecords?.[mode]))) {
+    try { const item = JSON.parse(record.payload); if (item.level && keyOk(id)) activities[id] = { mode, level: item.level }; } catch {}
+  }
+  // Recalculate every submitted Lab award from the same reward schedule.
+  // Running learner code on the server is deliberately avoided; these remain
+  // practice records and cannot enter the verified competition ledger.
+  const base = { easy: 20, medium: 30, hard: 45, expert: 60 };
+  const reverse = { easy: 15, medium: 25, hard: 35, expert: 45 };
+  const daily = new Set();
+  for (const [id, solve] of Object.entries(p.lab)) {
+    const activity = Object.hasOwn(activities, id) ? activities[id] : null;
+    if (!activity || !solve.d) { delete p.lab[id]; continue; }
+    const isCase = activity.mode === "cases", hints = solve.h;
+    const score = Math.round((isCase ? base[activity.level] || 20 : reverse[activity.level] || 15) * Math.max(.4, 1 - .2 * hints));
+    const bonus = isCase && solve.b && !daily.has(solve.d);
+    if (bonus) daily.add(solve.d);
+    solve.x = score + (!hints ? isCase ? 10 : 5 : 0) + (isCase && solve.k ? 5 : 0) + (bonus ? 15 : 0);
+    solve.b = bonus ? 1 : 0;
+  }
+  for (const id of Object.keys(p.labTries)) if (!Object.hasOwn(activities, id)) delete p.labTries[id];
+  for (const record of Object.values(p.mystery)) record.x = record.ok ? Math.max(5, ([30, 20, 10][Math.max(0, Math.min(2, record.a - 1))] || 10) - (record.h ? 10 : 0)) : 0;
+  for (const record of Object.values(p.sprint)) record.x = Math.min(20, record.b * 2);
   p.baseXp = number(p.baseXp, 1000000);
   for (const day of Object.keys(p.days)) p.days[day] = number(p.days[day], 5000);
   const result = await db().ref("users/" + uid + "/progress").transaction(cloud => mergeCloudProgress(cleanProgress(p), cloud));

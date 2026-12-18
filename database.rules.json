@@ -188,7 +188,7 @@
             ".validate": "newData.isBoolean()"
           },
           "deleted": { ".validate": "newData.val() === true" },
-          "summaryVideo": { ".validate": "newData.isString() && newData.val().matches(/^https:\/\/.{1,2040}$/)" },
+          "summaryVideo": { ".validate": "newData.isString() && newData.val().matches(/^https:\\/\\/.{1,2040}$/)" },
           "projectTitle": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120" },
           "projectArticle": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4000000" },
           "count": { ".validate": "newData.parent().child('deleted').val() === true && newData.isNumber() && newData.val() % 1 === 0 && newData.val() > 0 && newData.val() <= 600" },

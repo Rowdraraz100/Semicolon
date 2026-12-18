@@ -13,3 +13,8 @@ const bank = Object.fromEntries(ctx.window.LESSONS.map(course => [course.key, {
 writeFileSync(new URL("../functions/course-questions.json", import.meta.url), JSON.stringify(bank, null, 2) + "\n");
 copyFileSync(new URL("../assets/js/core/progress.js", import.meta.url), new URL("../functions/shared-progress.js", import.meta.url));
 console.log("Built server learning data for", Object.keys(bank).length, "courses.");
+for (const file of ["lab/bug-cases.js", "lab/reverse.js"]) {
+  vm.runInContext(readFileSync(new URL("../assets/js/data/" + file, import.meta.url), "utf8").replace(/export const /g, "const "), ctx);
+}
+const lab = vm.runInContext("Object.fromEntries([...CASES.map(item => [item.id, { level: item.level, mode: 'cases' }]), ...REVERSE.map(item => [item.id, { level: item.level, mode: 'reverse' }])])", ctx);
+writeFileSync(new URL("../functions/lab-rewards.json", import.meta.url), JSON.stringify(lab, null, 2) + "\n");

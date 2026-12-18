@@ -24,6 +24,7 @@ window.addEventListener("hashchange", route); route();
 const pages = [["Home", "index.html"], ["Learning Programs", "programs.html"], ["About Us", "about.html"], ["How It Works", "how-it-works.html"], ["The Lab", "lab.html"], ["Learning Studio", "studio.html"], ["Team", "team.html"], ["Contact", "contact.html"], ["Join the Team", "join-team.html"], ["Verify a certificate", "verify-certificate.html"]].map(([title, href]) => ({ title, href, type: "Page" }));
 let index = [...pages];
 const params = new URLSearchParams(location.search);
+$("studySignIn").querySelector("a").href = "login.html?mode=signin&next=" + encodeURIComponent("study.html" + location.hash);
 $("globalSearch").value = params.get("q") || "";
 function search() {
   const query = $("globalSearch").value.trim().toLocaleLowerCase(), type = $("searchType").value;

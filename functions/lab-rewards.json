@@ -1,0 +1,138 @@
+{
+  "bh-start-add": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-start-hello": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-start-double": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-start-first": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-e1": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-e2": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-e3": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-e4": {
+    "level": "easy",
+    "mode": "cases"
+  },
+  "bh-m1": {
+    "level": "medium",
+    "mode": "cases"
+  },
+  "bh-m2": {
+    "level": "medium",
+    "mode": "cases"
+  },
+  "bh-m3": {
+    "level": "medium",
+    "mode": "cases"
+  },
+  "bh-m4": {
+    "level": "medium",
+    "mode": "cases"
+  },
+  "bh-h1": {
+    "level": "hard",
+    "mode": "cases"
+  },
+  "bh-h2": {
+    "level": "hard",
+    "mode": "cases"
+  },
+  "bh-h3": {
+    "level": "hard",
+    "mode": "cases"
+  },
+  "bh-h4": {
+    "level": "hard",
+    "mode": "cases"
+  },
+  "bh-h5": {
+    "level": "hard",
+    "mode": "cases"
+  },
+  "bh-x1": {
+    "level": "expert",
+    "mode": "cases"
+  },
+  "bh-x2": {
+    "level": "expert",
+    "mode": "cases"
+  },
+  "bh-x3": {
+    "level": "expert",
+    "mode": "cases"
+  },
+  "rv-start-double": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-start-name": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-start-length": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-1": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-2": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-3": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-4": {
+    "level": "medium",
+    "mode": "reverse"
+  },
+  "rv-5": {
+    "level": "medium",
+    "mode": "reverse"
+  },
+  "rv-6": {
+    "level": "medium",
+    "mode": "reverse"
+  },
+  "rv-7": {
+    "level": "hard",
+    "mode": "reverse"
+  },
+  "rv-8": {
+    "level": "hard",
+    "mode": "reverse"
+  },
+  "rv-9": {
+    "level": "expert",
+    "mode": "reverse"
+  },
+  "rv-10": {
+    "level": "easy",
+    "mode": "reverse"
+  },
+  "rv-11": {
+    "level": "medium",
+    "mode": "reverse"
+  }
+}
