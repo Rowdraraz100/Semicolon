@@ -8,6 +8,7 @@ import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRo
 import { withSiteFallback } from "../core/site-data.js";
 import { currentAccess, onAccessChanged, signInPage } from "../core/access.js";
 import "../core/auth.js";
+import { recordLessonEvidence } from "../core/verified-progress.js";
 import { learningCourses, lessonArticle, readCourses } from "../data/site-courses.js";
 import { decodeArticle, renderArticle } from "../core/article.js";
 
@@ -388,7 +389,7 @@ function render() {
 function trophy(c, won) {
   return `<div class="trophy${won ? " won" : ""}"><div class="trophy-ico">${icon(won ? "cap" : "trophy")}</div>` +
     `<b>${won ? "Course complete!" : "Course rewards"}</b><small>${won ? "You earned your certificate" : `Finish every lesson for +${COURSE_XP} XP and a certificate`}</small>` +
-    (won ? `<a class="trophy-go" href="certificate.html#${c.slug}">View certificate</a>` : "") + `</div>`;
+    (won ? `<a class="trophy-go" href="certificate.html#${c.slug}">View certificate</a><a class="trophy-go" href="assessment.html#course/${encodeURIComponent(c.key)}">Final assessment</a>` : "") + `</div>`;
 }
 
 // ---- Playing a lesson ----
@@ -396,7 +397,7 @@ const snd = n => window.SemicolonSound && SemicolonSound.play(n); // assets/js/p
 let lesson, idx, sel, pick, state;
 // The lesson plays a queue of step numbers. A wrong answer goes back to the end of the queue,
 // so every mistake is answered again before the lesson is complete.
-let lessonIndex, queue, cleared, retried;
+let lessonIndex, queue, cleared, retried, evidence;
 // Review mode: lesson.s holds questions you got wrong before; reviewing[k] is the review id of step k.
 let reviewing = null;
 
@@ -405,7 +406,7 @@ function open(i) {
   if (readHearts().n <= 0) return openNoHearts();
   const course = byKey.get(cur), item = course.L[i];
   if (!item || i > doneIn(cur)) return;
-  lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i; reviewing = null;
+  lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i; reviewing = null; evidence = [];
   queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
   $("play").classList.add("show"); step(); $("quit").focus();
 }
@@ -560,7 +561,9 @@ function check() {
   }
   snd(ok ? "correct" : "wrong");
   if ($("bitAsk")) $("bitAsk").disabled = true;
-  if (ok) { state = "right"; return foot("ok", `${icon("check")} ${retried.has(idx) ? "You got it this time!" : "Nice!"}`, s.e || "", "CONTINUE"); }
+  if (ok) {
+    if (!reviewing) evidence[idx - 1] = kind === "mc" ? sel : kind === "type" ? sel.trim() : pick.map(button => button.textContent);
+    state = "right"; return foot("ok", `${icon("check")} ${retried.has(idx) ? "You got it this time!" : "Nice!"}`, s.e || "", "CONTINUE"); }
   const answer = kind === "mc" ? s.e : "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a);
   if (reviewing) {
     // Reviews don't cost hearts. The question just comes back at the end of this review.
@@ -599,6 +602,7 @@ function finish() {
   S = readProgress();
   if (reviewing) return finishReview();
   const c = byKey.get(cur), first = lessonIndex === doneIn(cur);
+  recordLessonEvidence(c, lessonIndex, evidence);
   if (first) S.done[cur] = lessonIndex + 1;
   else S.baseXp += REPLAY_XP;
   const justCompleted = first && isComplete(cur) && !S.bonuses[cur];
@@ -613,7 +617,7 @@ function finish() {
   track(gain); save(); head();
   $("body").innerHTML = justCompleted
     ? `<div class="win">${BOT}<h2>Course complete!</h2><p class="win-sub">You finished every lesson in ${esc(c.name)}.</p><div class="xp">+${gain} XP</div><p class="win-sub">${LESSON_XP} lesson XP + ${COURSE_XP} course bonus</p>` +
-      `<p><a class="cert-go" href="certificate.html#${c.slug}">${icon("cap")} Get your certificate</a></p></div>`
+      `<p><a class="cert-go" href="assessment.html#course/${encodeURIComponent(c.key)}">Take final assessment</a> · <a class="cert-go" href="certificate.html#${c.slug}">${icon("cap")} Get your certificate</a></p></div>`
     : `<div class="win">${BOT}<h2>Lesson complete!</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${readHearts().n} hearts left${retried.size ? ` · ${retried.size} mistake${retried.size === 1 ? "" : "s"} fixed` : " · no mistakes!"}</p></div>`;
   foot("ok", justCompleted ? "Amazing work!" : "Great job!", justCompleted ? "Your certificate is ready" : "See you on the next stop", "BACK TO MAP");
   state = "end";

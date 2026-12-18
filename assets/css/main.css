@@ -224,7 +224,7 @@ h2 b{font-weight:800}
 @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes grow{from{opacity:1;width:0}to{opacity:1;width:120px}}
 .now{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;background:var(--surface);border:2px solid var(--ink);border-radius:99px;padding:4px 16px;margin:4px 0 14px;box-shadow:3px 3px 0 var(--ink)}
-.now b{color:var(--pink);font-family:"Baloo 2",sans-serif;font-size:17px;min-width:1ch}
+.now b{color:var(--pink);font-family:inherit;font-size:inherit;font-weight:inherit;min-width:1ch}
 .caret{display:inline-block;width:2px;height:18px;background:var(--ink);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .stage{animation:pop .9s cubic-bezier(.2,.9,.3,1.3) .2s both}

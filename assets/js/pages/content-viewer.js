@@ -136,10 +136,11 @@ function draw(item) {
       learnerProgress.certificateId = receipt.id; writeLearnerProgress();
       verifyLink.href = verificationLink(receipt.id); verifyLink.hidden = false;
       verifyButton.hidden = true;
-    } catch { completionStatus.textContent = "Could not issue the certificate. Sync your completed content and try again."; }
+    } catch { completionStatus.textContent = "Pass the final assessment and sync your completed content before requesting verification."; }
     finally { verifyButton.disabled = false; }
   };
-  completion.append(completionStatus, certificateButton, verifyButton, verifyLink); host.append(completion);
+  const examLink = document.createElement("a"); examLink.textContent = "Final assessment"; examLink.href = "assessment.html#content/" + encodeURIComponent(contentId); examLink.hidden = true;
+  completion.append(completionStatus, certificateButton, examLink, verifyButton, verifyLink); host.append(completion);
   function updateCompletion() {
     const checking = currentAccess().status === "checking";
     const courseReady = allLessons.length > 0 && allLessons.every(lesson => learnerProgress.completed.includes(lesson.id)) && requiredProjects.every(module => learnerProgress.projects[module.id]?.completed === true);
@@ -156,6 +157,7 @@ function draw(item) {
     host.querySelectorAll("form.content-quiz input, form.content-quiz button").forEach(control => { control.disabled = checking; });
     completionStatus.textContent = checking ? "Checking your learning account…" : courseReady ? "Course complete! Your certificate is ready." : `${allLessons.filter(lesson => learnerProgress.completed.includes(lesson.id)).length} of ${allLessons.length} lessons complete`;
     certificateButton.hidden = checking || !courseReady;
+    examLink.hidden = checking || !courseReady || currentAccess().status !== "user";
     const verified = /^SC-[A-F0-9]{24}$/.test(learnerProgress.certificateId);
     verifyButton.hidden = checking || !courseReady || verified || currentAccess().status !== "user";
     verifyLink.hidden = !courseReady || !verified;

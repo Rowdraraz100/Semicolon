@@ -24,9 +24,9 @@ export function onAccessChanged(callback) {
   callback(access);
 }
 
-function publish(status, user) {
-  if (status === access.status && user === access.user) return;
-  access = { status, user };
+function publish(status, user, role = null) {
+  if (status === access.status && user === access.user && role === access.role) return;
+  access = { status, user, role };
   for (const observer of observers) observer(access);
 }
 
@@ -47,10 +47,10 @@ async function checkUser(user) {
     return;
   }
   publish("checking", user);
-  const checked = status => {
+  const checked = (status, role = null) => {
     if (request !== revision) return;
     clearTimeout(timer);
-    publish(status, user);
+    publish(status, user, role);
   };
   timer = setTimeout(() => checked("error"), 10000);
   try {
@@ -67,7 +67,7 @@ async function checkUser(user) {
         savedEmail = true;
         void registerAccountEmail(user).catch(() => { /* Email lookup setup does not block sign-in. */ });
       }
-      checked(canManageSite(role) ? "admin" : "user");
+      checked(canManageSite(role) ? "admin" : "user", role);
     }, () => checked("error"));
     if (request === revision) stopRoleWatch = stop;
     else stop();

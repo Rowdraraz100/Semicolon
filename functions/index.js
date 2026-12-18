@@ -122,7 +122,7 @@ const DAY_CAP = 2000; // XP counted per day, so one bad record can't dominate th
 
 async function refreshLeague(uid) {
   const read = path => db.ref(`users/${uid}/${path}`).get().then(s => s.val());
-  const [role, league, about, profile, days] = await Promise.all([read("role"), read("leaderboard"), read("about/name"), read("profile/name"), read("progress/days")]);
+  const [role, league, about, profile, days] = await Promise.all([read("role"), read("leaderboard"), read("about/name"), read("profile/name"), read("verifiedProgress/days")]);
   const week = weekStart(), entry = db.ref(`leaderboard/${week}/${uid}`);
   const optedIn = league?.optIn === true && role === "user";
   if (!optedIn) {
@@ -136,7 +136,7 @@ async function refreshLeague(uid) {
   await entry.set({ name: shortName(about || profile), xp, at: ServerValue.TIMESTAMP });
 }
 
-export const leaderboardOnProgress = onValueWritten({ ref: "/users/{uid}/progress", region: REGION }, event => refreshLeague(event.params.uid));
+export const leaderboardOnProgress = onValueWritten({ ref: "/users/{uid}/verifiedProgress", region: REGION }, event => refreshLeague(event.params.uid));
 export const leaderboardOnOptIn = onValueWritten({ ref: "/users/{uid}/leaderboard", region: REGION }, event => refreshLeague(event.params.uid));
 
 export const pruneLeaderboard = onSchedule({ schedule: "every day 03:00", timeZone: TIME_ZONE, region: REGION }, async () => {
@@ -165,6 +165,7 @@ export const issueCertificate = onCall({ region: REGION }, async request => {
     await db.ref("users/" + uid + "/issuedCertificates/" + kind + "-" + key).set({ id, ...existing });
     return { id, ...existing };
   }
+  if (!account.assessmentResults?.[kind + "-" + key]?.passed) throw new HttpsError("failed-precondition", "Pass the final assessment before issuing a verified certificate.");
   let title, count, completed;
   if (kind === "course") {
     const record = (await db.ref("siteContent/courses/" + key).get()).val();
@@ -204,7 +205,7 @@ export const communityAction = onCall({ region: REGION, maxInstances: 10 }, asyn
   const uid = request.auth?.uid;
   if (!uid || request.auth.token.firebase?.sign_in_provider === "anonymous") throw new HttpsError("unauthenticated", "Sign in first.");
   const role = (await db.ref("users/" + uid + "/role").get()).val();
-  if (role !== "user" && role !== "admin") throw new HttpsError("permission-denied", "Community access is required.");
+  if (role !== "user" && role !== "admin" && role !== "moderator") throw new HttpsError("permission-denied", "Community access is required.");
   const { action, postId, replyId, topic } = request.data || {};
   const post = communityId(postId) ? db.ref("community/posts/" + postId) : null;
   const reply = post && communityId(replyId) ? db.ref("community/replies/" + postId + "/" + replyId) : null;
@@ -214,7 +215,7 @@ export const communityAction = onCall({ region: REGION, maxInstances: 10 }, asyn
     const target = reply || post;
     if (!target) throw new HttpsError("invalid-argument", "Invalid discussion.");
     const ownership = owner(reply ? "replies/" + postId + "/" + replyId : "posts/" + postId);
-    if (role !== "admin" && (await ownership.get()).val() !== uid) throw new HttpsError("permission-denied", "Only the author or an admin can remove this.");
+    if (role !== "admin" && role !== "moderator" && (await ownership.get()).val() !== uid) throw new HttpsError("permission-denied", "Only the author or an admin can remove this.");
     const updates = { [reply ? "community/replies/" + postId + "/" + replyId : "community/posts/" + postId]: null };
     if (!reply) {
       updates["community/replies/" + postId] = null;
@@ -245,3 +246,6 @@ export const communityAction = onCall({ region: REGION, maxInstances: 10 }, asyn
   });
   return { ok: true, id: target.key };
 });
+
+export { syncLearningProgress, validateLesson, startAssessment, submitAssessment } from "./learning.js";
+export { prepareMediaAccess, staffMediaClaim, auditCourse, auditContent, auditRole, auditBlog, auditLab, auditPage, auditNotice, assessmentNotification, projectNotification, certificateNotification, publishPortfolio } from "./staff.js";

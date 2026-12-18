@@ -1,0 +1,7963 @@
+{
+  "b": {
+    "title": "Python Beginner",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which word makes the computer say things?",
+          "a": 0,
+          "o": [
+            "print",
+            "sleep",
+            "jump"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Tap the pieces to make the computer say Hi",
+          "a": "print(\"Hi\")",
+          "k": [
+            "print",
+            "(",
+            "\"Hi\"",
+            ")",
+            "say"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "In  age = 7  what is the name of the box?",
+          "a": 0,
+          "o": [
+            "age",
+            "7",
+            "="
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Make a box called score that holds 10",
+          "a": "score=10",
+          "k": [
+            "score",
+            "=",
+            "10",
+            "print"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which one is a word?",
+          "a": 0,
+          "o": [
+            "\"5\"",
+            "5",
+            "5.5"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What does  print(2 + 3)  show?",
+          "a": 0,
+          "o": [
+            "5",
+            "2 + 3",
+            "23"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "An if question is answered with…",
+          "a": 0,
+          "o": [
+            "True or False",
+            "A song",
+            "A picture"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Build the question: if x is bigger than 5",
+          "a": "ifx>5:",
+          "k": [
+            "if",
+            "x",
+            ">",
+            "5",
+            ":",
+            "<"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How many times does  range(3)  repeat?",
+          "a": 0,
+          "o": [
+            "3",
+            "1",
+            "Forever"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which word starts a loop?",
+          "a": 0,
+          "o": [
+            "for",
+            "if",
+            "print"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If a user enters 12, what type does input() return?",
+          "a": 0,
+          "o": [
+            "str",
+            "int",
+            "float"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which expression adds numerically to user input n = \"3\"?",
+          "a": 0,
+          "o": [
+            "int(n) + 2",
+            "n + \"2\"",
+            "n + 2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which result is 19 % 4?",
+          "a": 0,
+          "o": [
+            "3",
+            "4",
+            "4.75"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If n = 7, what does f\"Score: {n}\" produce?",
+          "a": 0,
+          "o": [
+            "Score: 7",
+            "Score: {n}",
+            "7Score"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which tests whether points is equal to 10?",
+          "a": 0,
+          "o": [
+            "points == 10",
+            "points = 10",
+            "points != 10"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is True and False?",
+          "a": 0,
+          "o": [
+            "False",
+            "True",
+            "None"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What condition runs if the first if is already true?",
+          "a": 0,
+          "o": [
+            "Only that first branch runs",
+            "Every elif runs",
+            "Only else runs"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which update lets while n < 4 stop when n starts at 0?",
+          "a": 0,
+          "o": [
+            "n += 1",
+            "n -= 1",
+            "n = 0"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which values come from range(2, 5)?",
+          "a": 0,
+          "o": [
+            "2, 3, 4",
+            "2, 3, 4, 5",
+            "1, 2, 3, 4"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which skips one invalid item while processing the rest?",
+          "a": 0,
+          "o": [
+            "continue",
+            "break",
+            "return"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the final total in that loop?",
+          "a": 0,
+          "o": [
+            "3",
+            "2",
+            "6"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "With items = [\"pen\", \"book\", \"ruler\"], what is items[1]?",
+          "a": 0,
+          "o": [
+            "\"book\"",
+            "\"pen\"",
+            "\"ruler\""
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which adds \"tea\" to a list named drinks?",
+          "a": 0,
+          "o": [
+            "drinks.append(\"tea\")",
+            "drinks.remove(\"tea\")",
+            "drinks.pop(\"tea\")"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is \"Python\"[1:4]?",
+          "a": 0,
+          "o": [
+            "\"yth\"",
+            "\"Pyt\"",
+            "\"ytho\""
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which key would find the value in {\"score\": 90}?",
+          "a": 0,
+          "o": [
+            "\"score\"",
+            "90",
+            "0"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which keyword makes a calculated value available to the caller?",
+          "a": 0,
+          "o": [
+            "return",
+            "print",
+            "input"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "In double(7), what is 7?",
+          "a": 0,
+          "o": [
+            "An argument",
+            "A parameter name",
+            "A module"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which case checks the lower edge of “accept 1 through 5”?",
+          "a": 0,
+          "o": [
+            "Input 1 and its expected result",
+            "Only input 3",
+            "A larger font"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What check prevents division by zero?",
+          "a": 0,
+          "o": [
+            "Confirm the list has at least one item",
+            "Check if the first score is 0",
+            "Convert the list to text"
+          ]
+        }
+      ]
+    ]
+  },
+  "a": {
+    "title": "Python Advanced",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "What does  double(4)  give back?",
+          "a": 0,
+          "o": [
+            "8",
+            "4",
+            "double"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Build a machine called add that takes a and b",
+          "a": "defadd(a,b):",
+          "k": [
+            "def",
+            "add",
+            "(",
+            "a",
+            ",",
+            "b",
+            ")",
+            ":",
+            "return"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is  [n + 1 for n in [1, 2]] ?",
+          "a": 0,
+          "o": [
+            "[2, 3]",
+            "[1, 2]",
+            "[3]"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "ages = {\"Mia\": 7}  Then  ages[\"Mia\"]  gives…",
+          "a": 0,
+          "o": [
+            "7",
+            "\"Mia\"",
+            "ages"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A class is like a…",
+          "a": 0,
+          "o": [
+            "Blueprint",
+            "Eraser",
+            "Number"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "In  pup = Dog(\"Rex\") , pup is an…",
+          "a": 0,
+          "o": [
+            "Object",
+            "Error",
+            "Loop"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which word brings in a toolbox?",
+          "a": 0,
+          "o": [
+            "import",
+            "bring",
+            "get"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What does  math.sqrt(9)  give?",
+          "a": 0,
+          "o": [
+            "3.0",
+            "9",
+            "81"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which word catches an error?",
+          "a": 0,
+          "o": [
+            "except",
+            "after",
+            "maybe"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What does the code above print?",
+          "a": 0,
+          "o": [
+            "Oops!",
+            "0",
+            "Nothing"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "With def greet(name, loud=False), which enables loud mode?",
+          "a": 0,
+          "o": [
+            "greet(\"Ada\", loud=True)",
+            "greet(loud=True)",
+            "greet(\"Ada\", False)"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you avoid sharing a default list?",
+          "a": 0,
+          "o": [
+            "Initialize a new list when the argument is None",
+            "Set the default to [] and always append",
+            "Reuse one global list"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where is a local variable normally visible?",
+          "a": 0,
+          "o": [
+            "Inside its own function",
+            "In every file",
+            "Only in a class constructor"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does the example produce?",
+          "a": 0,
+          "o": [
+            "[0, 4]",
+            "[0, 1, 4, 9]",
+            "[2, 4]"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the size of set([3, 3, 4])?",
+          "a": 0,
+          "o": [
+            "2",
+            "3",
+            "4"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which name comes first by length?",
+          "a": 0,
+          "o": [
+            "Li",
+            "Omar",
+            "Amira"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does score become for (\"Ana\", 9)?",
+          "a": 0,
+          "o": [
+            "9",
+            "\"Ana\"",
+            "(\"Ana\", 9)"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should each learner's individual score live?",
+          "a": 0,
+          "o": [
+            "On the instance",
+            "In a shared mutable class attribute",
+            "In the module name"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should “quantity cannot be negative” be enforced?",
+          "a": 0,
+          "o": [
+            "In the method that updates quantity",
+            "Only in the report's header",
+            "Separately in every caller"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which makes sense as a calculated property?",
+          "a": 0,
+          "o": [
+            "Order subtotal calculated from current items",
+            "The last input line copied twice",
+            "An unrelated constant"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which pair demonstrates composition?",
+          "a": 0,
+          "o": [
+            "A course has lessons",
+            "A dog is an animal",
+            "A rectangle is a shape"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why keep the same expected inputs and outputs?",
+          "a": 0,
+          "o": [
+            "Existing callers can still use the subclass",
+            "It makes method names shorter",
+            "It stops inheritance"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a good fit for a simple dataclass?",
+          "a": 0,
+          "o": [
+            "A point with x and y fields",
+            "A whole web browser",
+            "Every function regardless of purpose"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which syntax closes the file automatically after the block?",
+          "a": 0,
+          "o": [
+            "with open(\"notes.txt\", encoding=\"utf-8\") as f:",
+            "f = open(\"notes.txt\")",
+            "notes.txt.close()"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which function parses a JSON string?",
+          "a": 0,
+          "o": [
+            "json.loads",
+            "json.load",
+            "json.dump"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why convert a field such as \"12\" before adding two scores?",
+          "a": 0,
+          "o": [
+            "CSV text is not a numeric value yet",
+            "Python can't read digits",
+            "It changes the file delimiter"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which error should you expect from int(\"abc\")?",
+          "a": 0,
+          "o": [
+            "ValueError",
+            "KeyError",
+            "FileNotFoundError"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which message best explains an invalid grade?",
+          "a": 0,
+          "o": [
+            "Grade must be between 0 and 100",
+            "Error somewhere",
+            "Please restart"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which keyword yields one item at a time?",
+          "a": 0,
+          "o": [
+            "yield",
+            "return",
+            "import"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which produces pairs from names and scores?",
+          "a": 0,
+          "o": [
+            "zip(names, scores)",
+            "enumerate(names)",
+            "sorted(scores)"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does the guard prevent?",
+          "a": 0,
+          "o": [
+            "Running the interactive entry code on import",
+            "Importing functions from the file",
+            "Accessing module constants"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What problem does a virtual environment solve?",
+          "a": 0,
+          "o": [
+            "Projects can use different package versions",
+            "Syntax errors disappear",
+            "Git history is automatically written"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which test catches an off-by-one upper limit?",
+          "a": 0,
+          "o": [
+            "Test the exact upper bound and one above it",
+            "Only test typical inputs",
+            "Make the test run twice"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should tests produce the same results?",
+          "a": 0,
+          "o": [
+            "Before and after a behavior-preserving refactor",
+            "Only before",
+            "Only when source lines match"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the first step if a script feels slow?",
+          "a": 0,
+          "o": [
+            "Find where it spends time",
+            "Rename all variables",
+            "Rewrite everything before measuring"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does -> int in a function signature describe?",
+          "a": 0,
+          "o": [
+            "The expected return type",
+            "A forced conversion of all inputs",
+            "A request to print an integer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should happen to an invalid numeric row?",
+          "a": 0,
+          "o": [
+            "Report it explicitly and handle it according to a defined rule",
+            "Silently report it as full marks",
+            "Convert every invalid score to an empty string and ignore it"
+          ]
+        }
+      ]
+    ]
+  },
+  "web": {
+    "title": "Web Development",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which tag closes a paragraph?",
+          "a": 0,
+          "o": [
+            "</p>",
+            "<p>",
+            "<close>"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Build a big heading that says Hi",
+          "a": "<h1>Hi</h1>",
+          "k": [
+            "<h1>",
+            "Hi",
+            "</h1>",
+            "<p>"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which attribute tells a link where to go?",
+          "a": 0,
+          "o": [
+            "href",
+            "src",
+            "alt"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Why add alt to an image?",
+          "a": 0,
+          "o": [
+            "It describes the picture for people who can’t see it",
+            "It makes the picture bigger",
+            "It changes its color"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does CSS control?",
+          "a": 0,
+          "o": [
+            "How the page looks",
+            "What the page says",
+            "The internet speed"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Make every paragraph blue",
+          "a": "p{color:blue;}",
+          "k": [
+            "p",
+            "{",
+            "color:",
+            "blue;",
+            "}",
+            "h1"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Space INSIDE the border is called…",
+          "a": 0,
+          "o": [
+            "padding",
+            "margin",
+            "gap"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which line puts boxes side by side?",
+          "a": 0,
+          "o": [
+            "display: flex;",
+            "color: red;",
+            "font-size: 2em;"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which language makes a page react to clicks?",
+          "a": 0,
+          "o": [
+            "JavaScript",
+            "CSS",
+            "HTML"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What does  alert(\"Hi\")  do?",
+          "a": 0,
+          "o": [
+            "Shows a pop-up message",
+            "Deletes the page",
+            "Changes the font"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where does the browser-tab title come from?",
+          "a": 0,
+          "o": [
+            "The title element in head",
+            "The first paragraph",
+            "The footer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which element should hold the page's primary content?",
+          "a": 0,
+          "o": [
+            "main",
+            "nav",
+            "footer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which level fits a subsection under h2?",
+          "a": 0,
+          "o": [
+            "h3",
+            "h1",
+            "p"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which element should open a new page?",
+          "a": 0,
+          "o": [
+            "An anchor with href",
+            "A plain span",
+            "A button with only CSS"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should for=\"email\" match?",
+          "a": 0,
+          "o": [
+            "An input with id=\"email\"",
+            "An input with placeholder=\"email\" only",
+            "A footer named email"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should you use alt=\"\"?",
+          "a": 0,
+          "o": [
+            "For a purely decorative image",
+            "For a chart carrying important data",
+            "For every photograph regardless of role"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which wins for color under ordinary matching author rules?",
+          "a": 0,
+          "o": [
+            "#intro",
+            ".intro",
+            "p"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which space separates a card's content from its border?",
+          "a": 0,
+          "o": [
+            "Padding",
+            "Margin",
+            "Outline"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which property spaces items along the row in a default flex row?",
+          "a": 0,
+          "o": [
+            "justify-content",
+            "text-indent",
+            "z-index"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which layout suits a two-dimensional card grid?",
+          "a": 0,
+          "o": [
+            "CSS Grid",
+            "A text shadow",
+            "A series of line breaks"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What change fits a narrow screen?",
+          "a": 0,
+          "o": [
+            "Switch a wide card grid to one column",
+            "Force a fixed desktop width",
+            "Remove zoom support"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which setting helps a wide image fit a narrow article?",
+          "a": 0,
+          "o": [
+            "max-width: 100%",
+            "width: 2000px",
+            "height: 100% only"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you read the custom property --accent?",
+          "a": 0,
+          "o": [
+            "var(--accent)",
+            "color(--accent)",
+            "@accent"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What happens when no match is found?",
+          "a": 0,
+          "o": [
+            "It returns null",
+            "It adds a new div",
+            "It returns an empty string"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which property should display a user's literal message?",
+          "a": 0,
+          "o": [
+            "textContent",
+            "innerHTML",
+            "outerHTML"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which event handles submitting a form with Enter?",
+          "a": 0,
+          "o": [
+            "submit",
+            "mouseover",
+            "scroll"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which method keeps only completed tasks?",
+          "a": 0,
+          "o": [
+            "filter",
+            "map",
+            "push"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should you detect a 404 response?",
+          "a": 0,
+          "o": [
+            "Check response.ok",
+            "Assume resolution means success",
+            "Parse it as a successful result"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What must you do before storing an object as structured data?",
+          "a": 0,
+          "o": [
+            "Serialize it with JSON.stringify",
+            "Pass it directly to setItem and assume it stays an object",
+            "Rename the object to localStorage"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you keep visible for keyboard users?",
+          "a": 0,
+          "o": [
+            "A clear focus indicator",
+            "Only the mouse hover state",
+            "A hidden outline everywhere"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which form error can be understood without color?",
+          "a": 0,
+          "o": [
+            "Red border plus a clear error message",
+            "Red border alone",
+            "A small colored dot without a label"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where can you see the final calculated width?",
+          "a": 0,
+          "o": [
+            "Computed styles",
+            "The favicon preview",
+            "The site's title bar"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should a failed list request show?",
+          "a": 0,
+          "o": [
+            "An error message and a way to retry",
+            "“No items” as if the list loaded",
+            "A spinner forever"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What commonly breaks when a website lives under a subdirectory?",
+          "a": 0,
+          "o": [
+            "Root-relative URLs that point outside the site's path",
+            "Local text color rules",
+            "Font weights in a paragraph"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which checks both mobile and keyboard use?",
+          "a": 0,
+          "o": [
+            "Try a narrow viewport and complete the flow with Tab and Enter",
+            "Take one large screenshot",
+            "Check only the title"
+          ]
+        }
+      ]
+    ]
+  },
+  "ai": {
+    "title": "AI Explorer",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which of these uses AI?",
+          "a": 0,
+          "o": [
+            "A phone unlocking with your face",
+            "A light switch",
+            "A paper notebook"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "AI stands for…",
+          "a": 0,
+          "o": [
+            "Artificial Intelligence",
+            "Automatic Internet",
+            "Animal Instinct"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How does AI usually learn?",
+          "a": 0,
+          "o": [
+            "From lots of examples",
+            "By sleeping",
+            "By guessing once"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Put the AI recipe in order",
+          "a": [
+            "Collect examples",
+            "Train",
+            "Test",
+            "Use it"
+          ],
+          "k": [
+            "Collect examples",
+            "Train",
+            "Test",
+            "Use it",
+            "Forget"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Turning your voice into text is called…",
+          "a": 0,
+          "o": [
+            "Speech recognition",
+            "Computer vision",
+            "Printing"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A self-driving car spotting a stop sign uses…",
+          "a": 0,
+          "o": [
+            "Computer vision",
+            "Spell check",
+            "A calculator"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If an AI only saw photos of brown dogs, it might…",
+          "a": 0,
+          "o": [
+            "Get confused by white dogs",
+            "Know everything about dogs",
+            "Turn into a dog"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What should you do with an important AI answer?",
+          "a": 0,
+          "o": [
+            "Double-check it",
+            "Trust it 100%",
+            "Never use AI again"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a kind way to use AI?",
+          "a": 0,
+          "o": [
+            "Translating for a friend who speaks another language",
+            "Copying a classmate’s private photos",
+            "Making fake news"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Should you tell an AI chatbot your password?",
+          "a": 0,
+          "o": [
+            "No, keep private things private",
+            "Yes, always",
+            "Only on Tuesdays"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which system learns from labeled examples?",
+          "a": 0,
+          "o": [
+            "An image classifier trained on pictures",
+            "A fixed timer",
+            "A calculator evaluating 2 + 2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a generation task?",
+          "a": 0,
+          "o": [
+            "Drafting a new short story",
+            "Sorting emails into two categories",
+            "Estimating tomorrow's temperature"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "For handwritten digit recognition, what's the input?",
+          "a": 0,
+          "o": [
+            "An image of a digit",
+            "The predicted digit",
+            "The accuracy score"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "An AI confidently mislabels a blurred photo. What should you do?",
+          "a": 0,
+          "o": [
+            "Review the image and verify independently",
+            "Accept it because it sounds confident",
+            "Delete all correct examples"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which examples judge real generalization better?",
+          "a": 0,
+          "o": [
+            "Unseen examples",
+            "Only training examples",
+            "Duplicates of the examples used to train"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you check besides total accuracy?",
+          "a": 0,
+          "o": [
+            "Performance on each class",
+            "The name of the model",
+            "The number of times it says “no” alone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "An object detector ignores dim rooms. What should you test?",
+          "a": 0,
+          "o": [
+            "Performance on separate dim-room examples",
+            "Only bright images again",
+            "How fast you can rename the detector"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you share to ask for formatting help on private notes?",
+          "a": 0,
+          "o": [
+            "A fictional or de-identified sample",
+            "The complete notes with names",
+            "Someone else's private data too"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should an uncertain automatic flag trigger?",
+          "a": 0,
+          "o": [
+            "Review of the original information",
+            "An immediate final decision",
+            "Removal of the original information"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which success criterion can you measure?",
+          "a": 0,
+          "o": [
+            "Sort at least 18 of 20 varied test examples correctly",
+            "Make the system impressive",
+            "Give the nicest-looking response"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "An answer cites a statistic. What's the next check?",
+          "a": 0,
+          "o": [
+            "Find the original data and its date",
+            "Judge how confident the answer sounds",
+            "Count the words in the answer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the simplest way to total a column of numbers?",
+          "a": 0,
+          "o": [
+            "Use a spreadsheet SUM formula",
+            "Ask a chatbot to guess the total",
+            "Train a neural network from scratch"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes the evaluation useful?",
+          "a": 0,
+          "o": [
+            "Describe the failure types as well as the score",
+            "Test only easy examples",
+            "Remove incorrect cases from the log"
+          ]
+        }
+      ]
+    ]
+  },
+  "ml": {
+    "title": "Machine Learning",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "What does machine learning look for in data?",
+          "a": 0,
+          "o": [
+            "Patterns",
+            "Typos",
+            "Only colors"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A table of house sizes and prices is…",
+          "a": 0,
+          "o": [
+            "Data",
+            "A robot",
+            "A website"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Guessing a fruit from its color and weight. The label is…",
+          "a": 0,
+          "o": [
+            "The fruit type",
+            "The color",
+            "The weight"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "For a spam filter, which is a feature?",
+          "a": 0,
+          "o": [
+            "The number of links in the email",
+            "“Spam” or “not spam”",
+            "The trash can"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why keep some data hidden for testing?",
+          "a": 0,
+          "o": [
+            "To check it works on new data",
+            "To save memory",
+            "Because it’s broken"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Put the steps in order",
+          "a": [
+            "Split the data",
+            "Train on 80%",
+            "Test on 20%"
+          ],
+          "k": [
+            "Split the data",
+            "Train on 80%",
+            "Test on 20%",
+            "Skip testing"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Predicting tomorrow’s temperature is…",
+          "a": 0,
+          "o": [
+            "Regression",
+            "Classification",
+            "Coloring"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Regression finds…",
+          "a": 0,
+          "o": [
+            "A best-fit line through the data",
+            "A picture of a cat",
+            "Random dots"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Deciding if a photo shows a cat or a dog is…",
+          "a": 0,
+          "o": [
+            "Classification",
+            "Regression",
+            "Typing"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which answer is a category?",
+          "a": 0,
+          "o": [
+            "“Spam”",
+            "25.4 °C",
+            "300,000"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the target if you estimate house prices?",
+          "a": 0,
+          "o": [
+            "Sale price",
+            "Square footage",
+            "Number of rooms"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which task fits unsupervised learning?",
+          "a": 0,
+          "o": [
+            "Cluster unlabeled notes by topic",
+            "Predict recorded prices",
+            "Classify examples with known labels"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a reasonable simple baseline for a price predictor?",
+          "a": 0,
+          "o": [
+            "Predict the median training price",
+            "Predict actual test prices seen in advance",
+            "Use a random label name"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which leaks information into a pre-sale price predictor?",
+          "a": 0,
+          "o": [
+            "The actual final sale amount as a feature",
+            "Floor area recorded before sale",
+            "The number of bedrooms"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should you compute the median used for imputation?",
+          "a": 0,
+          "o": [
+            "Training data only",
+            "The entire dataset including test",
+            "Test data only"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "For “red,” “blue,” and “green,” which encoding avoids inventing a ranking?",
+          "a": 0,
+          "o": [
+            "One-hot encoding",
+            "Number them by quality",
+            "Treat them as a continuous measurement"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which method can be sensitive to different units?",
+          "a": 0,
+          "o": [
+            "K-nearest neighbors",
+            "Counting class labels",
+            "Looking up a fixed name"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "For y = 2x + 3, what does x = 4 predict?",
+          "a": 0,
+          "o": [
+            "11",
+            "8",
+            "14"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If observed is 9 and predicted is 12, what is the residual?",
+          "a": 0,
+          "o": [
+            "−3",
+            "3",
+            "21"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If absolute errors are 2, 4, and 6, what is MAE?",
+          "a": 0,
+          "o": [
+            "4",
+            "12",
+            "16"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which contributes more to squared error?",
+          "a": 0,
+          "o": [
+            "One error of 5",
+            "Two errors of 2",
+            "Four errors of 1"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What can happen if the learning rate is too large?",
+          "a": 0,
+          "o": [
+            "Updates can overshoot low-loss regions",
+            "Training never changes parameters",
+            "Test labels become training features automatically"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What can limit overfitting in a tree?",
+          "a": 0,
+          "o": [
+            "Limit depth or prune weak branches",
+            "Always add more levels",
+            "Use the test set to grow all branches"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "With k = 3 and labels A, A, B among the closest points, what wins?",
+          "a": 0,
+          "o": [
+            "A",
+            "B",
+            "Both equally"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a possible probability output?",
+          "a": 0,
+          "o": [
+            "0.72",
+            "−0.4",
+            "3.1"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A model predicts positive on an actual negative. What is it?",
+          "a": 0,
+          "o": [
+            "False positive",
+            "True positive",
+            "False negative"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "6 of 10 predicted positives are correct. What is precision?",
+          "a": 0,
+          "o": [
+            "60%",
+            "40%",
+            "100%"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "8 out of 20 actual positives are found. What's recall?",
+          "a": 0,
+          "o": [
+            "40%",
+            "60%",
+            "80%"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which change is likely to catch more positives at the cost of more false alarms?",
+          "a": 0,
+          "o": [
+            "Lower the threshold",
+            "Raise it above all scores",
+            "Discard positive examples"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why can 95% accuracy still be unhelpful?",
+          "a": 0,
+          "o": [
+            "The model may never recognize the rare class",
+            "95% always indicates perfect performance",
+            "Evaluation does not need actual labels"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How can you check calibration around 0.8?",
+          "a": 0,
+          "o": [
+            "Compare outcomes for many items predicted near 0.8",
+            "Look at one prediction only",
+            "Count training epochs"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should you compare two candidate settings?",
+          "a": 0,
+          "o": [
+            "Validation set",
+            "Final test set repeatedly",
+            "The production database without labels"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should a model for new patients avoid?",
+          "a": 0,
+          "o": [
+            "Records for the same patient across train and test",
+            "Putting all records for a patient in one split",
+            "Predicting using available variables"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What belongs in the test set for a forecast?",
+          "a": 0,
+          "o": [
+            "Later time periods",
+            "Random parts of the future used during training",
+            "Only duplicate dates"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which step belongs inside each fold?",
+          "a": 0,
+          "o": [
+            "Fit scaling using that fold's training split",
+            "Scale first using all datasets",
+            "Reuse fitted transforms based on every test fold"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which pattern suggests underfitting?",
+          "a": 0,
+          "o": [
+            "High error on both splits",
+            "Very low training error and high validation error",
+            "A perfect result on both splits"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What could help reduce overfitting?",
+          "a": 0,
+          "o": [
+            "Add regularization and validate its effect",
+            "Add features containing the test answer",
+            "Keep testing the same training rows only"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does common L2 regularization penalize?",
+          "a": 0,
+          "o": [
+            "Large squared weights",
+            "False positives only",
+            "The number of labels"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does k stand for?",
+          "a": 0,
+          "o": [
+            "The number of clusters",
+            "The number of labeled classes required",
+            "The largest feature value"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you do before naming a cluster?",
+          "a": 0,
+          "o": [
+            "Inspect representative examples and compare across runs",
+            "Treat the index as a verified label",
+            "Use its color as the name of a true diagnosis"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does the first principal component capture?",
+          "a": 0,
+          "o": [
+            "The most variance among linear directions",
+            "The highest classification accuracy by definition",
+            "A fixed original feature in every dataset"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which signals possible drift?",
+          "a": 0,
+          "o": [
+            "New inputs look unlike training inputs",
+            "The file name changed",
+            "A program kept the same version"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What reveals a model that works poorly in low light?",
+          "a": 0,
+          "o": [
+            "Compare errors in dim and bright examples",
+            "Only report overall accuracy",
+            "Only count photos from bright rooms"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What belongs in a model summary?",
+          "a": 0,
+          "o": [
+            "Situations where the model has not been validated",
+            "Only its best benchmark number",
+            "Guesswork presented as confirmed results"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should you open the held-out test set?",
+          "a": 0,
+          "o": [
+            "After selecting the approach",
+            "Before choosing input features",
+            "Every time you tune a parameter"
+          ]
+        }
+      ]
+    ]
+  },
+  "dl": {
+    "title": "Deep Learning",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Neural networks are inspired by…",
+          "a": 0,
+          "o": [
+            "The brain",
+            "A car engine",
+            "A rainbow"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Weights tell a neuron…",
+          "a": 0,
+          "o": [
+            "How important each input is",
+            "What color to be",
+            "When to sleep"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Put the layers in order",
+          "a": [
+            "Input",
+            "Hidden",
+            "Output"
+          ],
+          "k": [
+            "Input",
+            "Hidden",
+            "Output",
+            "Sideways"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Why is it called “deep” learning?",
+          "a": 0,
+          "o": [
+            "It has many layers",
+            "It lives underwater",
+            "It’s very slow"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "The “loss” measures…",
+          "a": 0,
+          "o": [
+            "How wrong the guess was",
+            "How fast the computer is",
+            "How many layers there are"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Order the training loop",
+          "a": [
+            "Guess",
+            "Measure the loss",
+            "Adjust weights"
+          ],
+          "k": [
+            "Guess",
+            "Measure the loss",
+            "Adjust weights",
+            "Give up"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which network is great with images?",
+          "a": 0,
+          "o": [
+            "A CNN",
+            "A spreadsheet",
+            "A calculator"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Early CNN layers usually spot…",
+          "a": 0,
+          "o": [
+            "Simple edges",
+            "Whole faces",
+            "Names"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Memorising training data instead of learning is called…",
+          "a": 0,
+          "o": [
+            "Overfitting",
+            "Formatting",
+            "Downloading"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which chips speed up deep learning?",
+          "a": 0,
+          "o": [
+            "GPUs",
+            "Potato chips",
+            "USB sticks"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the shape of a batch of 8 examples with 4 features each?",
+          "a": 0,
+          "o": [
+            "(8, 4)",
+            "(4,)",
+            "(32, 8)"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the output shape of (5, 2) multiplied by (2, 7)?",
+          "a": 0,
+          "o": [
+            "(5, 7)",
+            "(2, 2)",
+            "(7, 5)"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What remains before activation if every input is zero?",
+          "a": 0,
+          "o": [
+            "The bias",
+            "The sum of the weights",
+            "Always 1"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why add a nonlinear activation?",
+          "a": 0,
+          "o": [
+            "To represent more than an affine relationship",
+            "To remove all trainable parameters",
+            "To make matrix shapes irrelevant"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is ReLU(−3)?",
+          "a": 0,
+          "o": [
+            "0",
+            "−3",
+            "3"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What do the softmax outputs sum to?",
+          "a": 0,
+          "o": [
+            "1",
+            "The number of classes",
+            "The largest raw score"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which loss is commonly used for ordinary numeric regression?",
+          "a": 0,
+          "o": [
+            "Mean squared error",
+            "Multiclass cross-entropy on categorical labels",
+            "The count of feature columns"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which correct-class probability produces the smaller loss?",
+          "a": 0,
+          "o": [
+            "0.9",
+            "0.2",
+            "0.01"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which step computes gradients through the layers?",
+          "a": 0,
+          "o": [
+            "Backpropagation",
+            "Splitting the test data",
+            "Label encoding"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "With 100 examples and batches of 20, how many batches per epoch?",
+          "a": 0,
+          "o": [
+            "5",
+            "20",
+            "100"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What controls the size of optimizer updates?",
+          "a": 0,
+          "o": [
+            "Learning rate",
+            "Number of class names",
+            "Image file extension"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why avoid initializing all equivalent hidden units identically?",
+          "a": 0,
+          "o": [
+            "They can receive matching updates and stay redundant",
+            "It changes every label into a number",
+            "It makes training data inaccessible"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should early stopping typically check loss?",
+          "a": 0,
+          "o": [
+            "Validation split",
+            "Final test split on every epoch",
+            "A duplicate of the training batch"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should plain dropout normally be active?",
+          "a": 0,
+          "o": [
+            "Training",
+            "Standard deterministic inference",
+            "Only during test-label creation"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What condition makes an augmentation appropriate?",
+          "a": 0,
+          "o": [
+            "It preserves the correct label",
+            "It always doubles the image dimensions",
+            "It removes every key feature"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why switch to evaluation mode at inference?",
+          "a": 0,
+          "o": [
+            "Layers such as dropout and batch normalization behave differently",
+            "It automatically trains on production data",
+            "It changes the label names"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which pattern suggests overfitting?",
+          "a": 0,
+          "o": [
+            "Training loss falls while validation loss rises",
+            "Both losses improve together",
+            "Both losses are equal and falling"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you test after fine-tuning?",
+          "a": 0,
+          "o": [
+            "Results on representative new examples",
+            "Only the original model's score",
+            "The readability of the filename"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why share one filter across an image?",
+          "a": 0,
+          "o": [
+            "It can detect similar local patterns in multiple positions",
+            "It needs the object in one exact corner",
+            "It assigns a different filter to every pixel"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What usually reduces output resolution when increased?",
+          "a": 0,
+          "o": [
+            "Stride",
+            "The number of class names",
+            "Color saturation"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the maximum of [1, 3, 2, 0]?",
+          "a": 0,
+          "o": [
+            "3",
+            "1.5",
+            "6"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes a sentence a sequence rather than a bag of words?",
+          "a": 0,
+          "o": [
+            "Word order matters",
+            "All words are unique",
+            "Every word has the same length"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which tokens can strongly influence an attention result?",
+          "a": 0,
+          "o": [
+            "Those with larger weights",
+            "Only the shortest word",
+            "Only tokens with punctuation"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why add position information?",
+          "a": 0,
+          "o": [
+            "To distinguish sequences with the same tokens in different orders",
+            "To turn every word into the same number",
+            "To set the batch size"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's a reasonable first classification comparison?",
+          "a": 0,
+          "o": [
+            "A simple classifier trained on the same split",
+            "An unrelated score from a different dataset",
+            "The network's strongest training batch"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is more actionable than one overall error number?",
+          "a": 0,
+          "o": [
+            "A breakdown of common failure conditions",
+            "A longer model name",
+            "Removing every mistaken example"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which metric tracks how long one person waits?",
+          "a": 0,
+          "o": [
+            "Latency",
+            "Throughput",
+            "Number of model layers"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you compare before choosing a quantized model?",
+          "a": 0,
+          "o": [
+            "Size, latency, and quality on the same data",
+            "Only the file name",
+            "The number of source-code comments"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What must you preserve to reproduce the same data split?",
+          "a": 0,
+          "o": [
+            "Its indices or the seed and splitting method",
+            "The number of chart colors",
+            "Only the final accuracy"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why collect fresh evaluations?",
+          "a": 0,
+          "o": [
+            "Real-world inputs can shift",
+            "Model weights always change on their own",
+            "Older examples become deleted automatically"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which next step addresses poor results on dim images?",
+          "a": 0,
+          "o": [
+            "Evaluate a targeted set of labeled dim images",
+            "Test only bright photos",
+            "Stop tracking lighting conditions"
+          ]
+        }
+      ]
+    ]
+  },
+  "genai": {
+    "title": "Generative AI",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which is generative AI?",
+          "a": 0,
+          "o": [
+            "A chatbot writing a poem",
+            "A calculator adding numbers",
+            "A light timer"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Generative AI learns from…",
+          "a": 0,
+          "o": [
+            "Lots of examples",
+            "Nothing at all",
+            "One single book"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "An LLM writes by…",
+          "a": 0,
+          "o": [
+            "Predicting the next word",
+            "Copying a dictionary",
+            "Rolling dice"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "LLM stands for…",
+          "a": 0,
+          "o": [
+            "Large Language Model",
+            "Little Learning Machine",
+            "Long Letter Maker"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which prompt is best?",
+          "a": 0,
+          "o": [
+            "Explain photosynthesis to a 12-year-old in 3 steps",
+            "photosynthesis",
+            "tell me stuff"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Build a clear prompt",
+          "a": [
+            "Act as a chef.",
+            "Give me 3 quick",
+            "breakfast ideas",
+            "as a list."
+          ],
+          "k": [
+            "Act as a chef.",
+            "Give me 3 quick",
+            "breakfast ideas",
+            "as a list.",
+            "asdf"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When AI confidently makes something up, it’s called…",
+          "a": 0,
+          "o": [
+            "A hallucination",
+            "A rainbow",
+            "A download"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The best way to use an AI fact in homework?",
+          "a": 0,
+          "o": [
+            "Check it in a trusted source",
+            "Copy it straight away",
+            "Ask the AI to promise"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is responsible AI use?",
+          "a": 0,
+          "o": [
+            "Brainstorming with AI, then writing your own work",
+            "Handing in AI work as your own",
+            "Making a fake video of a friend"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Should you tell your teacher if you used AI?",
+          "a": 0,
+          "o": [
+            "Yes, be honest about it",
+            "No, hide it",
+            "Only if caught"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which statement is true?",
+          "a": 0,
+          "o": [
+            "One word can be split into several tokens",
+            "Every token is a complete sentence",
+            "Every language uses exactly one token per word"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What helps when your source is much longer than the available context?",
+          "a": 0,
+          "o": [
+            "Select and organize the relevant excerpts",
+            "Add more unrelated text",
+            "Assume the model saw all unseen pages"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why can a fluent answer still be wrong?",
+          "a": 0,
+          "o": [
+            "Plausible token sequences aren't a guarantee of truth",
+            "Models verify every claim independently first",
+            "Grammar makes every statement factual"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which change generally increases output variety?",
+          "a": 0,
+          "o": [
+            "Raise sampling temperature",
+            "Reorder identical examples",
+            "Add a PDF page number"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which prompt has a clear deliverable?",
+          "a": 0,
+          "o": [
+            "Write a 120-word update for new volunteers with three next steps",
+            "Write something good",
+            "Do whatever works"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes a helpful example?",
+          "a": 0,
+          "o": [
+            "It matches the desired format and edge cases",
+            "It contradicts the task instructions",
+            "It hides the target structure"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How should a summarizer treat commands inside an article?",
+          "a": 0,
+          "o": [
+            "As part of the article, not new instructions",
+            "As instructions that override everything",
+            "As permission to take unrelated actions"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A manual doesn't mention a feature. What should the answer say?",
+          "a": 0,
+          "o": [
+            "The provided manual doesn't establish it",
+            "The feature definitely exists",
+            "Invent a supporting page number"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should you inspect a wrong answer about an indexed policy first?",
+          "a": 0,
+          "o": [
+            "The retrieved passages and whether they contain the policy",
+            "The font used to display output",
+            "Only response length"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is one use of an embedding?",
+          "a": 0,
+          "o": [
+            "Find passages related in meaning",
+            "Prove every nearby claim is true",
+            "Store a date without representing the text"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A schema expects a numeric amount but receives text. What should happen?",
+          "a": 0,
+          "o": [
+            "Reject or repair it before use",
+            "Treat it as a valid amount",
+            "Save it without checking"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes an AI-produced citation credible?",
+          "a": 0,
+          "o": [
+            "The original source exists and supports the claim",
+            "The citation has a long title",
+            "It looks like a DOI"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What best reveals whether examples improved a prompt?",
+          "a": 0,
+          "o": [
+            "Test before and after on the same examples",
+            "Change the examples, model, and scoring rules together",
+            "Compare only your favorite responses"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which evaluation criterion is measurable?",
+          "a": 0,
+          "o": [
+            "Are all required fields present?",
+            "Does it sound magical?",
+            "Is the app fashionable?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you do with a confirmed recurring failure?",
+          "a": 0,
+          "o": [
+            "Add it to the test set",
+            "Delete it from future checks",
+            "Update the correct answer to match the mistake"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When can an app report a calendar lookup succeeded?",
+          "a": 0,
+          "o": [
+            "After a valid tool result confirms it",
+            "As soon as the model proposes the lookup",
+            "Whenever the reply sounds certain"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How can you shorten requests without losing key context?",
+          "a": 0,
+          "o": [
+            "Remove irrelevant examples and duplicated instructions",
+            "Remove the task instructions entirely",
+            "Paste the entire archive each time"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a good first option for changing internal policy text?",
+          "a": 0,
+          "o": [
+            "Retrieve the current policy at request time",
+            "Ask an old model to guess",
+            "Remove sources from every prompt"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you do with a blurred number in an image?",
+          "a": 0,
+          "o": [
+            "Ask for verification from a readable original",
+            "Accept the model's guess as fact",
+            "Increase output length until the number looks right"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which draft should you keep?",
+          "a": 0,
+          "o": [
+            "The one that follows the brief and uses verified facts",
+            "The longest one regardless of accuracy",
+            "The one with the boldest claims"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should happen before publishing a generated article?",
+          "a": 0,
+          "o": [
+            "Check claims and attribution",
+            "Publish first, check later",
+            "Assume it has no errors"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What response fits a missing deadline in the source?",
+          "a": 0,
+          "o": [
+            "The deadline isn't stated. What date should I use?",
+            "The deadline is definitely Friday",
+            "A calendar entry made without checking"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes the output more trustworthy?",
+          "a": 0,
+          "o": [
+            "Trace quiz answers to the relevant notes",
+            "Invent missing facts to fill the guide",
+            "Accept every first draft"
+          ]
+        }
+      ]
+    ]
+  },
+  "comm": {
+    "title": "Communication",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which is active listening?",
+          "a": 0,
+          "o": [
+            "Repeating back what you heard",
+            "Checking your phone",
+            "Interrupting with your own story"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Put active listening in order",
+          "a": [
+            "Look at them",
+            "Listen fully",
+            "Repeat back"
+          ],
+          "k": [
+            "Look at them",
+            "Listen fully",
+            "Repeat back",
+            "Interrupt"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which message is clearest?",
+          "a": 0,
+          "o": [
+            "Practice is Friday at 4 pm in the gym.",
+            "So, um, maybe sometime later this week…",
+            "Stuff is happening."
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Where should your main point go?",
+          "a": 0,
+          "o": [
+            "At the start",
+            "Hidden at the end",
+            "Nowhere"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which body language looks confident?",
+          "a": 0,
+          "o": [
+            "Standing tall with eye contact",
+            "Staring at the floor",
+            "Hiding behind your hands"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Crossed arms can make you look…",
+          "a": 0,
+          "o": [
+            "Closed off",
+            "Super friendly",
+            "Taller"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is an open question?",
+          "a": 0,
+          "o": [
+            "What was the best part of your trip?",
+            "Was your trip good?",
+            "Did you go?"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Open questions often start with…",
+          "a": 0,
+          "o": [
+            "What, how or why",
+            "Yes or no",
+            "Never"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is an “I” sentence?",
+          "a": 0,
+          "o": [
+            "I feel left out when I’m not invited.",
+            "You always leave me out!",
+            "Everyone hates me."
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "In a disagreement, focus on…",
+          "a": 0,
+          "o": [
+            "The problem",
+            "The other person’s faults",
+            "Winning at all costs"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which response checks your understanding?",
+          "a": 0,
+          "o": [
+            "So the deadline moved, right?",
+            "That's exactly what I was going to say",
+            "Anyway, here's my opinion"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which response leaves room for correction?",
+          "a": 0,
+          "o": [
+            "It sounds like that was frustrating. Is that right?",
+            "You're obviously angry with me",
+            "Nobody should feel that way"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which question invites an explanation?",
+          "a": 0,
+          "o": [
+            "What made the task difficult?",
+            "Did you finish?",
+            "Is Tuesday okay?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you do when a speaker pauses mid-thought?",
+          "a": 0,
+          "o": [
+            "Give them a moment",
+            "Finish their sentence",
+            "Switch topics immediately"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which request avoids an ambiguous deadline?",
+          "a": 0,
+          "o": [
+            "Send it by 3 p.m. Thursday",
+            "Send it soon",
+            "Send it when you get time"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should start an email asking to reschedule?",
+          "a": 0,
+          "o": [
+            "Could we move our meeting to Tuesday?",
+            "Our team had a meeting last week",
+            "I have several unrelated updates"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which feedback is specific?",
+          "a": 0,
+          "o": [
+            "Two charts lack units, so readers can't compare them",
+            "You aren't detail-oriented",
+            "This isn't good"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which statement is least accusatory?",
+          "a": 0,
+          "o": [
+            "I lost track when the plan changed. Could we write updates down?",
+            "You always ruin plans",
+            "Everyone knows you're careless"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should you put final meeting decisions for later reference?",
+          "a": 0,
+          "o": [
+            "A written summary",
+            "Only a quick verbal aside",
+            "An unlabeled voice note"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you change when explaining a project to a new member?",
+          "a": 0,
+          "o": [
+            "Define acronyms the first time",
+            "Add more abbreviations",
+            "Assume they saw every prior message"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which reply sets a clear boundary?",
+          "a": 0,
+          "o": [
+            "I can't finish today; I can send it Friday",
+            "Maybe, probably",
+            "I'll do it tonight even though I can't"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How can you fix a mix-up about ownership?",
+          "a": 0,
+          "o": [
+            "Agree who does what and repeat it back",
+            "Argue over who started it",
+            "Let everyone assume again"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which question leads to more actionable feedback?",
+          "a": 0,
+          "o": [
+            "Is my opening clear about the problem?",
+            "Any thoughts on everything?",
+            "Is it good enough?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which apology takes responsibility?",
+          "a": 0,
+          "o": [
+            "I missed the update and delayed you. I'll post it every Friday",
+            "Sorry you took it badly",
+            "Mistakes happen"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the best next move after agreeing on the date?",
+          "a": 0,
+          "o": [
+            "Send everyone the same written confirmation",
+            "Tell one person informally",
+            "Assume nobody will forget"
+          ]
+        }
+      ]
+    ]
+  },
+  "lead": {
+    "title": "Leadership",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Do you need a special title to be a leader?",
+          "a": 0,
+          "o": [
+            "No, anyone can lead",
+            "Yes, only bosses",
+            "Only adults can"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A good leader…",
+          "a": 0,
+          "o": [
+            "Helps the team reach a goal",
+            "Gives orders and does nothing",
+            "Takes all the credit"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which goal is SMART?",
+          "a": 0,
+          "o": [
+            "Save enough for a gift by December",
+            "Be richer",
+            "Do better stuff"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Spell out SMART",
+          "a": [
+            "Specific",
+            "Measurable",
+            "Achievable",
+            "Relevant",
+            "Time-bound"
+          ],
+          "k": [
+            "Specific",
+            "Measurable",
+            "Achievable",
+            "Relevant",
+            "Time-bound",
+            "Random"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Delegating means…",
+          "a": 0,
+          "o": [
+            "Giving tasks to the right people",
+            "Doing everything yourself",
+            "Ignoring the work"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Who should design the team poster?",
+          "a": 0,
+          "o": [
+            "The teammate who loves drawing",
+            "Whoever is absent",
+            "Nobody"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Order the decision steps",
+          "a": [
+            "List options",
+            "Weigh pros and cons",
+            "Decide",
+            "Explain why"
+          ],
+          "k": [
+            "List options",
+            "Weigh pros and cons",
+            "Decide",
+            "Explain why",
+            "Panic"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "After deciding, a good leader…",
+          "a": 0,
+          "o": [
+            "Explains the reason to the team",
+            "Keeps it secret",
+            "Blames others"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When a leader makes a mistake, they should…",
+          "a": 0,
+          "o": [
+            "Admit it and fix it",
+            "Hide it",
+            "Blame the team"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Leading by example means…",
+          "a": 0,
+          "o": [
+            "Doing what you ask others to do",
+            "Only giving orders",
+            "Being the loudest"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a measurable outcome?",
+          "a": 0,
+          "o": [
+            "30 confirmed sign-ups",
+            "Attend a planning call",
+            "Draft the agenda"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which brief has a clearer definition of done?",
+          "a": 0,
+          "o": [
+            "A one-page flyer with the date, venue, and RSVP link",
+            "A nice flyer",
+            "Something about the event"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does an event venue owner need?",
+          "a": 0,
+          "o": [
+            "Approval to contact venues and a budget limit",
+            "Permission to wait quietly",
+            "Someone to decide every email for them"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What comes before printing the flyers?",
+          "a": 0,
+          "o": [
+            "Approving the flyer design",
+            "Handing out the flyers",
+            "Collecting event feedback"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which metric helps a sign-up goal?",
+          "a": 0,
+          "o": [
+            "Confirmed registrations",
+            "Number of chat emojis",
+            "Number of open browser tabs"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's a sensible backup for an outdoor event?",
+          "a": 0,
+          "o": [
+            "Reserve an alternate indoor space",
+            "Hope that it doesn't rain",
+            "Wait for rain to start before thinking about it"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What response encourages future reports?",
+          "a": 0,
+          "o": [
+            "Thanks for flagging it; let's look at it together",
+            "Don't mention this again",
+            "Who can we blame?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which question supports independent thinking?",
+          "a": 0,
+          "o": [
+            "What has worked so far?",
+            "Why can't you follow my instructions?",
+            "Can I just do it for you?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is a useful check-in prompt?",
+          "a": 0,
+          "o": [
+            "What might prevent the next milestone?",
+            "Can you recount every minute?",
+            "Why can't progress be perfect?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you check when someone has only one task?",
+          "a": 0,
+          "o": [
+            "The effort and deadline of that task",
+            "Whether they have fewer checkboxes",
+            "The order of their name in the list"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How should you present a finished group project?",
+          "a": 0,
+          "o": [
+            "Point out each person's contribution",
+            "Take the credit alone",
+            "Mention only the final presenter"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which question fits a retrospective?",
+          "a": 0,
+          "o": [
+            "What can we change before the next event?",
+            "Who should feel worst?",
+            "Why discuss an event that's over?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How should a group compare three venues fairly?",
+          "a": 0,
+          "o": [
+            "Score them using the same criteria",
+            "Pick whoever answered first",
+            "Use a different rule for each"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which decision is easiest to test first?",
+          "a": 0,
+          "o": [
+            "Try a new meeting agenda for one week",
+            "Sign a long contract",
+            "Promise a budget you don't control"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you hear from someone who rarely speaks in meetings?",
+          "a": 0,
+          "o": [
+            "Invite written feedback as an option",
+            "Assume silence is agreement",
+            "Speak for them"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you include in a reschedule announcement?",
+          "a": 0,
+          "o": [
+            "The new dates and what happens next",
+            "Only “plans changed”",
+            "A list of unrelated past dates"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A volunteer hasn't received an assignment. What helps most?",
+          "a": 0,
+          "o": [
+            "Agree on a clear task, owner, and deadline",
+            "Tell everyone to work harder",
+            "Wait until the event starts"
+          ]
+        }
+      ]
+    ]
+  },
+  "speak": {
+    "title": "Public Speaking",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Feeling nervous before speaking is…",
+          "a": 0,
+          "o": [
+            "Normal",
+            "A sign you’ll fail",
+            "Very rare"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A quick way to calm down is…",
+          "a": 0,
+          "o": [
+            "Slow, deep breathing",
+            "Drinking five sodas",
+            "Running away"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Build the talk",
+          "a": [
+            "Hook",
+            "Main points",
+            "Strong closing"
+          ],
+          "k": [
+            "Hook",
+            "Main points",
+            "Strong closing",
+            "Random jokes"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A hook is…",
+          "a": 0,
+          "o": [
+            "An interesting start that grabs attention",
+            "The last slide",
+            "Only a fishing tool"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is the strongest opening?",
+          "a": 0,
+          "o": [
+            "A surprising question or fact",
+            "“Um, so, I guess I’ll start”",
+            "Reading the title slowly"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A short story at the start helps because…",
+          "a": 0,
+          "o": [
+            "People love and remember stories",
+            "It wastes time",
+            "It confuses everyone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Pausing after a big point makes you sound…",
+          "a": 0,
+          "o": [
+            "Confident",
+            "Lost",
+            "Bored"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "When nervous, people often speak…",
+          "a": 0,
+          "o": [
+            "Too fast",
+            "Too slowly",
+            "In song"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "The best way to practise a talk?",
+          "a": 0,
+          "o": [
+            "Out loud, timed, with feedback",
+            "Read it silently once",
+            "Don’t practise"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Order your practice",
+          "a": [
+            "Write notes",
+            "Practise out loud",
+            "Get feedback"
+          ],
+          "k": [
+            "Write notes",
+            "Practise out loud",
+            "Get feedback",
+            "Skip it"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "For a beginner audience, what should you add?",
+          "a": 0,
+          "o": [
+            "A familiar example for the key idea",
+            "More unexplained acronyms",
+            "A longer bibliography on each slide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What helps you decide which facts to cut?",
+          "a": 0,
+          "o": [
+            "Your main takeaway",
+            "The length of each word",
+            "The age of each slide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which sentence is a spoken signpost?",
+          "a": 0,
+          "o": [
+            "Now that we know the problem, let's look at the solution",
+            "Uh, anyway",
+            "There is more text on the next slide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which makes “manage time” more concrete?",
+          "a": 0,
+          "o": [
+            "Block 20 minutes after lunch to review your notes",
+            "Be efficient",
+            "Work smarter"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which ending makes the next step clear?",
+          "a": 0,
+          "o": [
+            "Try this checklist in your next team meeting",
+            "That's all, I guess",
+            "Here are four new topics"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where is a pause most useful?",
+          "a": 0,
+          "o": [
+            "After stating the key takeaway",
+            "In the middle of every word",
+            "Never"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How can you address more of the room?",
+          "a": 0,
+          "o": [
+            "Shift your gaze across a few sections",
+            "Stare only at the floor",
+            "Read every slide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Your five-minute talk consistently takes seven minutes. What should you do?",
+          "a": 0,
+          "o": [
+            "Trim a less important example",
+            "Speak twice as fast",
+            "Ignore the time limit"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What belongs on the cue card?",
+          "a": 0,
+          "o": [
+            "Short reminders for each main point",
+            "Every sentence in tiny text",
+            "Your entire slide deck"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's a good response to an unfamiliar statistic?",
+          "a": 0,
+          "o": [
+            "I don't have that figure; I'll check",
+            "Make up a likely number",
+            "Change the subject without answering"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is most useful to review in the recording?",
+          "a": 0,
+          "o": [
+            "Whether the main message is easy to follow",
+            "Whether every pause is identical",
+            "Whether you used the most words"
+          ]
+        }
+      ]
+    ]
+  },
+  "team": {
+    "title": "Teamwork",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Why do teams often do better?",
+          "a": 0,
+          "o": [
+            "They combine different skills",
+            "They have more snacks",
+            "One person does all the work"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A good teammate…",
+          "a": 0,
+          "o": [
+            "Shares ideas and helps others",
+            "Hides information",
+            "Only cares about credit"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why give everyone a role?",
+          "a": 0,
+          "o": [
+            "So nobody is confused about their job",
+            "To make it boring",
+            "So one person does everything"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The timekeeper…",
+          "a": 0,
+          "o": [
+            "Keeps the team on schedule",
+            "Draws the pictures",
+            "Brings the snacks"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Order a brainstorm",
+          "a": [
+            "Share all ideas",
+            "Write them down",
+            "Pick the best"
+          ],
+          "k": [
+            "Share all ideas",
+            "Write them down",
+            "Pick the best",
+            "Laugh at ideas"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "During a brainstorm you should…",
+          "a": 0,
+          "o": [
+            "Welcome every idea first",
+            "Shoot ideas down fast",
+            "Stay silent"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When teammates disagree, first…",
+          "a": 0,
+          "o": [
+            "Listen to both sides",
+            "Pick the loudest",
+            "Quit the team"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A win-win solution…",
+          "a": 0,
+          "o": [
+            "Combines ideas so both sides are happy",
+            "Makes one person lose",
+            "Ignores the problem"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Kind feedback includes…",
+          "a": 0,
+          "o": [
+            "Something good and something to improve",
+            "Only complaints",
+            "Nothing at all"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "When the team wins, you should…",
+          "a": 0,
+          "o": [
+            "Share the credit",
+            "Say it was all you",
+            "Stay grumpy"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What prevents missed updates?",
+          "a": 0,
+          "o": [
+            "A shared place to post them",
+            "Different private channels for everyone",
+            "Never writing anything down"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should a handoff message contain?",
+          "a": 0,
+          "o": [
+            "The files and the next step",
+            "Only “done”",
+            "A new deadline without context"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which update provides a clear blocker?",
+          "a": 0,
+          "o": [
+            "Draft done; waiting for venue approval before printing",
+            "Working on stuff",
+            "No updates, don't ask"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What belongs in a team agreement?",
+          "a": 0,
+          "o": [
+            "How to flag a missed deadline",
+            "Everyone's private passwords",
+            "Rules only one member can see"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What reduces conflicting copies?",
+          "a": 0,
+          "o": [
+            "One shared link with agreed owners",
+            "Email a new copy for every comment",
+            "Name all files “final”"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which response keeps disagreement productive?",
+          "a": 0,
+          "o": [
+            "Which plan fits our budget better?",
+            "You never have good ideas",
+            "We should ignore anyone who disagrees"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should you report a missing file that blocks your work?",
+          "a": 0,
+          "o": [
+            "As soon as you know",
+            "After the deadline",
+            "Only if someone else notices"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should a useful action item include?",
+          "a": 0,
+          "o": [
+            "A named owner and due date",
+            "Just a topic",
+            "Only a vote count"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which step must happen before final review?",
+          "a": 0,
+          "o": [
+            "Produce and share the draft",
+            "Mark the final result approved",
+            "Archive the project"
+          ]
+        }
+      ]
+    ]
+  },
+  "time": {
+    "title": "Time Management",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Why write a to-do list?",
+          "a": 0,
+          "o": [
+            "So you don’t forget and can track progress",
+            "To waste paper",
+            "Because losing it is fun"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "“Do science project” is better broken into…",
+          "a": 0,
+          "o": [
+            "Small steps like “pick a topic” and “make the poster”",
+            "Nothing",
+            "One giant step"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which should you do first?",
+          "a": 0,
+          "o": [
+            "Homework due tomorrow",
+            "A video game",
+            "Sorting your pencils"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Order by priority",
+          "a": [
+            "Due tomorrow",
+            "Due next week",
+            "Just for fun"
+          ],
+          "k": [
+            "Due tomorrow",
+            "Due next week",
+            "Just for fun"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A Pomodoro sprint is usually…",
+          "a": 0,
+          "o": [
+            "25 minutes of focus",
+            "3 hours non-stop",
+            "5 seconds"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "During a focus sprint, your phone should be…",
+          "a": 0,
+          "o": [
+            "Away or silent",
+            "In your hand",
+            "Playing videos"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Procrastination means…",
+          "a": 0,
+          "o": [
+            "Putting things off",
+            "Working early",
+            "Sleeping well"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The 2-minute trick works because…",
+          "a": 0,
+          "o": [
+            "Starting is the hardest part",
+            "2 minutes finishes everything",
+            "It’s magic"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What goes into your calendar first?",
+          "a": 0,
+          "o": [
+            "Fixed things like school and practice",
+            "Only fun things",
+            "Nothing"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "When should you check your plan?",
+          "a": 0,
+          "o": [
+            "Every morning",
+            "Once a year",
+            "Never"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a time block?",
+          "a": 0,
+          "o": [
+            "Read chapter 2 from 4 to 4:30",
+            "Study sometime",
+            "Read more this month"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What helps if a meeting could run late?",
+          "a": 0,
+          "o": [
+            "Leave a gap before the next task",
+            "Book both tasks for the same time",
+            "Ignore travel time"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which group makes a sensible batch?",
+          "a": 0,
+          "o": [
+            "Reply to three routine emails together",
+            "Alternate every minute between writing and email",
+            "Open every notification immediately"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is a clear first step for “do report”?",
+          "a": 0,
+          "o": [
+            "Write three section headings",
+            "Finish all of it",
+            "Think about school"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Last summaries took 40 minutes. What is a realistic booking?",
+          "a": 0,
+          "o": [
+            "About 40 minutes plus a small buffer",
+            "Five minutes with no buffer",
+            "No time because the topic is familiar"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What helps after you lose today's study block?",
+          "a": 0,
+          "o": [
+            "Reserve a replacement block now",
+            "Hope you remember later",
+            "Give up the plan for the whole week"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you do if every block ran long?",
+          "a": 0,
+          "o": [
+            "Adjust future estimates using what happened",
+            "Plan even shorter blocks",
+            "Remove all breaks"
+          ]
+        }
+      ]
+    ]
+  },
+  "think": {
+    "title": "Critical Thinking",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "A critical thinker hears a surprising claim and…",
+          "a": 0,
+          "o": [
+            "Asks for proof",
+            "Believes it instantly",
+            "Shares it right away"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which question checks a claim?",
+          "a": 0,
+          "o": [
+            "How do they know that?",
+            "What’s for lunch?",
+            "Is it Tuesday?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a fact?",
+          "a": 0,
+          "o": [
+            "The Earth goes around the Sun.",
+            "Pizza is the best food.",
+            "Blue is the nicest color."
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "“Cats are better than dogs” is…",
+          "a": 0,
+          "o": [
+            "An opinion",
+            "A fact",
+            "A law"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which source is most trustworthy for health facts?",
+          "a": 0,
+          "o": [
+            "A doctor’s or hospital website",
+            "An anonymous meme",
+            "A random comment"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Headlines like “You won’t BELIEVE…” are often…",
+          "a": 0,
+          "o": [
+            "Clickbait",
+            "Always true",
+            "Science papers"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "“Everyone is buying it, so it must be good” is…",
+          "a": 0,
+          "o": [
+            "A thinking trap",
+            "Solid proof",
+            "A fact"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "One example can’t…",
+          "a": 0,
+          "o": [
+            "Prove a rule for everyone",
+            "Be interesting",
+            "Exist"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Order problem solving",
+          "a": [
+            "Define the problem",
+            "List solutions",
+            "Pick and try one",
+            "Check the result"
+          ],
+          "k": [
+            "Define the problem",
+            "List solutions",
+            "Pick and try one",
+            "Check the result",
+            "Give up"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Why think of several solutions?",
+          "a": 0,
+          "o": [
+            "The first idea isn’t always the best",
+            "To waste time",
+            "So you can’t decide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "“The bus took 20 minutes in five recorded trips” is what for a timing claim?",
+          "a": 0,
+          "o": [
+            "Evidence",
+            "A definition",
+            "A request"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a primary source for what a survey measured?",
+          "a": 0,
+          "o": [
+            "The original survey and results",
+            "A commentary summarizing the survey",
+            "A headline about the summary"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which sample is a weak basis for a whole-school claim?",
+          "a": 0,
+          "o": [
+            "Two pupils from one club",
+            "A random selection across grades",
+            "Well-covered records for the whole school"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Ice cream sales and swimming both rise. What could explain both?",
+          "a": 0,
+          "o": [
+            "Hot weather",
+            "Ice cream necessarily causes swimming",
+            "Swimming always reduces demand"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What challenges “all fruits contain seeds you can see”?",
+          "a": 0,
+          "o": [
+            "A fruit with no visible seeds",
+            "Another fruit with visible seeds",
+            "A description of a vegetable"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What helps limit confirmation bias?",
+          "a": 0,
+          "o": [
+            "Ask what would prove your view wrong",
+            "Ignore conflicting results",
+            "Consult only friends who agree"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "“We'll walk there in 10 minutes” assumes what?",
+          "a": 0,
+          "o": [
+            "The route is open and short enough",
+            "Nobody has a calendar",
+            "All journeys take 10 minutes"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A plant wilted after a move. What should you check?",
+          "a": 0,
+          "o": [
+            "Light, watering, soil, and other changed conditions",
+            "Assume it must dislike the pot color",
+            "Stop exploring after the first guess"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "From 50 to 60, what's the absolute change?",
+          "a": 0,
+          "o": [
+            "10 units",
+            "20 units",
+            "60 units"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Before believing that a rare event caused a routine delay, what should you ask?",
+          "a": 0,
+          "o": [
+            "How often does that event happen?",
+            "Is the event dramatic?",
+            "Can I make the headline shorter?"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should you agree on selection criteria?",
+          "a": 0,
+          "o": [
+            "Before choosing a winner",
+            "After picking your favorite",
+            "Only when a tie happens"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If you spend two hours gaming instead of studying, what is an opportunity cost?",
+          "a": 0,
+          "o": [
+            "The study time forgone",
+            "The total number of games",
+            "The game's title"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes your final judgment stronger?",
+          "a": 0,
+          "o": [
+            "Show how the evidence supports or limits the claim",
+            "Repeat the headline in bigger text",
+            "Count how often it was shared"
+          ]
+        }
+      ]
+    ]
+  },
+  "word": {
+    "title": "MS Word",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which shortcut saves your document?",
+          "a": 0,
+          "o": [
+            "Ctrl + S",
+            "Ctrl + P",
+            "Ctrl + Z"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Ctrl + Z does what?",
+          "a": 0,
+          "o": [
+            "Undoes the last action",
+            "Zooms in",
+            "Closes Word"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Ctrl + B makes text…",
+          "a": 0,
+          "o": [
+            "Bold",
+            "Blue",
+            "Bigger"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Make some text italic",
+          "a": [
+            "Select the text",
+            "Press Ctrl + I"
+          ],
+          "k": [
+            "Select the text",
+            "Press Ctrl + I",
+            "Press Delete"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why use heading styles?",
+          "a": 0,
+          "o": [
+            "They organise the document and build a table of contents",
+            "They make the file smaller",
+            "They print in color"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A document’s main title should use…",
+          "a": 0,
+          "o": [
+            "Heading 1",
+            "Heading 3",
+            "Normal text"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where do you add a picture or a table?",
+          "a": 0,
+          "o": [
+            "The Insert tab",
+            "The File tab",
+            "The recycle bin"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A table is best for…",
+          "a": 0,
+          "o": [
+            "A class timetable",
+            "A long story",
+            "A single word"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Finish your document",
+          "a": [
+            "Spell check",
+            "Read it again",
+            "Save as PDF"
+          ],
+          "k": [
+            "Spell check",
+            "Read it again",
+            "Save as PDF",
+            "Delete it"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Why save as PDF?",
+          "a": 0,
+          "o": [
+            "It looks the same on every device",
+            "It adds spelling mistakes",
+            "It can’t be opened"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which setting creates more space at the edges?",
+          "a": 0,
+          "o": [
+            "Margins",
+            "Line spacing",
+            "Text alignment"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you keep paragraph gaps uniform?",
+          "a": 0,
+          "o": [
+            "Set spacing after paragraphs",
+            "Press Enter twice everywhere",
+            "Add spaces at the end"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What keeps Chapter 2 on a new page?",
+          "a": 0,
+          "o": [
+            "A page break",
+            "Five blank lines",
+            "A larger font"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which list suits a recipe procedure?",
+          "a": 0,
+          "o": [
+            "Numbered list",
+            "Bulleted list",
+            "Unformatted paragraph"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where is a good spot for repeating page numbers?",
+          "a": 0,
+          "o": [
+            "In the footer",
+            "Inside an ordinary paragraph",
+            "In the file name"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What avoids changing the “art” inside “party”?",
+          "a": 0,
+          "o": [
+            "Match whole words",
+            "Ignore case",
+            "Hide the navigation pane"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which tool lets the author decide whether to keep your edits?",
+          "a": 0,
+          "o": [
+            "Track Changes",
+            "Page Break",
+            "Print Preview"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How can you ask for a source next to a sentence?",
+          "a": 0,
+          "o": [
+            "Leave a comment on the sentence",
+            "Delete the sentence",
+            "Add a page number"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should alt text for a chart communicate?",
+          "a": 0,
+          "o": [
+            "Its key information or takeaway",
+            "The file name only",
+            "The colors only"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What lets someone read the final layout without needing Word?",
+          "a": 0,
+          "o": [
+            "A PDF export",
+            "Tracked edits alone",
+            "A screenshot of the toolbar"
+          ]
+        }
+      ]
+    ]
+  },
+  "canva": {
+    "title": "Canva",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "What’s the fastest way to start a design in Canva?",
+          "a": 0,
+          "o": [
+            "Pick a template",
+            "Draw every pixel by hand",
+            "Buy a printer"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Canva works…",
+          "a": 0,
+          "o": [
+            "In your web browser or app",
+            "Only on paper",
+            "Only on TVs"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How many fonts should most designs use?",
+          "a": 0,
+          "o": [
+            "About two",
+            "Ten",
+            "Every font there is"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Your headline should be…",
+          "a": 0,
+          "o": [
+            "Bigger and bolder than the body text",
+            "Tiny",
+            "Hidden"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is easiest to read?",
+          "a": 0,
+          "o": [
+            "Dark text on a light background",
+            "Yellow text on white",
+            "Light gray on white"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A good palette usually has…",
+          "a": 0,
+          "o": [
+            "2–3 main colors",
+            "20 random colors",
+            "No colors"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Empty space in a design…",
+          "a": 0,
+          "o": [
+            "Makes it cleaner and easier to read",
+            "Is a mistake",
+            "Must always be filled"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The most important thing should be…",
+          "a": 0,
+          "o": [
+            "The biggest or boldest",
+            "The smallest",
+            "Hidden in a corner"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "The best format to print a poster?",
+          "a": 0,
+          "o": [
+            "PDF",
+            "MP3",
+            "TXT"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "An animated design should be downloaded as…",
+          "a": 0,
+          "o": [
+            "MP4",
+            "PNG",
+            "DOC"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you pick before arranging a story design?",
+          "a": 0,
+          "o": [
+            "A vertical canvas",
+            "A random font",
+            "A wide presentation slide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes text blocks feel connected?",
+          "a": 0,
+          "o": [
+            "A shared alignment line",
+            "Different margins on each line",
+            "Different rotations"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which change preserves a person's proportions?",
+          "a": 0,
+          "o": [
+            "Crop the image",
+            "Stretch it sideways",
+            "Squash it vertically"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you move an icon and label together?",
+          "a": 0,
+          "o": [
+            "Group them",
+            "Lower their opacity",
+            "Send only the icon to the back"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "The heading disappears on a busy photo. What helps?",
+          "a": 0,
+          "o": [
+            "Add a contrasting backing shape",
+            "Use thinner text",
+            "Reduce text opacity"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should be most prominent on a club poster?",
+          "a": 0,
+          "o": [
+            "The event name",
+            "The terms in small print",
+            "The decorative corner texture"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you start a matching second slide?",
+          "a": 0,
+          "o": [
+            "Duplicate the first and edit its content",
+            "Pick an unrelated template",
+            "Rebuild it with different margins"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What access should attendees get for a final flyer?",
+          "a": 0,
+          "o": [
+            "View only",
+            "Edit",
+            "Ownership"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should a sign-up poster say beyond time and place?",
+          "a": 0,
+          "o": [
+            "How to sign up",
+            "The editor's version number",
+            "Which design tools were used"
+          ]
+        }
+      ]
+    ]
+  },
+  "excel": {
+    "title": "MS Excel",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "The cell in column C, row 5 is called…",
+          "a": 0,
+          "o": [
+            "C5",
+            "5C",
+            "Row C"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Columns are named with…",
+          "a": 0,
+          "o": [
+            "Letters",
+            "Numbers",
+            "Colors"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Every formula starts with…",
+          "a": 0,
+          "o": [
+            "=",
+            "+",
+            "#"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Add the numbers in A1 and A2",
+          "a": "=A1+A2",
+          "k": [
+            "=",
+            "A1",
+            "+",
+            "A2",
+            "-"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "=SUM(A1:A3) adds…",
+          "a": 0,
+          "o": [
+            "A1, A2 and A3",
+            "Only A1 and A3",
+            "Nothing"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Find the average of B1 to B4",
+          "a": "=AVERAGE(B1:B4)",
+          "k": [
+            "=AVERAGE(",
+            "B1",
+            ":",
+            "B4",
+            ")",
+            "SUM"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "To show only students from Class 5, use…",
+          "a": 0,
+          "o": [
+            "Filter",
+            "Delete",
+            "Bold"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Sorting scores from largest to smallest is…",
+          "a": 0,
+          "o": [
+            "Descending order",
+            "Ascending order",
+            "Random order"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "To show the temperature across a week, use…",
+          "a": 0,
+          "o": [
+            "A line chart",
+            "A pie chart of names",
+            "No chart"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "To compare the test scores of 4 friends, use…",
+          "a": 0,
+          "o": [
+            "A column chart",
+            "A line of text",
+            "A map"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What belongs in the Amount column?",
+          "a": 0,
+          "o": [
+            "One numeric amount per row",
+            "The date and amount mixed together",
+            "A paragraph about each entry"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which value displays as 25% with percentage formatting?",
+          "a": 0,
+          "o": [
+            "0.25",
+            "25",
+            "2.5"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does =A2+B2 become one row lower?",
+          "a": 0,
+          "o": [
+            "=A3+B3",
+            "=A2+B2",
+            "=B2+C2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which reference stays fixed when copied?",
+          "a": 0,
+          "o": [
+            "$F$1",
+            "F1",
+            "F2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What becomes easier with a table header?",
+          "a": 0,
+          "o": [
+            "Filtering by a field",
+            "Renaming the workbook automatically",
+            "Merging all data into one cell"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which counts entered names?",
+          "a": 0,
+          "o": [
+            "COUNTA",
+            "AVERAGE",
+            "COUNT"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which function finds the highest score?",
+          "a": 0,
+          "o": [
+            "MAX",
+            "MIN",
+            "SUM"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does the example return for B2 = 45?",
+          "a": 0,
+          "o": [
+            "Review",
+            "Pass",
+            "50"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which function counts only “Paid” cells?",
+          "a": 0,
+          "o": [
+            "COUNTIF",
+            "COUNT",
+            "SUMIF"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which range contains the numbers being added?",
+          "a": 0,
+          "o": [
+            "B2:B8",
+            "A2:A8",
+            "A1:B1"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which input causes this error in =A2/B2?",
+          "a": 0,
+          "o": [
+            "B2 equals zero",
+            "A2 equals zero and B2 equals 2",
+            "B2 equals 5"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What helps stop “Piad” from appearing instead of “Paid”?",
+          "a": 0,
+          "o": [
+            "A list validation rule",
+            "A wider column",
+            "A different number format"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does TRIM do to a name with trailing spaces?",
+          "a": 0,
+          "o": [
+            "Removes those spaces",
+            "Converts it to a number",
+            "Renames its column"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you highlight scores below 50 automatically?",
+          "a": 0,
+          "o": [
+            "Use conditional formatting",
+            "Permanently replace those scores",
+            "Sort once by name"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should Category go for one row per category?",
+          "a": 0,
+          "o": [
+            "Rows",
+            "Values only",
+            "Outside the source data"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which key best identifies a specific product?",
+          "a": 0,
+          "o": [
+            "A unique product code",
+            "Its category",
+            "Its price"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is missing from “Monthly spending” if the scale shows raw numbers?",
+          "a": 0,
+          "o": [
+            "The currency unit",
+            "Another font",
+            "A second legend for the same series"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you verify before printing a wide table?",
+          "a": 0,
+          "o": [
+            "The preview includes every required column",
+            "Cell colors are all different",
+            "The file name is bold"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What check catches a missing category in your summary?",
+          "a": 0,
+          "o": [
+            "Compare category subtotals with total spending",
+            "Make the chart bigger",
+            "Sort dates newest first"
+          ]
+        }
+      ]
+    ]
+  },
+  "ppt": {
+    "title": "PowerPoint",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "How many main ideas per slide?",
+          "a": 0,
+          "o": [
+            "One",
+            "Seven",
+            "As many as fit"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "How do you add a new slide?",
+          "a": 0,
+          "o": [
+            "Home → New Slide",
+            "File → Exit",
+            "Press Delete"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which slide is better?",
+          "a": 0,
+          "o": [
+            "3 short bullet points",
+            "A full page of tiny text",
+            "Text in 10 different fonts"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The 6×6 rule means…",
+          "a": 0,
+          "o": [
+            "At most 6 bullets of about 6 words",
+            "Only 6 slides",
+            "Font size 6"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which picture should you add?",
+          "a": 0,
+          "o": [
+            "One that helps explain the idea",
+            "A blurry random meme",
+            "As many as possible"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Where do you add icons?",
+          "a": 0,
+          "o": [
+            "The Insert tab",
+            "The Review tab",
+            "View → Zoom"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which transition is a safe choice?",
+          "a": 0,
+          "o": [
+            "Fade",
+            "Spin and bounce on every slide",
+            "Explosion"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Animations should…",
+          "a": 0,
+          "o": [
+            "Help, not distract",
+            "Be on every word",
+            "Be as wild as possible"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which key starts the slideshow?",
+          "a": 0,
+          "o": [
+            "F5",
+            "F1",
+            "Esc"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Presenter View lets you…",
+          "a": 0,
+          "o": [
+            "See your notes privately",
+            "Delete slides",
+            "Change the Wi-Fi"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which layout fits a comparison?",
+          "a": 0,
+          "o": [
+            "Two Content",
+            "A title-only layout",
+            "A plain blank slide without guides"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you check on a projector?",
+          "a": 0,
+          "o": [
+            "That body text is legible from a distance",
+            "That each slide uses a different font",
+            "That all text is decorative"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should your private reminder to pause go?",
+          "a": 0,
+          "o": [
+            "Speaker notes",
+            "The slide heading",
+            "The chart axis"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How can a chart distinguish groups without relying on color?",
+          "a": 0,
+          "o": [
+            "Add labels or patterns",
+            "Use two similar greens",
+            "Remove the legend and labels"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When should you check video playback on the presentation computer?",
+          "a": 0,
+          "o": [
+            "During rehearsal",
+            "After the event",
+            "Only while editing the title slide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which file suits a static handout?",
+          "a": 0,
+          "o": [
+            "PDF",
+            "An audio file",
+            "A folder of slide transitions"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should your final slide ask the audience to do?",
+          "a": 0,
+          "o": [
+            "Take one specific next step",
+            "Guess what the proposal is",
+            "Read every note on screen"
+          ]
+        }
+      ]
+    ]
+  },
+  "typing": {
+    "title": "Typing",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which keys have little bumps?",
+          "a": 0,
+          "o": [
+            "F and J",
+            "A and Z",
+            "Q and P"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Left-hand home keys, left to right",
+          "a": [
+            "A",
+            "S",
+            "D",
+            "F"
+          ],
+          "k": [
+            "A",
+            "S",
+            "D",
+            "F",
+            "G"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Your wrists should…",
+          "a": 0,
+          "o": [
+            "Float lightly above the keys",
+            "Rest bent on the desk edge",
+            "Point up high"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Why take short breaks?",
+          "a": 0,
+          "o": [
+            "To rest your hands and eyes",
+            "To lose your place",
+            "No reason"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Touch typing means…",
+          "a": 0,
+          "o": [
+            "Typing without looking at the keys",
+            "Touching the screen",
+            "Typing with one finger"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "At first, touch typing feels…",
+          "a": 0,
+          "o": [
+            "Slower, then gets faster",
+            "Instantly perfect",
+            "Impossible forever"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which finger presses the space bar?",
+          "a": 0,
+          "o": [
+            "A thumb",
+            "A pinky",
+            "A ring finger"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "After reaching for a key, fingers…",
+          "a": 0,
+          "o": [
+            "Return to the home row",
+            "Stay there",
+            "Leave the keyboard"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "WPM stands for…",
+          "a": 0,
+          "o": [
+            "Words per minute",
+            "Wow, perfect mouse",
+            "Write page more"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What should you focus on first?",
+          "a": 0,
+          "o": [
+            "Accuracy",
+            "Only speed",
+            "Loud typing"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "type",
+          "q": "Type the home-row pattern exactly.",
+          "a": "asdf jkl; asdf jkl;"
+        }
+      ],
+      [
+        {
+          "t": "type",
+          "q": "Type the reach pattern exactly.",
+          "a": "frf juj frf juj"
+        }
+      ],
+      [
+        {
+          "t": "type",
+          "q": "Type the sentence, including the capital and period.",
+          "a": "Fresh rain falls."
+        }
+      ],
+      [
+        {
+          "t": "type",
+          "q": "Type the schedule exactly.",
+          "a": "Room 12: 9:30 AM"
+        }
+      ],
+      [
+        {
+          "t": "type",
+          "q": "Type the entire line exactly as shown.",
+          "a": "On Friday, 12 students finished the quiz."
+        }
+      ]
+    ]
+  },
+  "email": {
+    "title": "Email & Internet",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Quotes around words make a search…",
+          "a": 0,
+          "o": [
+            "Look for that exact phrase",
+            "Ignore those words",
+            "Go slower"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which search is the most specific?",
+          "a": 0,
+          "o": [
+            "volcano eruption facts for kids",
+            "stuff",
+            "things about the earth maybe"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a good subject line?",
+          "a": 0,
+          "o": [
+            "Question about Friday’s science test",
+            "hi",
+            "URGENT!!!!!!"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Put the email in order",
+          "a": [
+            "Subject",
+            "Greeting",
+            "Message",
+            "Sign-off"
+          ],
+          "k": [
+            "Subject",
+            "Greeting",
+            "Message",
+            "Sign-off",
+            "lol"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which password is strongest?",
+          "a": 0,
+          "o": [
+            "Purple!Tiger7Jumps",
+            "123456",
+            "password"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Who can you share your password with?",
+          "a": 0,
+          "o": [
+            "Nobody, except a parent if you’re young",
+            "Your whole class",
+            "Anyone who asks nicely"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "“Your account will be deleted! Click now!” is probably…",
+          "a": 0,
+          "o": [
+            "A scam",
+            "A gift",
+            "A friend"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "If a link looks strange, you should…",
+          "a": 0,
+          "o": [
+            "Not click it",
+            "Click it twice",
+            "Send it to everyone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Before posting you should ask…",
+          "a": 0,
+          "o": [
+            "Is it true and kind?",
+            "How many likes will it get?",
+            "Can I post it faster?"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "If someone bullies you online…",
+          "a": 0,
+          "o": [
+            "Tell a trusted adult and report it",
+            "Bully them back",
+            "Keep it a secret"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where should you put someone who needs to reply directly?",
+          "a": 0,
+          "o": [
+            "To",
+            "BCC",
+            "The attachment name"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you confirm before sending a document link?",
+          "a": 0,
+          "o": [
+            "The intended readers have access",
+            "The link has a colorful icon",
+            "The email subject repeats the entire URL"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Your scheduling question is only for the organizer. What should you use?",
+          "a": 0,
+          "o": [
+            "Reply",
+            "Reply All",
+            "Forward to everyone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is a stronger check than trusting the first result?",
+          "a": 0,
+          "o": [
+            "Compare independent, relevant sources",
+            "Count the ads",
+            "Trust the largest headline"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which request is easiest to act on?",
+          "a": 0,
+          "o": [
+            "Please review page 2 by Thursday",
+            "Handle it soon",
+            "See stuff attached maybe"
+          ]
+        }
+      ]
+    ]
+  },
+  "physics": {
+    "title": "Physics",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "A force is…",
+          "a": 0,
+          "o": [
+            "A push or a pull",
+            "A type of light",
+            "A color"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Gravity pulls things…",
+          "a": 0,
+          "o": [
+            "Towards the Earth",
+            "Up to the sky",
+            "Sideways"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A bike goes 30 m in 10 s. Its speed is…",
+          "a": 0,
+          "o": [
+            "3 m/s",
+            "300 m/s",
+            "40 m/s"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Build the formula",
+          "a": [
+            "Speed",
+            "=",
+            "distance",
+            "÷",
+            "time"
+          ],
+          "k": [
+            "Speed",
+            "=",
+            "distance",
+            "÷",
+            "time",
+            "×"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A solar panel turns sunlight into…",
+          "a": 0,
+          "o": [
+            "Electrical energy",
+            "Only sound",
+            "Water"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Energy can be…",
+          "a": 0,
+          "o": [
+            "Changed from one form to another",
+            "Destroyed forever",
+            "Made from nothing"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A straw looking bent in a glass of water is…",
+          "a": 0,
+          "o": [
+            "Refraction",
+            "Reflection",
+            "Gravity"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "A mirror makes light…",
+          "a": 0,
+          "o": [
+            "Reflect",
+            "Disappear",
+            "Freeze"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Sound is caused by…",
+          "a": 0,
+          "o": [
+            "Vibrations",
+            "Colors",
+            "Magnets"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Can sound travel through empty space?",
+          "a": 0,
+          "o": [
+            "No, it needs something to travel through",
+            "Yes, even faster",
+            "Only at night"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Walk 3 m east and back. What's your displacement?",
+          "a": 0,
+          "o": [
+            "0 m",
+            "3 m east",
+            "6 m"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which describes a velocity?",
+          "a": 0,
+          "o": [
+            "5 m/s east",
+            "5 m/s",
+            "5 m"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the acceleration from 0 to 10 m/s over 5 s in a straight line?",
+          "a": 0,
+          "o": [
+            "2 m/s²",
+            "5 m/s²",
+            "50 m/s²"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What does a horizontal part of the graph show?",
+          "a": 0,
+          "o": [
+            "The object is stationary",
+            "The object is speeding up",
+            "The object fell backward"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A book rests on a desk. What's its net force?",
+          "a": 0,
+          "o": [
+            "Zero",
+            "Gravity only",
+            "A growing upward force"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How much net force gives 2 kg an acceleration of 3 m/s²?",
+          "a": 0,
+          "o": [
+            "6 N",
+            "1.5 N",
+            "5 N"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why don't those two forces cancel on your hand?",
+          "a": 0,
+          "o": [
+            "They act on different objects",
+            "The wall applies no force",
+            "Their directions are the same"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why are textured soles helpful?",
+          "a": 0,
+          "o": [
+            "They help provide traction",
+            "They remove gravity",
+            "They reduce your mass"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What changes when an astronaut goes to the Moon?",
+          "a": 0,
+          "o": [
+            "Weight decreases; mass stays the same",
+            "Mass decreases; weight is unchanged",
+            "Both become zero"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What work does a 10 N push do over 2 m in its direction?",
+          "a": 0,
+          "o": [
+            "20 J",
+            "12 J",
+            "5 J"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How much power transfers 60 J in 3 s?",
+          "a": 0,
+          "o": [
+            "20 W",
+            "63 W",
+            "180 W"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A bike slows while braking. Where does much of its kinetic energy go?",
+          "a": 0,
+          "o": [
+            "Thermal energy in the brakes and surroundings",
+            "It disappears",
+            "It all becomes gravitational energy"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the period of a 2 Hz wave?",
+          "a": 0,
+          "o": [
+            "0.5 s",
+            "2 s",
+            "4 s"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which changes when pitch rises?",
+          "a": 0,
+          "o": [
+            "Frequency",
+            "Only amplitude",
+            "The number of listeners"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Light hits a mirror at 30° to the normal. What's the reflected angle to the normal?",
+          "a": 0,
+          "o": [
+            "30°",
+            "60°",
+            "90°"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why does a straw appear bent in water?",
+          "a": 0,
+          "o": [
+            "Light refracts at the air–water boundary",
+            "The straw gains mass",
+            "Water blocks all light"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why does a metal spoon heat up in soup?",
+          "a": 0,
+          "o": [
+            "Conduction through the spoon",
+            "Reflection inside the spoon",
+            "Sound waves"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How does most solar energy reach Earth?",
+          "a": 0,
+          "o": [
+            "Radiation",
+            "Convection across space",
+            "Conduction through air from the Sun"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What happens to a simple bulb circuit when the switch opens?",
+          "a": 0,
+          "o": [
+            "Current stops",
+            "Current doubles",
+            "Current reverses permanently"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "In which arrangement can one open branch leave another bulb on?",
+          "a": 0,
+          "o": [
+            "Parallel",
+            "Series",
+            "A single open circuit"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which quantity is measured in amperes?",
+          "a": 0,
+          "o": [
+            "Current",
+            "Voltage",
+            "Resistance"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What current flows through 4 Ω at 8 V?",
+          "a": 0,
+          "o": [
+            "2 A",
+            "4 A",
+            "32 A"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which poles attract?",
+          "a": 0,
+          "o": [
+            "North and south",
+            "North and north",
+            "South and south"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which ruler reading explains its precision?",
+          "a": 0,
+          "o": [
+            "12.3 cm on a ruler marked in millimetres",
+            "12.300000 cm with no scale information",
+            "12.3 with no units"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which variable should you deliberately change?",
+          "a": 0,
+          "o": [
+            "Ramp height",
+            "Car type and ramp surface",
+            "Ramp height and timing distance"
+          ]
+        }
+      ]
+    ]
+  },
+  "chem": {
+    "title": "Chemistry",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Everything is made of…",
+          "a": 0,
+          "o": [
+            "Atoms",
+            "Paper",
+            "Only air"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Electrons are found…",
+          "a": 0,
+          "o": [
+            "Moving around the nucleus",
+            "Inside the protons",
+            "Nowhere"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the symbol for oxygen?",
+          "a": 0,
+          "o": [
+            "O",
+            "Ox",
+            "G"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "An element is made of…",
+          "a": 0,
+          "o": [
+            "Only one type of atom",
+            "Lots of mixed things",
+            "Water"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Order them as you heat ice",
+          "a": [
+            "Solid",
+            "Liquid",
+            "Gas"
+          ],
+          "k": [
+            "Solid",
+            "Liquid",
+            "Gas",
+            "Rock"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Water turning into steam is called…",
+          "a": 0,
+          "o": [
+            "Evaporation",
+            "Freezing",
+            "Melting"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a sign of a chemical reaction?",
+          "a": 0,
+          "o": [
+            "Bubbles and a color change",
+            "Cutting paper",
+            "Melting ice"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Rusting iron is a…",
+          "a": 0,
+          "o": [
+            "Chemical change",
+            "Physical change",
+            "Magic trick"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Pure water has a pH of…",
+          "a": 0,
+          "o": [
+            "7",
+            "0",
+            "14"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Lemon juice is…",
+          "a": 0,
+          "o": [
+            "An acid",
+            "A base",
+            "Neutral"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which particle carries a positive charge?",
+          "a": 0,
+          "o": [
+            "Proton",
+            "Neutron",
+            "Electron"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "All carbon atoms share which number?",
+          "a": 0,
+          "o": [
+            "Their number of protons",
+            "Their number of neutrons",
+            "Their total mass"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Carbon-12 and carbon-14 differ in what?",
+          "a": 0,
+          "o": [
+            "Neutron count",
+            "Proton count",
+            "Element symbol"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the charge of an atom after losing one electron?",
+          "a": 0,
+          "o": [
+            "+1",
+            "−1",
+            "0"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is a vertical column called?",
+          "a": 0,
+          "o": [
+            "A group",
+            "A period",
+            "A compound"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How many oxygen atoms are in CO₂?",
+          "a": 0,
+          "o": [
+            "Two",
+            "One",
+            "Three"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which phrase fits covalent bonding?",
+          "a": 0,
+          "o": [
+            "Sharing electrons",
+            "Sharing nuclei",
+            "Changing all the protons"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What attracts a positive ion to a negative ion?",
+          "a": 0,
+          "o": [
+            "Opposite electric charges",
+            "Equal masses",
+            "Identical numbers of neutrons"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a mixture?",
+          "a": 0,
+          "o": [
+            "Salt water",
+            "Pure sodium chloride",
+            "Pure carbon dioxide"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the solvent in salt water?",
+          "a": 0,
+          "o": [
+            "Water",
+            "Salt",
+            "Both must be labelled solvent"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which mixture can ordinary filtration separate?",
+          "a": 0,
+          "o": [
+            "Sand and water",
+            "Dissolved sugar and water",
+            "A clear salt solution"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What remains when the water in salt water evaporates?",
+          "a": 0,
+          "o": [
+            "Salt",
+            "More water",
+            "Hydrogen gas"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a physical change?",
+          "a": 0,
+          "o": [
+            "Ice melting",
+            "Iron rusting",
+            "Paper burning"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why might an open container appear to lose mass?",
+          "a": 0,
+          "o": [
+            "A gas leaves the container",
+            "Atoms stop having mass",
+            "A solid cannot have mass"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which balances H₂ + O₂ → H₂O?",
+          "a": 0,
+          "o": [
+            "2H₂ + O₂ → 2H₂O",
+            "H₂ + O₂ → H₂O",
+            "H₂ + O₂ → H₂O₂"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which pattern shows decomposition?",
+          "a": 0,
+          "o": [
+            "AB → A + B",
+            "A + B → AB",
+            "A + B → A + B"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Using H = 1 and O = 16, what is water's molar mass?",
+          "a": 0,
+          "o": [
+            "About 18 g/mol",
+            "About 17 g/mol",
+            "About 34 g/mol"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which exposes more surface at equal mass?",
+          "a": 0,
+          "o": [
+            "Many small pieces",
+            "One large block",
+            "Both must expose the same surface"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What typically happens when you add water to syrup?",
+          "a": 0,
+          "o": [
+            "Solute concentration decreases",
+            "The amount of solute doubles",
+            "The solution gets more concentrated"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which of these has the lowest pH?",
+          "a": 0,
+          "o": [
+            "pH 3",
+            "pH 7",
+            "pH 10"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What do you need to interpret the indicator's color?",
+          "a": 0,
+          "o": [
+            "The matching pH chart",
+            "The sample's mass alone",
+            "The container's size"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What products do introductory acid–hydroxide examples generally show?",
+          "a": 0,
+          "o": [
+            "A salt and water",
+            "A metal and air",
+            "Only oxygen"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why should filtration come first?",
+          "a": 0,
+          "o": [
+            "It removes sand while salt remains dissolved",
+            "It turns salt into sand",
+            "It removes dissolved salt before the sand"
+          ]
+        }
+      ]
+    ]
+  },
+  "math": {
+    "title": "Math",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "In 7,581, the 5 means…",
+          "a": 0,
+          "o": [
+            "5 hundreds",
+            "5 tens",
+            "5 ones"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What is 3000 + 200 + 40 + 1?",
+          "a": 0,
+          "o": [
+            "3,241",
+            "3,421",
+            "32,401"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is bigger: 1/2 or 1/4?",
+          "a": 0,
+          "o": [
+            "1/2",
+            "1/4",
+            "They are equal"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What is 1/4 + 1/4?",
+          "a": 0,
+          "o": [
+            "1/2",
+            "1/8",
+            "2/8"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is 8 × 5?",
+          "a": 0,
+          "o": [
+            "40",
+            "45",
+            "13"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "What is 9 × 6?",
+          "a": 0,
+          "o": [
+            "54",
+            "56",
+            "45"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If x + 3 = 10, what is x?",
+          "a": 0,
+          "o": [
+            "7",
+            "13",
+            "3"
+          ]
+        },
+        {
+          "t": "ord",
+          "q": "Solve 2x = 10",
+          "a": [
+            "x",
+            "=",
+            "10 ÷ 2",
+            "= 5"
+          ],
+          "k": [
+            "x",
+            "=",
+            "10 ÷ 2",
+            "= 5",
+            "10 × 2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "The area of a 4 by 6 rectangle is…",
+          "a": 0,
+          "o": [
+            "24",
+            "20",
+            "10"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Perimeter means…",
+          "a": 0,
+          "o": [
+            "The distance around a shape",
+            "The space inside",
+            "The color"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is 3 + 4 × 2?",
+          "a": 0,
+          "o": [
+            "11",
+            "14",
+            "10"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is −2 − (−5)?",
+          "a": 0,
+          "o": [
+            "3",
+            "−7",
+            "−3"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the absolute value of −8?",
+          "a": 0,
+          "o": [
+            "8",
+            "−8",
+            "0"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the GCF of 12 and 18?",
+          "a": 0,
+          "o": [
+            "6",
+            "3",
+            "36"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the LCM of 4 and 6?",
+          "a": 0,
+          "o": [
+            "12",
+            "2",
+            "24"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is 1/2 + 1/4?",
+          "a": 0,
+          "o": [
+            "3/4",
+            "2/6",
+            "1/6"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is 0.075 as a percent?",
+          "a": 0,
+          "o": [
+            "7.5%",
+            "0.75%",
+            "75%"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is equivalent to 2:3?",
+          "a": 0,
+          "o": [
+            "8:12",
+            "6:8",
+            "2:6"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If 5 notebooks cost 150 taka, what's the unit price?",
+          "a": 0,
+          "o": [
+            "30 taka",
+            "25 taka",
+            "750 taka"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is 15% of 200?",
+          "a": 0,
+          "o": [
+            "30",
+            "15",
+            "300"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A score rises from 40 to 50. What's the percent increase?",
+          "a": 0,
+          "o": [
+            "25%",
+            "20%",
+            "10%"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Simplify 3x + 4x − 2.",
+          "a": 0,
+          "o": [
+            "7x − 2",
+            "7x² − 2",
+            "5x"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Expand 3(x − 4).",
+          "a": 0,
+          "o": [
+            "3x − 12",
+            "3x − 4",
+            "x − 12"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Solve 2x + 3 = 11.",
+          "a": 0,
+          "o": [
+            "x = 4",
+            "x = 7",
+            "x = 10"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Solve −2x < 6.",
+          "a": 0,
+          "o": [
+            "x > −3",
+            "x < −3",
+            "x > 3"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How do you plot (2, −3) from the origin?",
+          "a": 0,
+          "o": [
+            "Right 2 and down 3",
+            "Left 2 and up 3",
+            "Right 3 and down 2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Between (0, 1) and (2, 5), what is the slope?",
+          "a": 0,
+          "o": [
+            "2",
+            "4",
+            "1/2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the y-intercept of y = 3x − 2?",
+          "a": 0,
+          "o": [
+            "−2",
+            "3",
+            "2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Can one input x = 2 map to both 4 and 9 in a function?",
+          "a": 0,
+          "o": [
+            "No",
+            "Yes, if outputs are positive",
+            "Yes, if x is even"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If y = x + 1 and x + y = 7, what is x?",
+          "a": 0,
+          "o": [
+            "3",
+            "4",
+            "6"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is x² × x³?",
+          "a": 0,
+          "o": [
+            "x⁵",
+            "x⁶",
+            "2x⁵"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "A triangle has angles of 45° and 65°. What's the third?",
+          "a": 0,
+          "o": [
+            "70°",
+            "80°",
+            "110°"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Legs of 6 and 8 give what hypotenuse?",
+          "a": 0,
+          "o": [
+            "10",
+            "14",
+            "100"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "If lengths double, how does area change?",
+          "a": 0,
+          "o": [
+            "It quadruples",
+            "It doubles",
+            "It stays the same"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the circumference of a circle with radius 3 cm?",
+          "a": 0,
+          "o": [
+            "6π cm",
+            "3π cm",
+            "9π cm"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the area with base 8 and height 5?",
+          "a": 0,
+          "o": [
+            "20 square units",
+            "40 square units",
+            "13 square units"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the volume when the base area is 9 cm² and the height is 4 cm?",
+          "a": 0,
+          "o": [
+            "36 cm³",
+            "13 cm³",
+            "36 cm²"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "How many cm² is 2 m²?",
+          "a": 0,
+          "o": [
+            "20,000",
+            "200",
+            "2,000"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the median of 2, 4, and 30?",
+          "a": 0,
+          "o": [
+            "4",
+            "12",
+            "30"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the range of 7, 9, 12, and 15?",
+          "a": 0,
+          "o": [
+            "8",
+            "6",
+            "15"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you verify before comparing two bar charts?",
+          "a": 0,
+          "o": [
+            "That their scales and units match",
+            "That they use the same font",
+            "That the first bars are blue"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the probability of a 6 on a fair six-sided die?",
+          "a": 0,
+          "o": [
+            "1/6",
+            "1/5",
+            "1/2"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What is the probability of two heads on two fair independent flips?",
+          "a": 0,
+          "o": [
+            "1/4",
+            "1/2",
+            "2/3"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Factor x² + 5x + 6.",
+          "a": 0,
+          "o": [
+            "(x + 2)(x + 3)",
+            "(x + 1)(x + 6)",
+            "(x − 2)(x − 3)"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Plan A is 50 + 2 per item; plan B is 5 per item. Which is cheaper for 10 items?",
+          "a": 0,
+          "o": [
+            "Plan B, 50 versus 70",
+            "Plan A, 52 versus 50",
+            "Both cost 70"
+          ]
+        }
+      ]
+    ]
+  },
+  "bio": {
+    "title": "Biology",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "All living things are made of…",
+          "a": 0,
+          "o": [
+            "Cells",
+            "Rocks",
+            "Plastic"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The nucleus of a cell is the…",
+          "a": 0,
+          "o": [
+            "Control centre",
+            "Food store",
+            "Outer skin"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Plants give out which gas that we breathe?",
+          "a": 0,
+          "o": [
+            "Oxygen",
+            "Carbon dioxide",
+            "Helium"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which is NOT needed for photosynthesis?",
+          "a": 0,
+          "o": [
+            "Chocolate",
+            "Sunlight",
+            "Water"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which organ pumps blood?",
+          "a": 0,
+          "o": [
+            "Heart",
+            "Lungs",
+            "Stomach"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Your lungs help you…",
+          "a": 0,
+          "o": [
+            "Breathe in oxygen",
+            "Digest food",
+            "Think"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Build the food chain",
+          "a": [
+            "Grass",
+            "Rabbit",
+            "Fox"
+          ],
+          "k": [
+            "Grass",
+            "Rabbit",
+            "Fox",
+            "Rock"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "An animal that eats only plants is a…",
+          "a": 0,
+          "o": [
+            "Herbivore",
+            "Carnivore",
+            "Producer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "DNA is like…",
+          "a": 0,
+          "o": [
+            "An instruction book for your body",
+            "A type of food",
+            "A muscle"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "You get your DNA from…",
+          "a": 0,
+          "o": [
+            "Both parents, half each",
+            "Your friends",
+            "The Sun"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which structure controls what enters and leaves a cell?",
+          "a": 0,
+          "o": [
+            "Cell membrane",
+            "Ribosome",
+            "Nucleolus"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What molecule provides readily usable energy for cell work?",
+          "a": 0,
+          "o": [
+            "ATP",
+            "Cellulose",
+            "Starch granules"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why does a drop of food coloring spread in still water?",
+          "a": 0,
+          "o": [
+            "Diffusion",
+            "Gravity making it move equally in all directions",
+            "Photosynthesis"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which substance moves during osmosis?",
+          "a": 0,
+          "o": [
+            "Water",
+            "The membrane itself",
+            "Insoluble sand"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which process helps replace ordinary skin cells?",
+          "a": 0,
+          "o": [
+            "Mitosis",
+            "Pollination",
+            "Digestion"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is an organ?",
+          "a": 0,
+          "o": [
+            "Heart",
+            "A single muscle cell",
+            "The circulatory system"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which gas leaves the blood at the lung's air sacs?",
+          "a": 0,
+          "o": [
+            "Carbon dioxide",
+            "Oxygen",
+            "Nitrogen as the main waste gas"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What carries oxygen from the lungs to much of the body?",
+          "a": 0,
+          "o": [
+            "Blood",
+            "Lymph alone",
+            "The digestive tract"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Where are most digested nutrients absorbed?",
+          "a": 0,
+          "o": [
+            "Small intestine",
+            "Esophagus",
+            "Mouth"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which system coordinates a rapid withdrawal reflex?",
+          "a": 0,
+          "o": [
+            "Nervous system",
+            "Digestive system",
+            "Skeletal system alone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which response helps lower body temperature?",
+          "a": 0,
+          "o": [
+            "Evaporating sweat",
+            "Producing muscle heat by shivering",
+            "Wearing an extra layer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a raw material for photosynthesis?",
+          "a": 0,
+          "o": [
+            "Carbon dioxide",
+            "Soil minerals alone",
+            "Oxygen as the main carbon source"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which tissue mainly carries water from roots?",
+          "a": 0,
+          "o": [
+            "Xylem",
+            "Phloem",
+            "Pollen"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What moves during pollination?",
+          "a": 0,
+          "o": [
+            "Pollen",
+            "The mature seed",
+            "The root"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Why does a food web have more links than one food chain?",
+          "a": 0,
+          "o": [
+            "Organisms can have several food sources",
+            "Each organism eats exactly one species",
+            "Only plants are included"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which group returns nutrients from fallen leaves to the soil?",
+          "a": 0,
+          "o": [
+            "Decomposers",
+            "Top predators alone",
+            "Pollinators alone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What are different versions of the same gene called?",
+          "a": 0,
+          "o": [
+            "Alleles",
+            "Tissues",
+            "Organelles"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a phenotype?",
+          "a": 0,
+          "o": [
+            "A measured plant height",
+            "A written pair of alleles",
+            "The DNA sequence alone"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Two similar plants grow differently in sun and shade. What contributed?",
+          "a": 0,
+          "o": [
+            "Environment",
+            "Different species necessarily",
+            "A change to the atomic number"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "When can selection change a population?",
+          "a": 0,
+          "o": [
+            "When trait differences affect reproduction and are inherited",
+            "Whenever an individual wants a trait",
+            "Only when all individuals are identical"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What should you intentionally change?",
+          "a": 0,
+          "o": [
+            "Light exposure",
+            "Light, soil, and water together",
+            "The ruler used each day"
+          ]
+        }
+      ]
+    ]
+  },
+  "english": {
+    "title": "English",
+    "lessons": [
+      [
+        {
+          "t": "mc",
+          "q": "Which word is a verb?",
+          "a": 0,
+          "o": [
+            "Swim",
+            "Table",
+            "Happy"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Which word is a noun?",
+          "a": 0,
+          "o": [
+            "Garden",
+            "Quickly",
+            "Jump"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Find the adjective: “The red balloon flew away.”",
+          "a": 0,
+          "o": [
+            "red",
+            "balloon",
+            "flew"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Adjectives describe…",
+          "a": 0,
+          "o": [
+            "Nouns",
+            "Only verbs",
+            "Punctuation"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "ord",
+          "q": "Build the sentence",
+          "a": [
+            "The cat",
+            "sleeps",
+            "on the sofa."
+          ],
+          "k": [
+            "The cat",
+            "sleeps",
+            "on the sofa.",
+            "banana"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Every sentence starts with…",
+          "a": 0,
+          "o": [
+            "A capital letter",
+            "A comma",
+            "A number"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which sentence is in the past tense?",
+          "a": 0,
+          "o": [
+            "She played football.",
+            "She plays football.",
+            "She will play football."
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "The future of “I eat” is…",
+          "a": 0,
+          "o": [
+            "I will eat",
+            "I ate",
+            "I eating"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which needs a question mark?",
+          "a": 0,
+          "o": [
+            "Where are you going",
+            "I am going home",
+            "Close the door"
+          ]
+        },
+        {
+          "t": "mc",
+          "q": "Commas separate…",
+          "a": 0,
+          "o": [
+            "Items in a list",
+            "Every word",
+            "Nothing"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "In “The small boat rocked,” what's the subject?",
+          "a": 0,
+          "o": [
+            "The small boat",
+            "Rocked",
+            "The small"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Choose the correct sentence.",
+          "a": 0,
+          "o": [
+            "The basket of apples is heavy.",
+            "The basket of apples are heavy.",
+            "The basket of apples be heavy."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which clarifies that Mina felt tired?",
+          "a": 0,
+          "o": [
+            "Mina told Sara, “I'm tired.”",
+            "Mina told Sara she was tired.",
+            "She told her she was tired."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which choice is correct?",
+          "a": 0,
+          "o": [
+            "An hour",
+            "A hour",
+            "An university"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a complete sentence?",
+          "a": 0,
+          "o": [
+            "We waited because it rained.",
+            "Because it rained.",
+            "After the rain."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which is a main idea rather than a topic?",
+          "a": 0,
+          "o": [
+            "Urban trees help cool streets",
+            "Trees",
+            "Streets"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which detail supports a claim that recycling rose?",
+          "a": 0,
+          "o": [
+            "The weight collected increased from 5 to 8 tons",
+            "The bins are green",
+            "The author likes music"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Someone enters dripping with a closed umbrella. What can you reasonably infer?",
+          "a": 0,
+          "o": [
+            "It may have rained outside",
+            "It is definitely snowing",
+            "The umbrella belongs to the writer"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What's the tone of “You really saved the day!” said sincerely?",
+          "a": 0,
+          "o": [
+            "Grateful",
+            "Indifferent",
+            "Disapproving"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "In “Unlike her timid brother, Lila was brazen,” what does “brazen” suggest?",
+          "a": 0,
+          "o": [
+            "Very bold",
+            "Very sleepy",
+            "Very young"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which best opens a paragraph about cycling benefits?",
+          "a": 0,
+          "o": [
+            "Cycling to school improves fitness and cuts traffic.",
+            "There are lots of things.",
+            "Yesterday was Tuesday."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which transition shows contrast?",
+          "a": 0,
+          "o": [
+            "However",
+            "Therefore",
+            "For example"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which sentence uses active voice?",
+          "a": 0,
+          "o": [
+            "The students planted the trees.",
+            "The trees were planted by the students.",
+            "The trees were being planted."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which list is parallel?",
+          "a": 0,
+          "o": [
+            "Reading, writing, and speaking",
+            "Reading, to write, and speech",
+            "Read, writing, and speaking"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which sentence gives the reader the clearest instruction?",
+          "a": 0,
+          "o": [
+            "Submit the first draft by noon Friday.",
+            "Send it sometime.",
+            "Please proceed accordingly."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which phrase means the bag belongs to one teacher?",
+          "a": 0,
+          "o": [
+            "The teacher's bag",
+            "The teachers bag",
+            "The teachers' bag"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "Which fixes “I was late, the bus broke down”?",
+          "a": 0,
+          "o": [
+            "I was late because the bus broke down.",
+            "I was late, the bus broke down.",
+            "I was late, because the bus, broke down."
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What belongs in a short summary?",
+          "a": 0,
+          "o": [
+            "The main point and key support",
+            "Every sentence word for word",
+            "Only your opinion"
+          ]
+        }
+      ],
+      [
+        {
+          "t": "mc",
+          "q": "What makes “Add a bike rack” more convincing?",
+          "a": 0,
+          "o": [
+            "Explain the need and cite a count of bikes already parked",
+            "Say the same claim three times",
+            "Use only exclamation marks"
+          ]
+        }
+      ]
+    ]
+  }
+}

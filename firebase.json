@@ -2,6 +2,7 @@
   "database": {
     "rules": "database.rules.json"
   },
+  "storage": { "rules": "storage.rules" },
   "functions": [
     {
       "source": "functions",
@@ -14,6 +15,7 @@
     "ignore": [
       "firebase.json",
       "database.rules.json",
+      "storage.rules",
       "README.md",
       "**/.*",
       "**/node_modules/**",

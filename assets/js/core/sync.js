@@ -1,5 +1,6 @@
 // Merge account and local progress without overwriting lessons completed on another device.
 import { app } from "./firebase.js";
+import { learningCall } from "./learning-api.js";
 import { onAccessChanged } from "./access.js";
 import { getDatabase, ref, runTransaction, update, serverTimestamp, onValue } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 import { PROGRESS_KEY, OWNER_KEY, readProgress, writeProgress, mergeCloudProgress, mergeProgress } from "./progress.js";
@@ -34,9 +35,9 @@ async function sync(account, saveProfile = false) {
   const path = `users/${account.uid}`;
   announce("syncing");
   try {
-    const result = await runTransaction(ref(db, `${path}/progress`), cloud => mergeCloudProgress(progress, cloud), { applyLocally: false });
+    const result = await learningCall("syncLearningProgress", { progress });
     if (user !== account) return;
-    const merged = writeProgress(mergeProgress(readProgress(), result.snapshot.val()));
+    const merged = writeProgress(mergeProgress(readProgress(), result.progress));
     backup(account.uid, merged);
     if (saveProfile) {
       await runTransaction(ref(db, `${path}/profile`), profile => ({

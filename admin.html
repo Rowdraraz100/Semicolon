@@ -44,6 +44,7 @@
   </section>
   <div class="admin-layout" id="adminWorkspace" hidden>
     <nav class="admin-nav" id="adminNavigation" aria-label="Admin sections">
+      <a href="#library"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Learning library</a>
       <a href="#analytics"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#star"></use></svg>Analytics</a>
       <a href="#courses"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Courses</a>
       <a href="#content-builder"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Content Builder</a>
@@ -52,6 +53,8 @@
       <a href="#pages"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Site content</a>
       <a href="#submissions"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Submissions</a>
       <a href="#community"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#talk"></use></svg>Community</a>
+      <a href="#media"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Media manager</a>
+      <a href="#audit"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#check"></use></svg>Audit logs</a>
       <a href="#users"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#user"></use></svg>Users</a>
     </nav>
     <div class="admin-main">
@@ -59,6 +62,9 @@
         <div><h1>Admin Dashboard</h1><div class="admin-identity"><p id="adminIdentity"></p><span class="admin-badge" id="adminRole"></span></div></div>
       </header>
       <p class="admin-message" id="adminMessage" role="status" hidden></p>
+      <section id="library" class="admin-card" hidden><header class="admin-section-head"><div><h2>Learning library</h2><p>Manage all courses, books and learning programs in one place.</p></div><div class="admin-row-actions"><a class="btn yellow" href="#courses">Manage courses</a><a class="btn ghost" href="#content-builder">Content Builder</a></div></header><div class="admin-filters"><label>Search learning content<input type="search" id="librarySearch"></label><label>Type<select id="libraryType"><option value="all">All types</option><option value="course">Course</option><option value="book">Book</option><option value="program">Program</option></select></label></div><ul id="libraryList" class="admin-list"></ul></section>
+      <section id="media" class="admin-card" hidden><header class="admin-section-head"><div><h2>Media manager</h2><p>Upload reusable learning assets to Firebase Storage.</p></div><button class="btn ghost" id="refreshMedia" type="button">Refresh</button></header><label>Choose media<input type="file" id="mediaFile" accept="image/*,video/*,audio/*,application/pdf"></label><button class="btn yellow" id="uploadMedia" type="button">Upload media</button><p id="mediaStatus" role="status"></p><ul id="mediaList" class="admin-list"></ul></section>
+      <section id="audit" class="admin-card" hidden><header class="admin-section-head"><div><h2>Audit logs</h2><p>Recent server-recorded management changes.</p></div><button class="btn ghost" id="refreshAudit" type="button">Refresh</button></header><ul id="auditList" class="admin-list"></ul></section>
       <section id="analytics" class="admin-card" aria-labelledby="analyticsHeading" hidden>
         <header class="admin-section-head"><div><h2 id="analyticsHeading">Learning analytics</h2><p>Live aggregate learning and course activity</p></div></header>
         <div id="analyticsMetrics" class="admin-progress-grid"><p>Loading analytics…</p></div>
@@ -237,7 +243,7 @@
     <header class="admin-section-head"><h2 id="userDialogTitle">User details</h2><button type="button" class="admin-action" id="closeUser" aria-label="Close user details">✕</button></header>
     <p id="userEmail" class="admin-muted"></p>
     <fieldset id="userFields" class="admin-fields">
-      <label>Account role<select name="role"><option value="user">User</option><option value="admin">Admin</option></select></label>
+      <label>Account role<select name="role"><option value="user">User</option><option value="admin">Super Admin</option><option value="instructor">Instructor</option><option value="editor">Editor</option><option value="moderator">Moderator</option></select></label>
       <fieldset class="admin-user-group">
         <legend>Profile</legend>
         <div class="admin-user-grid">

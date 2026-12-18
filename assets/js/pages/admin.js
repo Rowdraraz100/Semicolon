@@ -1,7 +1,7 @@
 import { auth } from "../core/firebase.js";
 import { signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { onAccessChanged } from "../core/access.js";
-import { canManageSite, siteDatabase } from "../core/site-data.js";
+import { canManageSite, canEditLearning, siteDatabase } from "../core/site-data.js";
 import { bundledCurriculum, COURSE_LIMITS, LESSON_FIELDS, lessonArticle, listCourses, paragraph, validBundledLesson, validCurriculum } from "../data/site-courses.js";
 import { decodeArticle } from "../core/article.js";
 import { SITE_PAGES } from "../data/site-pages.js";
@@ -13,10 +13,11 @@ import { articleEditor } from "./article-editor.js";
 import { initBlogEditor } from "./admin-blog.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-functions.js";
 import { app } from "../core/firebase.js";
+import { uploadLearningMedia, listLearningMedia } from "../core/media.js";
 import { initContentBuilder } from "./admin-content-builder.js";
 
 const $ = id => document.getElementById(id);
-const { db, ref, onValue, runTransaction, update, get, serverTimestamp } = await siteDatabase();
+const { db, ref, onValue, runTransaction, update, get, serverTimestamp, query, orderByChild, limitToLast } = await siteDatabase();
 const coursePath = "siteContent/courses";
 const courseForm = $("courseForm"), courseDialog = $("courseDialog"), modulesBox = $("courseModules");
 const archiveDialog = $("archiveDialog");
@@ -160,18 +161,88 @@ async function drawReports(records) {
   if (!host.children.length) host.append(text("li", "No community reports."));
 }
 
+const adminPanels = ["library", "analytics", "courses", "content-builder", "lab", "blog", "pages", "submissions", "community", "media", "audit", "users"];
+const rolePanels = {
+  admin: adminPanels,
+  instructor: ["library", "courses", "content-builder", "lab", "submissions", "media"],
+  editor: ["library", "content-builder", "blog", "pages", "media"],
+  moderator: ["community"]
+};
+const roleLabels = { admin: "Super Admin", instructor: "Instructor", editor: "Editor", moderator: "Moderator", user: "User" };
+function allowed(panel) { return (rolePanels[role] || []).includes(panel); }
 function showPanel() {
-  const panels = ["analytics", "courses", "content-builder", "lab", "blog", "pages", "submissions", "community", "users"];
+  const panels = rolePanels[role] || adminPanels;
   const hash = location.hash.slice(1);
-  const active = panels.includes(hash) ? hash : "courses";
-  for (const id of panels) {
+  const active = panels.includes(hash) ? hash : role === "admin" || !role ? "courses" : panels[0];
+  for (const id of adminPanels) {
     $(id).hidden = id !== active;
     const link = document.querySelector(`.admin-nav a[href="#${id}"]`);
+    link.hidden = !panels.includes(id);
     if (id === active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  if (active === "media" && allowed("media")) void loadMedia();
+  if (active === "audit" && allowed("audit")) void loadAudit();
   message("");
 }
+function drawLibrary() {
+  const host = $("libraryList"), search = $("librarySearch").value.trim().toLowerCase(), filter = $("libraryType").value;
+  const courses = listCourses(records).map(course => ({
+    key: course.key, title: course.name, type: "course", status: course.archived ? "Archived" : "Published", details: course.count + " lessons · " + course.level,
+    edit: allowed("courses") ? () => openCourse(course) : null
+  }));
+  const content = Object.entries(contentIndex || {}).flatMap(([id, record]) => {
+    let meta; try { meta = JSON.parse(record.meta); } catch { return []; }
+    return [{ key: id, title: meta.title, type: meta.type, status: meta.status, details: (meta.lessonCount || 0) + " lessons · " + (meta.difficulty || "Self-paced"), edit: allowed("content-builder") ? () => { location.hash = "content-builder"; void contentBuilder.open(id); } : null }];
+  });
+  host.replaceChildren(...[...courses, ...content].filter(item => (filter === "all" || item.type === filter) && (item.title + " " + item.details + " " + item.status).toLowerCase().includes(search)).map(item => {
+    const row = text("li", ""), info = text("div", "", "admin-user-info");
+    info.append(text("strong", item.title), text("small", item.type + " · " + item.status + " · " + item.details, "admin-status"));
+    row.append(info);
+    if (item.edit) row.append(button("Edit", item.edit));
+    return row;
+  }));
+  if (!host.children.length) host.append(text("li", "No learning content matches."));
+}
+$("librarySearch").oninput = drawLibrary; $("libraryType").onchange = drawLibrary;
+let mediaRequest = 0;
+async function loadMedia() {
+  const request = ++mediaRequest; $("mediaStatus").textContent = "Loading media…";
+  try {
+    const files = await listLearningMedia();
+    if (request !== mediaRequest || !allowed("media")) return;
+    $("mediaList").replaceChildren(...files.map(file => {
+      const row = text("li", ""), info = text("div", "", "admin-user-info");
+      info.append(text("strong", file.name), text("small", file.type + " · " + Math.round(file.size / 1024) + " KB", "admin-status"));
+      const copy = button("Copy URL", async () => { try { await navigator.clipboard.writeText(file.url); copy.textContent = "Copied"; } catch { prompt("Copy media URL", file.url); } });
+      const open = text("a", "Open", "admin-action"); open.href = file.url; open.target = "_blank"; open.rel = "noopener noreferrer";
+      row.append(info, copy, open); return row;
+    }));
+    $("mediaStatus").textContent = files.length + " reusable assets";
+  } catch (error) { if (request === mediaRequest) $("mediaStatus").textContent = errorText(error); }
+}
+$("refreshMedia").onclick = loadMedia;
+$("uploadMedia").onclick = async () => {
+  const btn = $("uploadMedia"); btn.disabled = true;
+  try { await uploadLearningMedia($("mediaFile").files?.[0], pct => { $("mediaStatus").textContent = "Uploading " + pct + "%"; }); $("mediaFile").value = ""; await loadMedia(); }
+  catch (error) { $("mediaStatus").textContent = errorText(error); }
+  finally { btn.disabled = false; }
+};
+async function loadAudit() {
+  $("auditList").replaceChildren(text("li", "Loading audit logs…"));
+  try {
+    const snapshot = await get(query(ref(db, "auditLogs"), orderByChild("at"), limitToLast(100)));
+    if (!allowed("audit")) return;
+    const rows = Object.values(snapshot.val() || {}).sort((a, b) => b.at - a.at);
+    $("auditList").replaceChildren(...rows.map(row => {
+      const li = text("li", ""), info = text("div", "", "admin-user-info");
+      info.append(text("strong", row.area + " · " + row.action), text("small", row.target + " · " + new Date(row.at).toLocaleString(), "admin-status"), text("small", "Actor: " + row.actor, "admin-status"));
+      li.append(info); return li;
+    }));
+    if (!rows.length) $("auditList").append(text("li", "No audit logs yet."));
+  } catch (error) { $("auditList").replaceChildren(text("li", errorText(error))); }
+}
+$("refreshAudit").onclick = loadAudit;
 
 function drawSubmissions() {
   const list = $("submissionList"), query = $("submissionSearch").value.trim().toLowerCase(), filter = $("submissionStatus").value;
@@ -205,7 +276,8 @@ showPanel();
 $("adminHome").onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  if (location.hash !== "#courses") history.pushState(null, "", "#courses");
+  const dest = allowed("courses") ? "courses" : (rolePanels[role] || ["courses"])[0];
+  if (location.hash !== "#" + dest) history.pushState(null, "", "#" + dest);
   showPanel();
   window.scrollTo({ top: 0, behavior: "instant" });
 };
@@ -664,7 +736,7 @@ function drawUsers() {
   const results = active.filter(([uid, record]) => `${userName(record, uid)} ${userEmails?.[uid] || ""}`.toLowerCase().includes(keyword));
   $("userList").replaceChildren(...results.map(([uid, record]) => {
     const row = document.createElement("li"), info = text("div", "", "admin-user-info");
-    const roleName = canManageSite(record.role) ? "Admin" : "User";
+    const roleName = roleLabels[record.role] || "User";
     const name = userName(record, uid), email = userEmails?.[uid];
     info.append(text("strong", name), text("small", email && email !== name ? `${email} · ${roleName}` : roleName, "admin-status"));
     const actions = text("div", "", "admin-row-actions");
@@ -730,7 +802,7 @@ function openUser(uid, record, progressOnly = false) {
   $("userDialogTitle").textContent = userName(record, uid);
   $("userEmail").textContent = userEmails?.[uid] || "No verified email";
   const fields = userForm.elements, about = record.about || {}, profile = record.profile || {};
-  fields.role.value = canManageSite(record.role) ? "admin" : "user";
+  fields.role.value = roleLabels[record.role] ? record.role : "user";
   fields.profileName.value = profile.name || "";
   fields.profilePhoto.value = profile.photo || "";
   fields.provider.value = profile.provider || "";
@@ -870,8 +942,9 @@ function openWorkspace(access) {
   $("adminGate").hidden = true;
   $("adminWorkspace").hidden = false;
   $("adminIdentity").textContent = user.email || user.displayName || "Signed-in account";
-  $("adminRole").textContent = "Admin";
-  contentBuilder.start();
+  $("adminRole").textContent = roleLabels[role];
+  if (allowed("content-builder")) contentBuilder.start();
+  showPanel();
 
   const listen = (path, receive, onError) => subscriptions.push(onValue(ref(db, path), snap => {
     if (canManageSite(role)) receive(snap.val());
@@ -879,33 +952,33 @@ function openWorkspace(access) {
   listen(coursePath, value => {
     records = value;
     $("addCourse").disabled = false;
-    drawCourses(); drawAnalytics();
+    drawCourses(); drawAnalytics(); drawLibrary();
   }, () => { $("courseCount").textContent = "Course data couldn’t load."; });
-  listen("users", value => { userRecords = value; drawUsers(); drawAnalytics(); }, () => {
+  if (allowed("users")) listen("users", value => { userRecords = value; drawUsers(); drawAnalytics(); }, () => {
     $("userList").replaceChildren(text("li", "User accounts couldn’t load."));
   });
-  listen("accountDirectory/emails", value => { userEmails = value; drawUsers(); });
-  listen("siteContent/lab", value => {
+  if (allowed("users")) listen("accountDirectory/emails", value => { userEmails = value; drawUsers(); });
+  if (allowed("lab")) listen("siteContent/lab", value => {
     const first = labSettings === undefined;
     labSettings = value;
     if (first) { fillLabSettings(); $("labFields").disabled = false; }
   });
-  listen("labActivities", labEditor.update, labEditor.unavailable);
-  listen("siteContent/labDemo", labEditor.updateDemo);
-  listen("siteContent/blogPosts", blogEditor.update, blogEditor.unavailable);
-  listen("siteContent/notice", value => {
+  if (allowed("lab")) listen("labActivities", labEditor.update, labEditor.unavailable);
+  if (allowed("lab")) listen("siteContent/labDemo", labEditor.updateDemo);
+  if (allowed("blog")) listen("siteContent/blogPosts", blogEditor.update, blogEditor.unavailable);
+  if (allowed("pages")) listen("siteContent/notice", value => {
     const first = notice === undefined;
     notice = value;
     if (first) { fillNotice(); $("noticeFields").disabled = false; }
   });
-  listen("siteContent/pages", value => {
+  if (allowed("pages")) listen("siteContent/pages", value => {
     const first = pages === undefined;
     pages = value;
     if (first) { $("pageFields").disabled = false; void fillPage(); }
   });
-  listen("siteContent/learningContentIndex", value => { contentIndex = value; drawAnalytics(); });
-  listen("communityReports", drawReports, () => { $("moderationReports").textContent = "Reports could not load."; });
-  listen("contentSubmissions", value => { submissionRecords = value || {}; drawSubmissions(); drawAnalytics(); }, () => {
+  listen("siteContent/learningContentIndex", value => { contentIndex = value; drawAnalytics(); drawLibrary(); });
+  if (allowed("community")) listen("communityReports", drawReports, () => { $("moderationReports").textContent = "Reports could not load."; });
+  if (allowed("submissions")) listen("contentSubmissions", value => { submissionRecords = value || {}; drawSubmissions(); drawAnalytics(); }, () => {
     $("submissionList").replaceChildren(text("li", "Project submissions could not load."));
   });
 }
@@ -923,8 +996,8 @@ async function leaveAdmin() {
 }
 $("adminSignOut").onclick = () => { setAdminMenu(false); void leaveAdmin(); };
 
-onAccessChanged(({ status, user: account }) => {
-  if (status !== "admin" || user !== account) {
+onAccessChanged(({ status, user: account, role: accountRole }) => {
+  if (status !== "admin" || user !== account || role !== accountRole) {
     accessCheck++;
     disconnectWorkspace();
   }
@@ -939,7 +1012,7 @@ onAccessChanged(({ status, user: account }) => {
   $("adminSignOut").hidden = !user;
   $("adminLogin").hidden = status !== "guest";
   $("adminRetry").hidden = status !== "error";
-  if (status === "admin") { openWorkspace(status); return; }
+  if (status === "admin") { openWorkspace(accountRole || "admin"); return; }
   const notices = {
     checking: "Checking your Firebase access…",
     guest: "Sign in with an account that has admin access.",

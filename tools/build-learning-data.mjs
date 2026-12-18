@@ -1,0 +1,15 @@
+// Generate the server's private question bank and the identical progress merge logic
+// from the bundled browser curriculum. Run when bundled lessons change.
+import { readFileSync, writeFileSync, copyFileSync } from "node:fs";
+import vm from "node:vm";
+const ctx = vm.createContext({ window: {}, document: { documentElement: { lang: "en" } } });
+for (const file of ["catalog.js", "curriculum.js", "lessons/technology.js", "lessons/soft-skills.js", "lessons/basic-skills.js", "lessons/subjects.js"]) {
+  vm.runInContext(readFileSync(new URL("../assets/js/data/" + file, import.meta.url), "utf8"), ctx);
+}
+const question = step => ({ t: step.t, q: step.q, a: step.a, ...(step.o ? { o: step.o } : {}), ...(step.k ? { k: step.k } : {}) });
+const bank = Object.fromEntries(ctx.window.LESSONS.map(course => [course.key, {
+  title: course.name, lessons: course.L.map(lesson => lesson.s.filter(step => step.t !== "teach").map(question))
+}]));
+writeFileSync(new URL("../functions/course-questions.json", import.meta.url), JSON.stringify(bank, null, 2) + "\n");
+copyFileSync(new URL("../assets/js/core/progress.js", import.meta.url), new URL("../functions/shared-progress.js", import.meta.url));
+console.log("Built server learning data for", Object.keys(bank).length, "courses.");

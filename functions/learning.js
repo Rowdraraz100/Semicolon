@@ -1,0 +1,171 @@
+import { randomUUID, randomInt } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { getDatabase } from "firebase-admin/database";
+import { cleanProgress, mergeCloudProgress } from "./shared-progress.js";
+import { dayIn } from "./dates.js";
+
+const bank = JSON.parse(readFileSync(new URL("./course-questions.json", import.meta.url), "utf8"));
+const db = () => getDatabase();
+const REGION = "us-central1";
+const keyOk = key => typeof key === "string" && /^[a-z0-9-]{1,80}$/.test(key);
+const object = value => value && typeof value === "object" && !Array.isArray(value) ? value : {};
+const number = (n, max) => Math.min(max, Math.max(0, Math.floor(Number(n) || 0)));
+const read = (path) => db().ref(path).get().then(snap => snap.val());
+const list = value => Array.isArray(value) ? value.filter(Boolean) : Object.values(object(value));
+const learner = async request => {
+  const uid = request.auth?.uid;
+  if (!uid || request.auth.token.firebase?.sign_in_provider === "anonymous") throw new HttpsError("unauthenticated", "Sign in first.");
+  const role = await read("users/" + uid + "/role");
+  if (role !== "user") throw new HttpsError("permission-denied", "Learner access required.");
+  return uid;
+};
+
+function courseQuestions(key, records) {
+  const base = Object.hasOwn(bank, key) ? bank[key] : null;
+  const record = records?.[key];
+  if (record?.deleted) return { title: record.name, deleted: true, count: record.count, lessons: [] };
+  if (base) {
+    const lessons = base.lessons.map((original, index) => {
+      const edited = list(record?.edits?.lessons?.[index]?.s).filter(step => step.t !== "teach");
+      return edited.length === original.length && edited.every((step, i) => step.t === original[i].t) ? edited : original;
+    });
+    return { title: record?.name || base.title, lessons, count: lessons.length, revision: record?.revision || 0, archived: record?.archived === true };
+  }
+  if (!record?.curriculum) return null;
+  const lessons = list(record.curriculum).flatMap(module => list(module.lessons).map(lesson => [{
+    t: "mc", q: lesson.question, o: [lesson.answer, lesson.wrongOne, lesson.wrongTwo], a: 0
+  }]));
+  return { title: record.name, lessons, count: lessons.length, revision: record.revision || 0, archived: record.archived === true };
+}
+
+function contentQuestions(item) {
+  const modules = list(item?.nodes).filter(module => module.status !== "unpublished");
+  const lessons = modules.flatMap(module => list(module.lessons).filter(lesson => lesson.status !== "unpublished"));
+  const checks = lessons.flatMap(lesson => [
+    ...(Array.isArray(lesson.quizzes) ? lesson.quizzes : Array.isArray(lesson.quiz) ? lesson.quiz : lesson.quiz ? [lesson.quiz] : []).map((quiz, i) => ({ ...quiz, key: lesson.id + "-quiz-" + i })),
+    ...list(lesson.blocks).filter(block => block.type === "quiz").map(block => ({ ...block, key: lesson.id + "-" + (block.id || "block-quiz") }))
+  ]);
+  return { modules, lessons, checks };
+}
+
+function correct(q, answer) {
+  if (q.t === "mc") return Number.isInteger(answer) && answer === q.a;
+  if (q.t === "ord") return Array.isArray(answer) && answer.every(v => typeof v === "string") &&
+    (Array.isArray(q.a) ? JSON.stringify(answer) === JSON.stringify(q.a) : answer.join("") === q.a);
+  return q.t === "type" && typeof answer === "string" && answer.trim() === q.a;
+}
+
+// Practice history is kept for offline learning, but all new cloud writes pass
+// through bounded server-side normalization. Competitive XP is a separate
+// server-graded ledger, never derived from these self-reported practice totals.
+export const syncLearningProgress = onCall({ region: REGION }, async request => {
+  const uid = await learner(request), incoming = request.data?.progress;
+  if (!incoming || JSON.stringify(incoming).length > 1500000) throw new HttpsError("invalid-argument", "Invalid progress.");
+  const records = await read("siteContent/courses");
+  const p = cleanProgress(incoming);
+  const known = new Set([...Object.keys(bank), ...Object.keys(object(records))]);
+  for (const key of Object.keys(p.done)) {
+    const course = known.has(key) ? courseQuestions(key, records) : null;
+    if (!course) delete p.done[key]; else p.done[key] = number(p.done[key], course.count);
+  }
+  for (const field of ["enrolled", "completed", "bonuses"]) {
+    for (const key of Object.keys(p[field])) {
+      const course = known.has(key) ? courseQuestions(key, records) : null;
+      if (!course || (field !== "enrolled" && (p.done[key] || 0) < course.count)) delete p[field][key];
+    }
+  }
+  p.baseXp = number(p.baseXp, 1000000);
+  for (const day of Object.keys(p.days)) p.days[day] = number(p.days[day], 5000);
+  const result = await db().ref("users/" + uid + "/progress").transaction(cloud => mergeCloudProgress(cleanProgress(p), cloud));
+  return { progress: result.snapshot.val() };
+});
+
+async function award(uid, field, id, amount) {
+  const day = dayIn();
+  const result = await db().ref("users/" + uid + "/verifiedProgress").transaction(old => {
+    const current = old || { xp: 0, days: {}, lessons: {}, exams: {} };
+    const entries = current[field] || {};
+    if (Object.hasOwn(entries, id)) return current;
+    return { ...current, [field]: { ...entries, [id]: { day, xp: amount } },
+      xp: (current.xp || 0) + amount, days: { ...current.days, [day]: (current.days?.[day] || 0) + amount } };
+  });
+  return result.snapshot.val();
+}
+
+export const validateLesson = onCall({ region: REGION }, async request => {
+  const uid = await learner(request);
+  const { key, index, revision, answers } = request.data || {};
+  if (!keyOk(key) || !Number.isInteger(index) || index < 0 || !Array.isArray(answers) || answers.length > 40 || JSON.stringify(answers).length > 16000) throw new HttpsError("invalid-argument", "Invalid lesson answers.");
+  const course = courseQuestions(key, { [key]: await read("siteContent/courses/" + key) });
+  if (!course || course.deleted || course.revision !== revision) throw new HttpsError("failed-precondition", "The lesson changed. Open the current lesson again.");
+  const questions = course.lessons[index];
+  if (!questions?.length || questions.length !== answers.length || !questions.every((q, i) => correct(q, answers[i]))) throw new HttpsError("failed-precondition", "The server could not verify every answer.");
+  const progress = await award(uid, "lessons", key + "~" + index, 20);
+  return { xp: progress.xp };
+});
+
+const shuffle = values => {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) { const j = randomInt(i + 1); [result[i], result[j]] = [result[j], result[i]]; }
+  return result;
+};
+async function examRequirements(uid, kind, key) {
+  const account = await read("users/" + uid);
+  if (kind === "course") {
+    const course = courseQuestions(key, { [key]: await read("siteContent/courses/" + key) });
+    if (!course || course.deleted || !course.count || (account?.progress?.done?.[key] || 0) < course.count) throw new HttpsError("failed-precondition", "Complete the course and sync before the final exam.");
+    return { title: course.title, questions: course.lessons.flat() };
+  }
+  const record = await read("siteContent/learningContents/" + key);
+  let item; try { item = JSON.parse(record?.payload || "null"); } catch {}
+  const { modules, lessons, checks } = contentQuestions(item), p = account?.contentProgress?.[key] || {};
+  const requiredProjects = item?.certificate?.requireProjects === false ? [] : modules.filter(module => module.project && module.project.required !== false);
+  if (item?.status !== "published" || !lessons.length || !lessons.every(lesson => p.lessons?.[lesson.id]?.done) ||
+      !checks.filter(q => q.required !== false).every(q => p.quizzes?.[q.key] === true) ||
+      !requiredProjects.every(module => p.projects?.[module.id]?.completed === true)) throw new HttpsError("failed-precondition", "Complete all required content, quizzes and projects first.");
+  return { title: item.title, questions: checks.map(q => ({ t: "mc", q: q.question || q.text, o: q.options || q.items, a: Number(q.correct) || 0 })) };
+}
+
+export const startAssessment = onCall({ region: REGION }, async request => {
+  const uid = await learner(request), { kind, key } = request.data || {};
+  if (!keyOk(key) || !["course", "content"].includes(kind)) throw new HttpsError("invalid-argument", "Invalid course.");
+  const { title, questions } = await examRequirements(uid, kind, key);
+  const usable = questions.filter(q => typeof q.q === "string" && ["mc", "type", "ord"].includes(q.t) && (q.t !== "mc" || Array.isArray(q.o) && q.o.length > 1 && Number.isInteger(q.a)));
+  if (!usable.length) throw new HttpsError("failed-precondition", "This course needs assessment questions from an instructor.");
+  const attemptId = randomUUID(), expiresAt = Date.now() + 20 * 60 * 1000;
+  const selected = shuffle(usable).slice(0, 12).map(q => {
+    if (q.t !== "mc") return { ...q };
+    const order = shuffle(q.o.map((_, i) => i));
+    return { ...q, o: order.map(i => q.o[i]), a: order.indexOf(q.a) };
+  });
+  const target = db().ref("assessmentSessions/" + uid + "/" + kind + "-" + key);
+  const day = dayIn();
+  const result = await target.transaction(old => {
+    if (old?.day === day && old.attempts >= 5) return undefined;
+    return { attemptId, day, attempts: old?.day === day ? old.attempts + 1 : 1, expiresAt, selected, title, kind, key };
+  });
+  if (!result.committed) throw new HttpsError("resource-exhausted", "Five exam attempts per course per day.");
+  return { attemptId, title, expiresAt, questions: selected.map(q => ({ t: q.t, q: q.q, ...(q.o ? { o: q.o } : {}), ...(q.k ? { k: shuffle(q.k) } : {}) })) };
+});
+
+export const submitAssessment = onCall({ region: REGION }, async request => {
+  const uid = await learner(request), { kind, key, attemptId, answers } = request.data || {};
+  if (!keyOk(key) || !["course", "content"].includes(kind) || typeof attemptId !== "string" || !Array.isArray(answers) || JSON.stringify(answers).length > 24000) throw new HttpsError("invalid-argument", "Invalid assessment.");
+  const target = db().ref("assessmentSessions/" + uid + "/" + kind + "-" + key);
+  const now = Date.now();
+  const result = await target.transaction(old => {
+    if (old?.attemptId !== attemptId) return undefined;
+    if (old.result) return old;
+    if (old.expiresAt < now || old.selected.length !== answers.length) return undefined;
+    const right = old.selected.filter((q, i) => correct(q, answers[i])).length;
+    const score = Math.round(right / old.selected.length * 100);
+    return { ...old, result: { right, total: old.selected.length, score, passed: score >= 70, title: old.title, at: now } };
+  });
+  if (!result.committed || !result.snapshot.val()?.result) throw new HttpsError("failed-precondition", "This assessment expired or is no longer active.");
+  const grade = result.snapshot.val().result;
+  await db().ref("users/" + uid + "/assessmentResults/" + kind + "-" + key).transaction(old => !old || grade.score > old.score ? { ...grade, kind, key } : old);
+  if (grade.passed) await award(uid, "exams", kind + "-" + key, 100);
+  return grade;
+});
+

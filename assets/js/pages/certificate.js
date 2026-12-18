@@ -57,6 +57,8 @@ function render() {
   $("certStage").hidden = downloadButton.hidden = !earned;
   if (issued?.key !== course?.key || issued?.uid !== learner?.uid) issued = null;
   $("certVerify").hidden = !earned || !!issued;
+  $("certExam").hidden = !earned;
+  if (course) $("certExam").href = "assessment.html#course/" + encodeURIComponent(course.key);
   $("certVerifyLink").hidden = !earned || !issued;
   if (!earned) downloadStatus.hidden = true;
   $("certRetry").hidden = true;
@@ -118,7 +120,7 @@ $("certVerify").onclick = async () => {
     render();
   } catch {
     downloadStatus.hidden = false;
-    downloadStatus.textContent = "Could not issue a verified certificate. Sync your completed course and try again.";
+    downloadStatus.textContent = "Pass the final assessment and sync your completed course before requesting verification.";
   } finally { $("certVerify").disabled = false; }
 };
 downloadButton.onclick = () => {

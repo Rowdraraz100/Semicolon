@@ -22,7 +22,7 @@ function shell(inner) {
 
 function invite(db, sdk) {
   shell(`<article class="pf-tile pf-league-join"><div><h3>Race other learners this week</h3>
-    <p>Earn XP from lessons and the Lab to climb the board. It starts fresh every Monday (Bangladesh time).</p>
+    <p>Earn verified XP by completing server-checked lessons and final assessments to climb the board. It starts fresh every Monday (Bangladesh time).</p>
     <p class="pf-league-note">Other signed-in learners will see your first name, an initial and your XP for the week. You can leave any time.</p></div>
     <button type="button" class="btn yellow" id="pfLeagueJoin">Join the league</button></article>`);
   document.getElementById("pfLeagueJoin").onclick = async e => {
@@ -37,7 +37,7 @@ function board(db, sdk, rows) {
   const list = rows.slice(0, SHOW);
   const medal = i => ["🥇", "🥈", "🥉"][i] || String(i + 1);
   const row = (r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="pf-league-rank">${medal(i)}</span><span class="pf-league-name">${esc(r.name)}${r.uid === uid ? " <small>(you)</small>" : ""}</span><b>${r.xp} XP</b></li>`;
-  const empty = `<p class="pf-league-empty">No one has earned XP this week yet. Finish a lesson to get on the board!</p>`;
+  const empty = `<p class="pf-league-empty">No one has earned XP this week yet. Complete a verified lesson or final assessment to get on the board!</p>`;
   const you = mine >= SHOW ? `<ol class="pf-league-list" start="${mine + 1}">${row(rows[mine], mine)}</ol>`
     : mine < 0 ? `<p class="pf-league-note">You’ll appear here after you earn XP this week. It can take a minute to update.</p>` : "";
   shell(`<article class="pf-tile pf-league">${list.length ? `<ol class="pf-league-list">${list.map(row).join("")}</ol>` : empty}${you}

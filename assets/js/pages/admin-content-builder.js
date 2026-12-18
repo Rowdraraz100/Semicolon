@@ -1,3 +1,5 @@
+import { uploadLearningMedia } from "../core/media.js";
+import { canEditLearning } from "../core/site-data.js";
 const $ = id => document.getElementById(id);
 const safeText = value => String(value ?? "").replace(/[&<>\"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
 const uid = prefix => `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
@@ -53,7 +55,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     clearTimeout(timer); timer = setTimeout(() => void save(), 850);
   };
   async function save() {
-    if (!active || !dirty || role() !== "admin") return;
+    if (!active || !dirty || !canEditLearning(role())) return;
     if (saving) return new Promise(resolve => saveWaiters.push(resolve));
     saving = true; const savedGeneration = generation; const snapshot = JSON.stringify(active), savingId = active.id;
     const record = records[savingId], expected = active?.revision || 0; let failed = false;
@@ -254,15 +256,15 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     }
     renderLessonEditor(node, panel);
   }
-  function readSmallFile(file, accept) {
-    if (!file || !file.type.startsWith(accept) || file.size > 2 * 1024 * 1024) return Promise.reject(new Error("Choose a valid file smaller than 2 MB."));
-    return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Could not read this file.")); reader.readAsDataURL(file); });
+  async function readSmallFile(file, accept) {
+    if (!file || !file.type.startsWith(accept)) throw new Error("Choose a valid media file.");
+    return uploadLearningMedia(file);
   }
   function mediaInput(parent, label, key, accept) {
     const row = document.createElement("div"); row.className = "content-media-field";
     const url = document.createElement("input"); url.placeholder = label + " URL (HTTPS)"; url.value = parent[key] || ""; url.oninput = () => { parent[key] = url.value.trim(); setDirty(); };
     const file = document.createElement("input"); file.type = "file"; file.accept = accept; file.setAttribute("aria-label", "Upload " + label); file.onchange = async () => {
-      try { parent[key] = await readSmallFile(file.files?.[0], accept.split("/")[0] + "/"); url.value = parent[key]; setDirty(); }
+      try { parent[key] = await readSmallFile(file.files?.[0], accept === "application/pdf" ? accept : accept.split("/")[0] + "/"); url.value = parent[key]; setDirty(); }
       catch (failure) { alert(failure.message); }
       finally { file.value = ""; }
     };
@@ -345,11 +347,11 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
         const file = document.createElement("input"); file.type = "file"; file.accept = ({ image: "image/*", video: "video/*", audio: "audio/*", pdf: "application/pdf" })[block.type]; file.setAttribute("aria-label", `Upload ${blockLabel[block.type]}`); file.className = "content-media-upload";
         file.onchange = async () => {
           const selectedFile = file.files?.[0]; if (!selectedFile) return;
-          if (role() !== "admin") { alert("Admin access is required to add media."); file.value = ""; return; }
-          if (selectedFile.size > 2 * 1024 * 1024) { alert("Choose a file smaller than 2 MB. Larger media can be added with a hosted HTTPS link."); file.value = ""; return; }
+          if (!canEditLearning(role())) { alert("Admin access is required to add media."); file.value = ""; return; }
+          if (selectedFile.size > 100 * 1024 * 1024) { alert("Choose a file smaller than 100 MB."); file.value = ""; return; }
           const button = card.querySelector(".content-media-upload"); button.disabled = true; button.title = "Uploading…";
           try {
-            block.url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(new Error("Could not read this file.")); reader.readAsDataURL(selectedFile); });
+            block.url = await uploadLearningMedia(selectedFile, progress => { button.title = "Uploading " + progress + "%"; });
             url.value = block.url; block.text ||= selectedFile.name; caption.value = block.text;
             setDirty(); updateMediaPreview(card, block);
           } catch (failure) { alert(`Could not add this file. ${failure.message}`); }
@@ -489,21 +491,18 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
   }
   function wire() {
     $("createLearningContent").onclick = () => { editingMeta = false; createForm.reset(); fillMetaForm(); $("createLearningContentTitle").textContent = "Create New Content"; createForm.querySelector('[type="submit"]').textContent = "Create and build structure"; error(""); createDialog.showModal(); };
-    createForm.elements.summaryVideoFile.onchange = () => {
-      const file = createForm.elements.summaryVideoFile.files?.[0]; if (!file) return;
-      if (!file.type.startsWith("video/")) { error("Choose a valid video file."); createForm.elements.summaryVideoFile.value = ""; return; }
-      if (file.size > 2 * 1024 * 1024) { error("Choose a summary video smaller than 2 MB. Paste a YouTube or hosted video URL for a larger file."); createForm.elements.summaryVideoFile.value = ""; return; }
-      const reader = new FileReader(); reader.onload = () => { createForm.elements.summaryVideo.value = String(reader.result); error(""); }; reader.onerror = () => error("Could not read this video file."); reader.readAsDataURL(file);
-    };
-    createForm.elements.coverFile.onchange = () => {
-      const file = createForm.elements.coverFile.files?.[0]; if (!file) return;
-      if (!file.type.startsWith("image/")) { error("Choose a valid image file."); createForm.elements.coverFile.value = ""; return; }
-      if (file.size > 2 * 1024 * 1024) { error("Choose a cover image smaller than 2 MB. You can paste a hosted image URL for a larger file."); createForm.elements.coverFile.value = ""; return; }
-      const reader = new FileReader(); reader.onload = () => { createForm.elements.cover.value = String(reader.result); error(""); }; reader.onerror = () => error("Could not read this image file."); reader.readAsDataURL(file);
-    };
+    async function uploadMeta(fileInput, field) {
+      const file = fileInput.files?.[0]; if (!file) return;
+      const submit = createForm.querySelector('[type="submit"]'); submit.disabled = true;
+      try { createForm.elements[field].value = await uploadLearningMedia(file, progress => error("Uploading " + progress + "%")); error(""); }
+      catch (failure) { error(failure.message); }
+      finally { fileInput.value = ""; submit.disabled = false; }
+    }
+    createForm.elements.summaryVideoFile.onchange = event => uploadMeta(event.target, "summaryVideo");
+    createForm.elements.coverFile.onchange = event => uploadMeta(event.target, "cover");
     $("closeCreateLearningContent").onclick = () => createDialog.close();
     createForm.onsubmit = async event => {
-      event.preventDefault(); if (role() !== "admin") return;
+      event.preventDefault(); if (!canEditLearning(role())) return;
       const fields = Object.fromEntries(["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"].map(key => [key, String(createForm.elements[key].value || "").trim()]));
       const certificate = { title: String(createForm.elements.certificateTitle.value || "Certificate of completion").trim(), signature: String(createForm.elements.certificateSignature.value || "Semicolon Learning Team").trim(), accent: String(createForm.elements.certificateAccent.value || "#d8b458"), requireProjects: createForm.elements.certificateRequireProjects.checked };
       if (fields.cover && !/^https:\/\//i.test(fields.cover) && !/^data:image\//i.test(fields.cover)) { error("Paste an HTTPS image URL or upload an image file."); return; }
@@ -560,6 +559,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       stop = onValue(ref(db, indexRoot), snapshot => { records = snapshot.val() || {}; drawList(); if (active && records[active.id] && !dirty && records[active.id].contentRevision > (active.revision || 0)) void openContent(active.id, records[active.id]); });
     },
     stop() { if (stop) { stop(); stop = null; } if (dirty) { clearTimeout(timer); timer = setTimeout(() => void save(), 0); } else clearTimeout(timer); },
-    flush() { return dirty ? save() : Promise.resolve(true); }
+    flush() { return dirty ? save() : Promise.resolve(true); },
+    async open(id) { if (records[id]) await openContent(id, records[id]); }
   };
 }

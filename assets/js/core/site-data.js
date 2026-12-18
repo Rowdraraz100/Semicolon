@@ -1,5 +1,6 @@
 // Shared Firebase reads for the public catalog, page settings and admin access.
-export const canManageSite = role => role === "admin";
+export const canManageSite = role => ["admin", "instructor", "editor", "moderator"].includes(role);
+export const canEditLearning = role => ["admin", "instructor", "editor"].includes(role);
 export const rolePath = uid => `users/${uid}/role`;
 
 let connection;
