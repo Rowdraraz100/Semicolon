@@ -137,6 +137,7 @@
         ".read": "$certificate.matches(/^SC-[A-F0-9]{24}$/)"
       }
     },
+    "communityReports": { ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'" },
     "community": {
       ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'user' || auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
       "posts": { ".indexOn": ["createdAt"] },

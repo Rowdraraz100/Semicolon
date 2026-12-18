@@ -278,3 +278,7 @@
   .admin-controls { gap: 6px; }
   .admin-controls .lang-toggle { padding-inline: 8px; }
 }
+
+#analyticsMetrics { margin-block: 16px 24px; }
+#analyticsCourses progress { width: min(120px, 24%); accent-color: #9b74ec; }
+#moderationReports .admin-status { white-space: pre-wrap; overflow-wrap: anywhere; }

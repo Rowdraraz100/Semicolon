@@ -161,7 +161,10 @@ export const issueCertificate = onCall({ region: REGION }, async request => {
   const id = receiptId(uid, kind, key);
   const receipt = db.ref("certificates/" + id);
   const existing = (await receipt.get()).val();
-  if (existing) return { id, ...existing };
+  if (existing) {
+    await db.ref("users/" + uid + "/issuedCertificates/" + kind + "-" + key).set({ id, ...existing });
+    return { id, ...existing };
+  }
   let title, count, completed;
   if (kind === "course") {
     const record = (await db.ref("siteContent/courses/" + key).get()).val();
@@ -190,7 +193,9 @@ export const issueCertificate = onCall({ region: REGION }, async request => {
   }
   const name = text(account.about?.name || account.profile?.name || request.auth.token.name || "Semicolon Learner", 100).trim() || "Semicolon Learner";
   const result = await receipt.transaction(value => value || { name, title: text(title, 160), kind, count, completed: /^\d{4}-\d{2}-\d{2}$/.test(completed) ? completed : dayIn(), issuedAt: Date.now() });
-  return { id, ...result.snapshot.val() };
+  const verified = { id, ...result.snapshot.val() };
+  await db.ref("users/" + uid + "/issuedCertificates/" + kind + "-" + key).set(verified);
+  return verified;
 });
 
 const communityAlias = uid => "Learner " + createHash("sha256").update(uid).digest("hex").slice(0, 6).toUpperCase();
@@ -216,6 +221,7 @@ export const communityAction = onCall({ region: REGION, maxInstances: 10 }, asyn
       updates["communityOwners/replies/" + postId] = null;
     }
     updates[reply ? "communityOwners/replies/" + postId + "/" + replyId : "communityOwners/posts/" + postId] = null;
+    updates[reply ? "communityReports/" + postId + "/" + replyId : "communityReports/" + postId] = null;
     await db.ref().update(updates);
     return { ok: true };
   }

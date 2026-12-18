@@ -44,12 +44,14 @@
   </section>
   <div class="admin-layout" id="adminWorkspace" hidden>
     <nav class="admin-nav" id="adminNavigation" aria-label="Admin sections">
+      <a href="#analytics"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#star"></use></svg>Analytics</a>
       <a href="#courses"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Courses</a>
       <a href="#content-builder"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Content Builder</a>
       <a href="#lab"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#flask"></use></svg>Lab</a>
       <a href="#blog"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Blog</a>
       <a href="#pages"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Site content</a>
       <a href="#submissions"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Submissions</a>
+      <a href="#community"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#talk"></use></svg>Community</a>
       <a href="#users"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#user"></use></svg>Users</a>
     </nav>
     <div class="admin-main">
@@ -57,6 +59,15 @@
         <div><h1>Admin Dashboard</h1><div class="admin-identity"><p id="adminIdentity"></p><span class="admin-badge" id="adminRole"></span></div></div>
       </header>
       <p class="admin-message" id="adminMessage" role="status" hidden></p>
+      <section id="analytics" class="admin-card" aria-labelledby="analyticsHeading" hidden>
+        <header class="admin-section-head"><div><h2 id="analyticsHeading">Learning analytics</h2><p>Live aggregate learning and course activity</p></div></header>
+        <div id="analyticsMetrics" class="admin-progress-grid"><p>Loading analytics…</p></div>
+        <h3>Course activity</h3><ul id="analyticsCourses" class="admin-list"></ul>
+      </section>
+      <section id="community" class="admin-card" aria-labelledby="moderationHeading" hidden>
+        <header class="admin-section-head"><div><h2 id="moderationHeading">Community moderation</h2><p>Review learner reports and remove inappropriate discussions.</p></div></header>
+        <ul id="moderationReports" class="admin-list"><li>Loading reports…</li></ul>
+      </section>
       <section id="courses" class="admin-card" aria-labelledby="coursesHeading">
         <header class="admin-section-head"><div><h2 id="coursesHeading">Courses</h2><p id="courseCount">Loading courses…</p></div><button class="btn yellow" type="button" id="addCourse" disabled>+ Add course</button></header>
         <div class="admin-filters">

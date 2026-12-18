@@ -1,12 +1,14 @@
 import { listContentProgress } from "../core/content-progress.js";
 import { readProgress, localDay, lessonsDone, courseLessonCount, dueReviews } from "../core/progress.js";
 import { dailyGoal, readAbout } from "../core/about.js";
-import { readSiteData, withSiteFallback } from "../core/site-data.js";
+import { siteDatabase, readSiteData, withSiteFallback } from "../core/site-data.js";
+import { onAccessChanged } from "../core/access.js";
 import { listCourses, readCourses, escapeMarkup as esc } from "../data/site-courses.js";
 
 const host = document.getElementById("learningDashboard");
 const worlds = CATALOG.filter(world => world.id !== "book-club");
-let courses = listCourses(), content = {};
+let courses = listCourses(), content = {}, issued = {};
+let stopIssued, accountUID;
 let selectedWorld = "";
 const meter = (n, total) => '<progress class="upgrade-meter" value="' + Math.min(n, total) + '" max="' + Math.max(total, 1) + '"></progress>';
 const day = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return localDay(date); };
@@ -50,9 +52,22 @@ function draw() {
     '<article class="upgrade-card"><h3>📚 Books & custom courses</h3>' + (custom.length ? '<ul class="upgrade-list">' +
     custom.map(({ id, meta, done }) => '<li><a href="content-viewer.html#' + encodeURIComponent(id) + '">' + esc(meta.title) + '</a><small> · ' + Math.min(done, meta.lessonCount) + '/' + meta.lessonCount + ' lessons</small>' + meter(done, meta.lessonCount) + '</li>').join("") +
     '</ul>' : '<p>Your started books and custom courses will appear here.</p>') + '<a class="btn ghost" href="programs.html#book-club">Explore the Book Club</a></article>' +
+    '<article class="upgrade-card"><h3>🎓 Verified certificates</h3>' + (Object.values(issued).length ? '<ul class="upgrade-list">' + Object.values(issued).map(record => '<li><a href="verify-certificate.html#' + encodeURIComponent(record.id) + '">' + esc(record.title) + '</a><small> · ' + esc(record.completed) + '</small></li>').join('') + '</ul>' : '<p>Verified completion certificates will appear here when you issue them.</p>') + '<a href="verify-certificate.html">Verify a certificate</a></article>' +
     '<article class="upgrade-card"><h3>🧠 Review centre</h3>' + (reviews.length ? '<ul class="upgrade-list">' + reviews.map(({ course, count }) => '<li><a href="' + esc(course.link) + '">' + esc(course.name) + '</a><small> · ' + count + ' due</small></li>').join("") + '</ul>' : '<p>No questions due for review. Keep learning to build your memory.</p>') + '<h3>Learning tools</h3>' + links + '</article></div>';
   host.querySelector("#roadmapWorld").onchange = event => { selectedWorld = event.target.value; draw(); host.querySelector("#roadmapWorld").focus(); };
 }
 draw();
 Promise.all([withSiteFallback(readCourses(), null), withSiteFallback(readSiteData("learningContentIndex"), {})]).then(([records, index]) => { courses = listCourses(records); content = index || {}; draw(); });
 for (const event of ["semicolon:synced", "semicolon:content-progress", "semicolon:about", "storage"]) window.addEventListener(event, draw);
+
+onAccessChanged(async ({ status, user }) => {
+  stopIssued?.(); stopIssued = null; issued = {};
+  accountUID = status === "user" ? user.uid : null; draw();
+  if (!accountUID) return;
+  const uid = accountUID;
+  try {
+    const sdk = await siteDatabase();
+    if (uid !== accountUID) return;
+    stopIssued = sdk.onValue(sdk.ref(sdk.db, "users/" + uid + "/issuedCertificates"), snap => { issued = snap.val() || {}; draw(); }, () => {});
+  } catch {}
+});

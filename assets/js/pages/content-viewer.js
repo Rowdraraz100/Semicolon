@@ -173,14 +173,22 @@ function draw(item) {
   updateCompletion();
 }
 
-function printCertificate(item) {
+async function printCertificate(item) {
   if (!learnerProgress.certificateId) { learnerProgress.certificateId = makeCertificateId(); writeLearnerProgress(); }
   const popup = window.open("", "semicolon-content-certificate", "width=1000,height=740");
   if (!popup) { alert("Allow the certificate window to open, then try again."); return; }
   let name = "Semicolon Learner";
   try { const about = JSON.parse(localStorage.getItem("semicolon-about")); const user = JSON.parse(localStorage.getItem("semicolon-user")); name = about?.name || user?.name || name; } catch {}
+  let receipt = null;
+  if (/^SC-[A-F0-9]{24}$/.test(learnerProgress.certificateId)) {
+    try {
+      const sdk = await siteDatabase();
+      receipt = (await sdk.get(sdk.ref(sdk.db, "certificates/" + learnerProgress.certificateId))).val();
+      if (receipt) name = receipt.name;
+    } catch {}
+  }
   const certificate = item.certificate || {}, accent = /^#[0-9a-f]{6}$/i.test(certificate.accent || "") ? certificate.accent : "#d8b458";
-  const date = new Date().toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" });
+  const date = new Date(receipt ? receipt.completed + "T12:00:00" : Date.now()).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" });
   popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Certificate · ${escapeHTML(item.title)}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ee;font-family:Georgia,serif;color:#282322}.paper{width:min(900px,90vw);min-height:570px;padding:65px;box-sizing:border-box;text-align:center;background:#fffdf8;border:12px double ${accent};outline:1px solid #282322;outline-offset:-24px;display:flex;flex-direction:column;justify-content:center}.brand{font:800 18px Nunito,sans-serif;letter-spacing:.15em;text-transform:uppercase}.kicker{margin:44px 0 8px;color:${accent};letter-spacing:.16em;text-transform:uppercase}.name{font-size:42px;font-style:italic;border-bottom:1px solid ${accent};padding-bottom:8px;margin:12px}.course{font-size:30px;font-weight:700;max-width:700px;margin:18px auto}.id{margin-top:22px;color:#625d54;font:14px Nunito,sans-serif}.foot{margin-top:26px;color:#625d54}@media print{body{background:white}.paper{width:100vw;height:100vh;border-color:${accent}}}</style></head><body><main class="paper"><div class="brand">Semicolon</div><p class="kicker">${escapeHTML(certificate.title || "Certificate of completion")}</p><p>This certifies that</p><div class="name">${escapeHTML(name)}</div><p>has completed</p><div class="course">${escapeHTML(item.title)}</div><p>including its lessons and required module projects.</p><div class="id">Certificate ID: ${escapeHTML(learnerProgress.certificateId)}</div><div class="foot">${escapeHTML(date)} · ${escapeHTML(certificate.signature || "Semicolon Learning Team")}</div></main><script>window.onload=()=>setTimeout(()=>window.print(),350)</script></body></html>`);
   popup.document.close();
 }

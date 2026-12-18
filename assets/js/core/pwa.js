@@ -1,5 +1,5 @@
 // Offline page + "new version" notice, loaded on every page.
-//  1. Registers sw.js, which shows offline.html when a page can't load without a network.
+//  1. Registers sw.js, which saves the learning shell for offline study.
 //  2. Notices when Semicolon is re-deployed while this tab is open and offers a one-click update.
 //     No version number to bump: it compares the server's ETag (or Last-Modified + size) of the files
 //     this page actually loaded with the copy the page started with. HEAD requests only, a few times an hour.

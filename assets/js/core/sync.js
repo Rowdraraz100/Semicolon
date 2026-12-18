@@ -7,6 +7,13 @@ import { loadAbout, writeAboutLocal } from "./about.js";
 
 const db = getDatabase(app);
 let user = null, status = "local", revision = 0, timer, queuedProgress;
+const backupKey = uid => "semicolon-progress-account-" + uid;
+function backup(uid, progress) {
+  try { localStorage.setItem(backupKey(uid), JSON.stringify(progress)); } catch {}
+}
+function restore(uid) {
+  try { return JSON.parse(localStorage.getItem(backupKey(uid))); } catch { return null; }
+}
 
 function announce(next, reason = "") {
   status = next;
@@ -22,12 +29,15 @@ function explain(err) {
 async function sync(account, saveProfile = false) {
   const request = ++revision;
   const progress = mergeProgress(readProgress(), queuedProgress);
+  backup(account.uid, progress);
+  if (!navigator.onLine) { announce("error", "offline"); return; }
   const path = `users/${account.uid}`;
   announce("syncing");
   try {
     const result = await runTransaction(ref(db, `${path}/progress`), cloud => mergeCloudProgress(progress, cloud), { applyLocally: false });
     if (user !== account) return;
-    writeProgress(mergeProgress(readProgress(), result.snapshot.val()));
+    const merged = writeProgress(mergeProgress(readProgress(), result.snapshot.val()));
+    backup(account.uid, merged);
     if (saveProfile) {
       await runTransaction(ref(db, `${path}/profile`), profile => ({
         ...(profile?.managed === true ? profile : {
@@ -53,12 +63,14 @@ onAccessChanged(({ status: accessStatus, user: account }) => {
   if (accessStatus === "checking" || accessStatus === "error") return;
   const owner = localStorage.getItem(OWNER_KEY);
   if (owner && (owner !== account?.uid || accessStatus === "disabled")) {
+    backup(owner, readProgress());
     localStorage.removeItem(PROGRESS_KEY);
     localStorage.removeItem(OWNER_KEY);
     writeAboutLocal(null);
   }
   if (user) {
     localStorage.setItem(OWNER_KEY, account.uid);
+    writeProgress(mergeProgress(readProgress(), restore(account.uid)));
     void sync(account, true);
     // Refresh this account's "about you" details (name, daily goal…) on this device.
     loadAbout(account.uid).catch(err => console.warn("Semicolon: couldn’t load account details", err));
@@ -73,10 +85,11 @@ window.addEventListener("semicolon:progress", e => {
   if (!user) return;
   // Capture this tab's write before another tab can change the shared local cache.
   queuedProgress = mergeProgress(queuedProgress, e.detail || readProgress());
+  backup(user.uid, queuedProgress);
   clearTimeout(timer);
   timer = setTimeout(() => { if (user) void sync(user); }, 400);
 });
 
 const retry = () => { if (user && status === "error") void sync(user, true); };
 window.addEventListener("semicolon:retry-sync", retry);
-window.addEventListener("online", retry);
+window.addEventListener("online", () => { if (user) void sync(user, true); });

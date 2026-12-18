@@ -11,6 +11,8 @@ import { LAB_COPY, LAB_MODES, labModeEnabled } from "../data/lab-modes.js";
 import { initLabEditor } from "./admin-lab.js";
 import { articleEditor } from "./article-editor.js";
 import { initBlogEditor } from "./admin-blog.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-functions.js";
+import { app } from "../core/firebase.js";
 import { initContentBuilder } from "./admin-content-builder.js";
 
 const $ = id => document.getElementById(id);
@@ -25,7 +27,8 @@ const userForm = $("userForm"), userDialog = $("userDialog"), deleteUserDialog =
 let user, role, subscriptions = [], accessCheck = 0;
 let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
 let labSettings, labRevision;
-let userRecords, userEmails, editingUser, deletingUser, submissionRecords;
+let userRecords, userEmails, editingUser, deletingUser, submissionRecords, contentIndex;
+const communityModerate = httpsCallable(getFunctions(app, "us-central1"), "communityAction");
 const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, update, role: () => role });
 const articleReaders = new WeakMap();
 let projectReader;
@@ -94,8 +97,71 @@ document.addEventListener("keydown", event => {
 });
 mobileAdmin.addEventListener("change", () => { setAdminMenu(false); positionSignOut(); });
 
+function drawAnalytics() {
+  if (userRecords === undefined) return;
+  const learners = Object.values(userRecords || {}).filter(record => record.role === "user");
+  const progress = learners.map(record => cleanProgress(record.progress));
+  const sevenDays = new Date(); sevenDays.setDate(sevenDays.getDate() - 6);
+  const recent = localDay(sevenDays);
+  const allSubmissions = Object.values(submissionRecords || {}).flatMap(users => Object.values(users || {}).flatMap(projects => Object.values(projects || {})));
+  const customDone = learners.reduce((sum, record) => sum + Object.values(record.contentProgress || {}).reduce((count, item) => count + Object.values(item.lessons || {}).filter(lesson => lesson.done).length, 0), 0);
+  const metrics = [
+    ["Active learners (7 days)", progress.filter(p => p.last >= recent).length],
+    ["Lessons completed", progress.reduce((n, p) => n + Object.values(p.done).reduce((sum, c) => sum + c, 0), 0) + customDone],
+    ["Courses completed", progress.reduce((n, p) => n + Object.keys(p.completed).length, 0)],
+    ["Lab challenges solved", progress.reduce((n, p) => n + Object.keys(p.lab).length, 0)],
+    ["Projects awaiting review", allSubmissions.filter(item => item.status === "submitted").length],
+    ["Total learning XP", progress.reduce((n, p) => n + p.xp, 0)]
+  ];
+  $("analyticsMetrics").replaceChildren(...metrics.map(([label, value]) => {
+    const card = document.createElement("div"); card.className = "admin-summary";
+    card.append(text("span", label), text("strong", value.toLocaleString())); return card;
+  }));
+  const rows = listCourses(records).filter(course => !course.archived).map(course => {
+    const started = progress.filter(p => p.enrolled[course.key] || p.done[course.key]).length;
+    const completed = progress.filter(p => (p.done[course.key] || 0) >= course.count).length;
+    return { title: course.name, started, completed };
+  });
+  for (const [id, record] of Object.entries(contentIndex || {})) {
+    let meta; try { meta = JSON.parse(record.meta); } catch { continue; }
+    if (meta.status !== "published") continue;
+    const states = learners.map(record => record.contentProgress?.[id]).filter(Boolean);
+    rows.push({ title: meta.title, started: states.length, completed: states.filter(state => meta.lessonCount > 0 && Object.values(state.lessons || {}).filter(lesson => lesson.done).length >= meta.lessonCount).length });
+  }
+  rows.sort((a, b) => b.started - a.started);
+  $("analyticsCourses").replaceChildren(...rows.map(row => {
+    const li = document.createElement("li"), details = document.createElement("div");
+    details.append(text("strong", row.title), text("small", row.started + " started · " + row.completed + " completed", "admin-status"));
+    const meter = document.createElement("progress"); meter.max = Math.max(1, row.started); meter.value = row.completed; meter.setAttribute("aria-label", "Completion rate");
+    li.append(details, meter, text("b", row.started ? Math.round(row.completed / row.started * 100) + "%" : "—")); return li;
+  }));
+}
+
+async function drawReports(records) {
+  const host = $("moderationReports");
+  host.replaceChildren();
+  for (const [postId, targets] of Object.entries(records || {})) {
+    for (const [target, reports] of Object.entries(targets || {})) {
+      const replyId = target === "post" ? "" : target;
+      const li = document.createElement("li"); const details = document.createElement("div");
+      details.append(text("strong", (replyId ? "Reply" : "Discussion") + " · " + Object.keys(reports || {}).length + " reports"));
+      const body = text("small", "Loading message…", "admin-status"); details.append(body);
+      const path = replyId ? "community/replies/" + postId + "/" + replyId : "community/posts/" + postId;
+      get(ref(db, path)).then(snapshot => { body.textContent = snapshot.val()?.body || "Message already removed."; }).catch(() => { body.textContent = "Message could not load."; });
+      const remove = button("Remove message", async () => {
+        if (!confirm("Remove this reported message?")) return;
+        remove.disabled = true;
+        try { await communityModerate({ action: "remove", postId, replyId }); }
+        catch (error) { message(errorText(error)); remove.disabled = false; }
+      });
+      li.append(details, remove); host.append(li);
+    }
+  }
+  if (!host.children.length) host.append(text("li", "No community reports."));
+}
+
 function showPanel() {
-  const panels = ["courses", "content-builder", "lab", "blog", "pages", "submissions", "users"];
+  const panels = ["analytics", "courses", "content-builder", "lab", "blog", "pages", "submissions", "community", "users"];
   const hash = location.hash.slice(1);
   const active = panels.includes(hash) ? hash : "courses";
   for (const id of panels) {
@@ -813,9 +879,9 @@ function openWorkspace(access) {
   listen(coursePath, value => {
     records = value;
     $("addCourse").disabled = false;
-    drawCourses();
+    drawCourses(); drawAnalytics();
   }, () => { $("courseCount").textContent = "Course data couldn’t load."; });
-  listen("users", value => { userRecords = value; drawUsers(); }, () => {
+  listen("users", value => { userRecords = value; drawUsers(); drawAnalytics(); }, () => {
     $("userList").replaceChildren(text("li", "User accounts couldn’t load."));
   });
   listen("accountDirectory/emails", value => { userEmails = value; drawUsers(); });
@@ -837,7 +903,9 @@ function openWorkspace(access) {
     pages = value;
     if (first) { $("pageFields").disabled = false; void fillPage(); }
   });
-  listen("contentSubmissions", value => { submissionRecords = value || {}; drawSubmissions(); }, () => {
+  listen("siteContent/learningContentIndex", value => { contentIndex = value; drawAnalytics(); });
+  listen("communityReports", drawReports, () => { $("moderationReports").textContent = "Reports could not load."; });
+  listen("contentSubmissions", value => { submissionRecords = value || {}; drawSubmissions(); drawAnalytics(); }, () => {
     $("submissionList").replaceChildren(text("li", "Project submissions could not load."));
   });
 }

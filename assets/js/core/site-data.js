@@ -26,8 +26,18 @@ export async function watchRole(uid, onRole, onError = () => {}) {
 }
 
 export async function readSiteData(path) {
-  const { db, get, ref } = await siteDatabase();
-  return (await get(ref(db, "siteContent/" + path))).val();
+  const key = "semicolon-public-content-" + path;
+  const cached = () => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  if (!navigator.onLine) return cached();
+  try {
+    const { db, get, ref } = await siteDatabase();
+    const value = (await get(ref(db, "siteContent/" + path))).val();
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    return value;
+  } catch (error) {
+    if (!navigator.onLine) return cached();
+    throw error;
+  }
 }
 
 export async function registerAccountEmail(user) {

@@ -1,48 +1,157 @@
-// Semicolon service worker: one job, show offline.html when a page can't load because there is no network.
-// Pages always come from the network first, so learners never get a stale copy of the site, and nothing
-// except the offline page is cached. Scripts, styles, Firebase and the Lab sandbox are left alone.
-const CACHE = "semicolon-offline-v1";
-const OFFLINE_URL = new URL("offline.html", self.location).href;
-const SANDBOX = new URL("assets/sandbox/", self.location).href;
-const REFRESH_EVERY = 6 * 60 * 60 * 1000; // re-download offline.html at most every 6 hours
-let lastRefresh = 0;
-
-async function cacheOfflinePage() {
-  const res = await fetch(OFFLINE_URL, { cache: "no-cache" });
-  if (!res.ok) throw new Error(`offline.html: HTTP ${res.status}`);
-  await (await caches.open(CACHE)).put(OFFLINE_URL, res);
-  lastRefresh = Date.now();
-}
+// Public learning shell and lesson assets. Never cache authenticated API or database responses.
+const CACHE = "semicolon-learning-v2";
+const urls = [
+  "index.html",
+  "programs.html",
+  "learn.html",
+  "lab.html",
+  "profile.html",
+  "studio.html",
+  "content-viewer.html",
+  "certificate.html",
+  "offline.html",
+  "verify-certificate.html",
+  "manifest.webmanifest",
+  "assets/css/account.css",
+  "assets/css/admin.css",
+  "assets/css/article.css",
+  "assets/css/brand.css",
+  "assets/css/certificate.css",
+  "assets/css/home.css",
+  "assets/css/lab-demo.css",
+  "assets/css/lab.css",
+  "assets/css/learn.css",
+  "assets/css/learning-upgrades.css",
+  "assets/css/main.css",
+  "assets/css/mobile-nav.css",
+  "assets/css/pages.css",
+  "assets/css/preloader.css",
+  "assets/css/profile.css",
+  "assets/css/site-content.css",
+  "assets/images/app/icon-192.png",
+  "assets/images/app/icon-512.png",
+  "assets/images/app/icon-maskable-192.png",
+  "assets/images/app/icon-maskable-512.png",
+  "assets/images/favicon.svg",
+  "assets/images/lesson-icons.svg",
+  "assets/images/semicolon-mark.svg",
+  "assets/js/core/about.js",
+  "assets/js/core/access.js",
+  "assets/js/core/article.js",
+  "assets/js/core/auth.js",
+  "assets/js/core/certificates.js",
+  "assets/js/core/code-editor.js",
+  "assets/js/core/content-progress.js",
+  "assets/js/core/firebase.js",
+  "assets/js/core/footer.js",
+  "assets/js/core/guard.js",
+  "assets/js/core/hearts.js",
+  "assets/js/core/i18n.js",
+  "assets/js/core/progress.js",
+  "assets/js/core/pwa.js",
+  "assets/js/core/sandbox.js",
+  "assets/js/core/session.js",
+  "assets/js/core/site-copy.js",
+  "assets/js/core/site-data.js",
+  "assets/js/core/site.js",
+  "assets/js/core/sync.js",
+  "assets/js/core/tutor.js",
+  "assets/js/data/catalog.js",
+  "assets/js/data/curriculum.js",
+  "assets/js/data/i18n-bn-pages.js",
+  "assets/js/data/i18n-bn.js",
+  "assets/js/data/lab-modes.js",
+  "assets/js/data/lab/bug-cases.js",
+  "assets/js/data/lab/content.js",
+  "assets/js/data/lab/demo.js",
+  "assets/js/data/lab/mysteries.js",
+  "assets/js/data/lab/reverse.js",
+  "assets/js/data/lab/spots.js",
+  "assets/js/data/lessons/basic-skills.js",
+  "assets/js/data/lessons/bn/python-beginner.js",
+  "assets/js/data/lessons/soft-skills.js",
+  "assets/js/data/lessons/subjects.js",
+  "assets/js/data/lessons/technology.js",
+  "assets/js/data/module-intros.js",
+  "assets/js/data/site-blog.js",
+  "assets/js/data/site-courses.js",
+  "assets/js/data/site-pages.js",
+  "assets/js/pages/adventure.js",
+  "assets/js/pages/article-editor.js",
+  "assets/js/pages/blog.js",
+  "assets/js/pages/certificate-pdf.js",
+  "assets/js/pages/certificate.js",
+  "assets/js/pages/content-viewer.js",
+  "assets/js/pages/founder-story.js",
+  "assets/js/pages/home.js",
+  "assets/js/pages/how-it-works.js",
+  "assets/js/pages/lab.js",
+  "assets/js/pages/lab/bug-hunter.js",
+  "assets/js/pages/lab/content.js",
+  "assets/js/pages/lab/daily.js",
+  "assets/js/pages/lab/demo.js",
+  "assets/js/pages/lab/reverse.js",
+  "assets/js/pages/lab/sprint.js",
+  "assets/js/pages/lab/state.js",
+  "assets/js/pages/lab/ui.js",
+  "assets/js/pages/leaderboard.js",
+  "assets/js/pages/learn.js",
+  "assets/js/pages/learning-dashboard.js",
+  "assets/js/pages/login.js",
+  "assets/js/pages/profile.js",
+  "assets/js/pages/programs.js",
+  "assets/js/pages/sound.js",
+  "assets/js/pages/studio.js",
+  "assets/js/pages/verify-certificate.js",
+  "assets/sandbox/runner.html",
+  "assets/sandbox/runner.js"
+];
+const absolute = path => new URL(path, self.location).href;
+const staticURLs = new Set(urls.map(absolute));
+const firebaseModules = ["firebase-app.js", "firebase-auth.js", "firebase-database.js", "firebase-analytics.js", "firebase-functions.js"].map(file => "https://www.gstatic.com/firebasejs/13.5.0/" + file);
+const offlinePage = absolute("offline.html");
 
 self.addEventListener("install", event => {
-  event.waitUntil(cacheOfflinePage().then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Bundled courses work without the network after the first successful install.
+    await cache.addAll(urls);
+    await Promise.allSettled(firebaseModules.map(url => cache.add(url)));
+    await self.skipWaiting();
+  })());
 });
-
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
-    await Promise.all(names.filter(n => n.startsWith("semicolon-") && n !== CACHE).map(n => caches.delete(n)));
-    if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
+    await Promise.all((await caches.keys()).filter(name => name.startsWith("semicolon-") && name !== CACHE).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
-
 self.addEventListener("fetch", event => {
-  const req = event.request;
-  if (req.mode !== "navigate" || req.method !== "GET") return;
-  if (new URL(req.url).origin !== self.location.origin || req.url.startsWith(SANDBOX)) return;
-
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url), sameOrigin = url.origin === self.location.origin;
+  const canonical = url.origin + url.pathname;
+  const page = request.mode === "navigate" && sameOrigin;
+  const listed = staticURLs.has(canonical);
+  const localAsset = sameOrigin && /^.*\/assets\/(?:css|js|images|sandbox)\//.test(url.pathname);
+  const publicCDN = (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/")) ||
+    url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com" ||
+    (url.hostname === "cdn.jsdelivr.net" && /\/(?:pyodide|jspdf)@/.test(url.pathname));
+  if (!page && !listed && !localAsset && !publicCDN) return;
   event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const key = page && canonical === new URL("./", self.location).href ? absolute("index.html") : listed ? canonical : request;
     try {
-      const res = (await event.preloadResponse) || (await fetch(req));
-      // Online: keep the saved offline page fresh after a deploy (in the background, rate-limited).
-      if (Date.now() - lastRefresh > REFRESH_EVERY) event.waitUntil(cacheOfflinePage().catch(() => {}));
-      return res;
+      const response = await fetch(request);
+      if ((listed || localAsset || publicCDN) && (response.ok || response.type === "opaque")) {
+        try { await cache.put(key, response.clone()); } catch {}
+      }
+      return response;
     } catch {
-      // Only a network failure gets here. A 404 or 500 from the server is passed through above.
-      const page = await caches.match(OFFLINE_URL);
-      return page || new Response("<!DOCTYPE html><meta charset=utf-8><title>Offline</title><p>You're offline. Reconnect and reload the page.</p>",
-        { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      if (page) return (await cache.match(offlinePage)) || new Response("Offline. Reconnect to open this page.", { status: 503 });
+      return Response.error();
     }
   })());
 });

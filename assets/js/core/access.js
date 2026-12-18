@@ -9,7 +9,12 @@ export const currentPage = () => (location.pathname.split("/").pop() || "index.h
 
 const observers = new Set();
 let access = { status: "checking", user: null };
-let stopRoleWatch, revision = 0;
+let stopRoleWatch, revision = 0, offlineAccess = false;
+const OFFLINE_LEARNER = "semicolon-offline-learner";
+function knownLearner(user) {
+  try { return localStorage.getItem(OFFLINE_LEARNER) === user.uid && localStorage.getItem("coding-py-uid") === user.uid; }
+  catch { return false; }
+}
 let timer = setTimeout(() => publish("error", null), 10000);
 
 export function currentAccess() { return access; }
@@ -25,13 +30,20 @@ function publish(status, user) {
   for (const observer of observers) observer(access);
 }
 
-onAuthStateChanged(auth, async user => {
+async function checkUser(user) {
   const request = ++revision;
   clearTimeout(timer);
   stopRoleWatch?.();
   stopRoleWatch = null;
+  offlineAccess = false;
   if (!user || user.isAnonymous) {
+    try { localStorage.removeItem(OFFLINE_LEARNER); } catch {}
     publish("guest", null);
+    return;
+  }
+  if (!navigator.onLine && knownLearner(user)) {
+    offlineAccess = true;
+    publish("user", user);
     return;
   }
   publish("checking", user);
@@ -45,7 +57,12 @@ onAuthStateChanged(auth, async user => {
     let savedEmail = false;
     const stop = await watchRole(user.uid, role => {
       if (request !== revision) return;
-      if (role === "deleted") { checked("disabled"); return; }
+      if (role === "deleted") { localStorage.removeItem(OFFLINE_LEARNER); checked("disabled"); return; }
+      if (role !== "user" && !canManageSite(role)) return;
+      try {
+        if (role === "user") localStorage.setItem(OFFLINE_LEARNER, user.uid);
+        else localStorage.removeItem(OFFLINE_LEARNER);
+      } catch {}
       if (!savedEmail) {
         savedEmail = true;
         void registerAccountEmail(user).catch(() => { /* Email lookup setup does not block sign-in. */ });
@@ -57,4 +74,6 @@ onAuthStateChanged(auth, async user => {
   } catch {
     checked("error");
   }
-});
+}
+onAuthStateChanged(auth, checkUser);
+window.addEventListener("online", () => { if (offlineAccess && auth.currentUser) void checkUser(auth.currentUser); });

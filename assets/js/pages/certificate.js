@@ -2,7 +2,7 @@ import { auth } from "../core/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { OWNER_KEY, PROGRESS_KEY, readProgress, courseComplete, courseLessonCount } from "../core/progress.js";
 import { readAbout } from "../core/about.js";
-import { withSiteFallback } from "../core/site-data.js";
+import { siteDatabase, withSiteFallback } from "../core/site-data.js";
 import { learningCourses, readCourses } from "../data/site-courses.js";
 import { issueVerifiedCertificate, verificationLink } from "../core/certificates.js";
 import { prepareCertificatePdf } from "./certificate-pdf.js";
@@ -135,5 +135,18 @@ $("certRetry").onclick = () => window.dispatchEvent(new Event("semicolon:retry-s
 window.addEventListener("hashchange", render);
 window.addEventListener("storage", e => { if (e.key === PROGRESS_KEY || e.key === OWNER_KEY) render(); });
 window.addEventListener("semicolon:synced", e => { syncStatus = e.detail.status; render(); });
-onAuthStateChanged(auth, user => { learner = user; render(); });
+async function restoreIssued() {
+  if (!learner) return;
+  const uid = learner.uid, course = courses.find(c => c.slug === location.hash.slice(1));
+  if (!course) return;
+  try {
+    const sdk = await siteDatabase();
+    const record = (await sdk.get(sdk.ref(sdk.db, "users/" + uid + "/issuedCertificates/course-" + course.key))).val();
+    if (record && learner?.uid === uid && location.hash.slice(1) === course.slug && /^SC-[A-F0-9]{24}$/.test(record.id)) {
+      issued = { ...record, uid, key: course.key }; render();
+    }
+  } catch { /* A local completion certificate remains available without verification. */ }
+}
+onAuthStateChanged(auth, user => { learner = user; render(); void restoreIssued(); });
+window.addEventListener("hashchange", restoreIssued);
 render();

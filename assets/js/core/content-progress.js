@@ -24,7 +24,7 @@ function normalize(value = {}) {
 function merge(left, right) {
   const a = normalize(left), b = normalize(right);
   const combine = (x, y) => Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map(id => [id, latest(x[id], y[id])]));
-  return { lessons: combine(a.lessons, b.lessons), quizzes: { ...a.quizzes, ...b.quizzes }, projects: combine(a.projects, b.projects), certificateId: a.certificateId || b.certificateId };
+  return { lessons: combine(a.lessons, b.lessons), quizzes: { ...a.quizzes, ...b.quizzes }, projects: combine(a.projects, b.projects), certificateId: /^SC-[A-F0-9]{24}$/.test(b.certificateId) ? b.certificateId : a.certificateId || b.certificateId };
 }
 function local(uid, id) { return normalize(read(keyFor(uid, id))); }
 function saveLocal(uid, id, value) {
