@@ -46,7 +46,7 @@ export function bundledCurriculum(base, edits) {
   return {
     modules: modules.map((mod, index) => {
       const name = edits?.modules?.[index];
-      const intro = MODULE_INTROS[base.key]?.[index];
+      const intro = mod.intro || MODULE_INTROS[base.key]?.[index]; // mod.intro: a translation (assets/js/data/lessons/bn/)
       const article = decodeArticle(edits?.moduleArticles?.[index]) || (intro ? [paragraph(intro)] : []);
       return { ...mod, name: isText(name, 100) ? name : mod.name, article };
     }),
