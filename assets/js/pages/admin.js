@@ -90,7 +90,7 @@ function drawSubmissions() {
   $("submissionCount").textContent = `${matches.length} submission${matches.length === 1 ? "" : "s"}`;
   list.replaceChildren();
   if (!matches.length) { list.append(text("li", "No project submissions match these filters.")); return; }
-  for (const item of matches.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))) {
+  for (const item of matches.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")))) {
     const row = document.createElement("li"), info = document.createElement("div"), actions = document.createElement("div");
     info.className = "admin-user-info"; actions.className = "admin-submission-actions";
     info.append(text("strong", item.projectTitle || "Module project"), text("small", `${item.contentTitle || item.contentId} · ${item.studentName || item.uid}`, "admin-status"));
