@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="assets/js/core/i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learning Studio · Semicolon</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/learning-upgrades.css">
+<link rel="stylesheet" href="assets/css/preloader.css">
+<script>document.documentElement.classList.add("auth-wait")</script>
+<script type="module" src="assets/js/core/guard.js"></script>
+</head>
+<body><div class="site">
+<header class="wrap"><nav><a href="index.html" class="brand"><i></i><span class="brand-name">semicolon</span></a>
+<div class="links" id="menu"><a href="profile.html">My dashboard</a><a href="learn.html">My Learning</a><a href="lab.html">The Lab</a></div>
+<div class="right" data-profile-shortcut><button type="button" class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button></div></nav></header>
+<main class="upgrade-shell"><div><h1>Learning studio</h1><p>Explore, experiment and learn together.</p></div>
+<nav class="upgrade-tabs" aria-label="Studio tools"><a href="#tutor">🤖 Ask Bit</a><a href="#playground">💻 Code playground</a><a href="#community">💬 Community</a></nav>
+<section id="tutor"><div class="upgrade-grid"><article class="upgrade-card"><h2>Ask Bit</h2><div id="bitChat" class="upgrade-chat" role="log" aria-live="polite"><p class="bit">Hi! What would you like to learn today?</p></div>
+<form id="bitForm"><label class="upgrade-field">Mode<select id="bitMode"><option value="chat">Explain a topic</option><option value="code-review">Review code</option><option value="study-plan">Create a study plan</option></select></label>
+<label class="upgrade-field">Your question<textarea id="bitQuestion" required maxlength="2500" placeholder="Ask a question, share code or describe your goal"></textarea></label>
+<div class="upgrade-flex"><button class="btn yellow" type="submit">Ask Bit</button><button class="btn ghost" type="button" id="bitClear">Clear chat</button></div></form><p id="bitStatus" class="upgrade-status" role="status"></p></article>
+<article class="upgrade-card"><h3>Learn with Bit</h3><ul class="upgrade-list"><li>Ask for an example or a simpler explanation.</li><li>Share a short code sample and ask what can improve.</li><li>Tell Bit your learning goal and available study time.</li></ul><p>Bit uses your current conversation to answer follow-up questions. The daily AI limit is shared with lesson hints.</p><a href="learn.html">Go to lessons</a></article></div></section>
+<section id="playground" hidden><article class="upgrade-card"><div class="upgrade-flex"><h2>Code playground</h2><a href="lab.html">← The Lab</a></div>
+<div class="upgrade-grid"><div><label class="upgrade-field">Language<select id="codeLanguage"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="html">HTML / CSS preview</option></select></label>
+<label class="upgrade-field">Code<textarea id="playCode" class="upgrade-editor" spellcheck="false" maxlength="20000"></textarea></label><div class="upgrade-flex"><button type="button" class="btn yellow" id="runPlay">Run code</button><button type="button" class="btn ghost" id="resetPlay">Reset example</button><button type="button" class="btn ghost" id="reviewCode">Ask Bit to review</button></div></div>
+<div><h3>Output</h3><pre class="upgrade-output" id="playOutput" role="status">Run your code to see the output.</pre><iframe id="playPreview" class="upgrade-preview" sandbox title="HTML and CSS preview" hidden></iframe><p class="upgrade-status" id="playStatus">Drafts are saved on this device. Python may need an internet connection on first use.</p><h3>Practice challenge</h3><p id="playChallenge"></p><button class="btn ghost" type="button" id="checkPlay">Check challenge</button></div></div></article></section>
+<section id="community" hidden><div class="upgrade-grid"><article class="upgrade-card"><h2>Start a discussion</h2><form id="communityForm"><label class="upgrade-field">Topic<input id="postTopic" maxlength="100" required placeholder="What are you learning?"></label><label class="upgrade-field">Question or idea<textarea id="postBody" required maxlength="2000" placeholder="Share a learning question or helpful tip"></textarea></label><button class="btn yellow" type="submit">Post discussion</button></form><p class="upgrade-status">Posts use a learner alias. Keep personal details out of public discussions.</p><p id="communityStatus" class="upgrade-status" role="status"></p></article><article class="upgrade-card"><h2>Recent discussions</h2><div id="communityPosts" class="upgrade-list" aria-live="polite">Loading discussions…</div></article></div></section>
+</main><footer id="site-footer"><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span></div></div></footer></div>
+<script src="assets/js/core/site.js"></script><script src="assets/js/core/footer.js"></script><script src="assets/js/core/session.js"></script>
+<script type="module" src="assets/js/core/auth.js"></script><script type="module" src="assets/js/pages/studio.js"></script><script src="assets/js/core/pwa.js" defer></script>
+</body></html>

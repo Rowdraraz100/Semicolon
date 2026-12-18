@@ -40,7 +40,7 @@
 
   function addToggle() {
     if (document.querySelector(".lang-toggle")) return;
-    var spot = document.querySelector("header .right, nav .right, .right[data-profile-shortcut]")
+    var spot = document.querySelector("[data-lang-toggle-host]") || document.querySelector("header .right, nav .right, .right[data-profile-shortcut]")
       || document.querySelector("#site-footer .copy, .admin-top, header, .card");
     if (!spot) return;
     var b = document.createElement("button");

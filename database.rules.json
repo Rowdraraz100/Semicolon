@@ -5,7 +5,7 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && auth.uid !== $uid && newData.exists() && (data.child('role').val() !== 'deleted' || newData.child('role').val() === 'deleted')",
-        ".validate": "newData.child('role').val() !== 'deleted' || (!newData.child('profile').exists() && !newData.child('about').exists() && !newData.child('progress').exists() && !newData.child('updatedAt').exists())",
+        ".validate": "newData.child('role').val() !== 'deleted' || (!newData.child('profile').exists() && !newData.child('about').exists() && !newData.child('progress').exists() && !newData.child('contentProgress').exists() && !newData.child('updatedAt').exists())",
         "role": {
           ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
           ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === 'user'",
@@ -27,6 +27,34 @@
               "d": { ".validate": "newData.isString() && newData.val().length <= 10" },
               "$other": { ".validate": false }
             }
+          }
+        },
+        "contentProgress": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().child('role').val() === 'user' && auth.token.firebase.sign_in_provider !== 'anonymous'",
+          "$content": {
+            ".validate": "$content.matches(/^[a-z0-9-]{1,80}$/)",
+            "lessons": {
+              "$lesson": {
+                ".validate": "$lesson.length <= 160 && newData.hasChildren(['done','at'])",
+                "done": { ".validate": "newData.isBoolean()" },
+                "at": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 86400000" },
+                "$other": { ".validate": false }
+              }
+            },
+            "quizzes": { "$quiz": { ".validate": "$quiz.length <= 160 && newData.val() === true" } },
+            "projects": {
+              "$project": {
+                ".validate": "$project.length <= 160 && newData.hasChildren(['completed','at'])",
+                "completed": { ".validate": "newData.isBoolean()" },
+                "submitted": { ".validate": "newData.isBoolean()" },
+                "response": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+                "resourceUrl": { ".validate": "newData.isString() && newData.val().length <= 2048" },
+                "at": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= now + 86400000" },
+                "$other": { ".validate": false }
+              }
+            },
+            "certificateId": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "$other": { ".validate": false }
           }
         },
         "leaderboard": {
@@ -78,6 +106,41 @@
           "$other": { ".validate": false }
         }
       }
+    },
+    "contentSubmissions": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$content": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+          "$project": {
+            ".write": "auth != null && ((auth.uid === $uid && root.child('users').child(auth.uid).child('role').val() === 'user' && newData.exists() && newData.child('status').val() === 'submitted' && newData.child('feedback').val() === '') || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+            ".validate": "newData.hasChildren(['contentId', 'uid', 'projectId', 'status', 'updatedAt']) && newData.child('contentId').val() === $content && newData.child('uid').val() === $uid && newData.child('projectId').val() === $project && (newData.child('status').val() === 'submitted' || newData.child('status').val() === 'reviewed')",
+            "contentId": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+            "projectId": { ".validate": "newData.isString() && newData.val().length <= 120" },
+            "contentTitle": { ".validate": "newData.isString() && newData.val().length <= 160" },
+            "studentName": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "projectTitle": { ".validate": "newData.isString() && newData.val().length <= 160" },
+            "response": { ".validate": "newData.isString() && newData.val().length <= 20000" },
+            "resourceUrl": { ".validate": "newData.isString() && newData.val().length <= 2048 && (newData.val().length === 0 || newData.val().matches(/^https:\\/\\/.{1,2040}$/))" },
+            "status": { ".validate": "newData.val() === 'submitted' || newData.val() === 'reviewed'" },
+            "feedback": { ".validate": "newData.isString() && newData.val().length <= 5000" },
+            "updatedAt": { ".validate": "newData.isNumber()" },
+            "reviewedAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "certificates": {
+      "$certificate": {
+        ".read": "$certificate.matches(/^SC-[A-F0-9]{24}$/)"
+      }
+    },
+    "community": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'user' || auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "posts": { ".indexOn": ["createdAt"] },
+      "replies": { "$post": { ".indexOn": ["createdAt"] } }
     },
     "siteContent": {
       ".read": true,
@@ -211,31 +274,6 @@
           "revision": { ".validate": "newData.isNumber()" },
           "contentRevision": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
-        }
-      },
-      "contentSubmissions": {
-        ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
-        "$content": {
-          "$uid": {
-            ".read": "auth != null && (auth.uid === $uid || root.child('users').child(auth.uid).child('role').val() === 'admin')",
-            "$project": {
-              ".write": "auth != null && ((auth.uid === $uid && root.child('users').child(auth.uid).child('role').val() === 'user' && newData.exists() && newData.child('status').val() === 'submitted' && newData.child('feedback').val() === '') || root.child('users').child(auth.uid).child('role').val() === 'admin')",
-              ".validate": "newData.hasChildren(['contentId', 'uid', 'projectId', 'status', 'updatedAt']) && newData.child('contentId').val() === $content && newData.child('uid').val() === $uid && newData.child('projectId').val() === $project && (newData.child('status').val() === 'submitted' || newData.child('status').val() === 'reviewed')",
-              "contentId": { ".validate": "newData.isString() && newData.val().length <= 80" },
-              "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
-              "projectId": { ".validate": "newData.isString() && newData.val().length <= 120" },
-              "contentTitle": { ".validate": "newData.isString() && newData.val().length <= 160" },
-              "studentName": { ".validate": "newData.isString() && newData.val().length <= 100" },
-              "projectTitle": { ".validate": "newData.isString() && newData.val().length <= 160" },
-              "response": { ".validate": "newData.isString() && newData.val().length <= 20000" },
-              "resourceUrl": { ".validate": "newData.isString() && newData.val().length <= 2048 && (newData.val().length === 0 || newData.val().matches(/^https:\\/\\/.{1,2040}$/))" },
-              "status": { ".validate": "newData.val() === 'submitted' || newData.val() === 'reviewed'" },
-              "feedback": { ".validate": "newData.isString() && newData.val().length <= 5000" },
-              "updatedAt": { ".validate": "newData.isNumber()" },
-              "reviewedAt": { ".validate": "newData.isNumber()" },
-              "$other": { ".validate": false }
-            }
-          }
         }
       },
       "blogPosts": {

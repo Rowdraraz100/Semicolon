@@ -4,6 +4,7 @@ import { OWNER_KEY, PROGRESS_KEY, readProgress, courseComplete, courseLessonCoun
 import { readAbout } from "../core/about.js";
 import { withSiteFallback } from "../core/site-data.js";
 import { learningCourses, readCourses } from "../data/site-courses.js";
+import { issueVerifiedCertificate, verificationLink } from "../core/certificates.js";
 import { prepareCertificatePdf } from "./certificate-pdf.js";
 
 const $ = id => document.getElementById(id);
@@ -23,7 +24,7 @@ function certificateId(...parts) {
   return `SC-${code.slice(0, 4)}-${code.slice(4)}`;
 }
 let learner = null, syncStatus = "syncing";
-let downloadPdf, preparingPdf = false;
+let downloadPdf, preparingPdf = false, issued = null;
 const downloadButton = $("certPrint");
 const downloadStatus = $("certTip");
 
@@ -54,6 +55,9 @@ function render() {
   $("certBack").textContent = course && !course.archived ? "← Back to course" : "← All programs";
   $("certStatus").hidden = earned;
   $("certStage").hidden = downloadButton.hidden = !earned;
+  if (issued?.key !== course?.key || issued?.uid !== learner?.uid) issued = null;
+  $("certVerify").hidden = !earned || !!issued;
+  $("certVerifyLink").hidden = !earned || !issued;
   if (!earned) downloadStatus.hidden = true;
   $("certRetry").hidden = true;
 
@@ -90,11 +94,33 @@ function render() {
   const completed = progress.bonuses[course.key] || progress.completed[course.key] || progress.last;
   $("certTime").dateTime = completed;
   $("certTime").textContent = new Date(`${completed}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  $("certId").textContent = certificateId(learner.uid, course.key, completed);
+  $("certId").textContent = issued?.id || certificateId(learner.uid, course.key, completed);
+  if (issued) {
+    $("certName").textContent = issued.name;
+    $("certCourse").textContent = issued.title;
+    $("certTime").dateTime = issued.completed;
+    $("certTime").textContent = new Date(issued.completed + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    $("certVerifyLink").href = verificationLink(issued.id);
+  }
   document.title = `${course.name} Certificate – ${name} – Semicolon`;
   if (downloadButton.textContent !== "Retry PDF download") void prepareDownload();
 }
 
+$("certVerify").onclick = async () => {
+  const course = courses.find(c => c.slug === location.hash.slice(1));
+  if (!course || !learner || !confirm("Make your name, course and completion date visible to anyone with the verification link?")) return;
+  const account = learner.uid;
+  $("certVerify").disabled = true;
+  try {
+    const result = await issueVerifiedCertificate("course", course.key);
+    if (learner?.uid !== account || location.hash.slice(1) !== course.slug) return;
+    issued = { ...result, key: course.key, uid: account };
+    render();
+  } catch {
+    downloadStatus.hidden = false;
+    downloadStatus.textContent = "Could not issue a verified certificate. Sync your completed course and try again.";
+  } finally { $("certVerify").disabled = false; }
+};
 downloadButton.onclick = () => {
   if (!downloadPdf) { void prepareDownload(); return; }
   try {

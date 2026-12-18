@@ -70,6 +70,30 @@ async function saveVersion(path, value, revision) {
   return result.snapshot.val();
 }
 
+const adminMenu = $("adminNavigation"), menuToggle = $("adminMenuToggle");
+const mobileAdmin = matchMedia("(max-width: 740px)");
+function positionSignOut() {
+  const button = $("adminSignOut");
+  const inMenu = mobileAdmin.matches && document.body.classList.contains("admin-authorized");
+  const destination = inMenu ? adminMenu : menuToggle.parentElement;
+  if (button.parentElement !== destination) destination.append(button);
+}
+function setAdminMenu(open, focus = false) {
+  adminMenu.classList.toggle("is-open", open);
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "Close admin menu" : "Open admin menu");
+  if (focus) menuToggle.focus();
+}
+menuToggle.onclick = () => setAdminMenu(menuToggle.getAttribute("aria-expanded") !== "true");
+adminMenu.addEventListener("click", event => { if (event.target.closest("a")) setAdminMenu(false); });
+document.addEventListener("click", event => {
+  if (!adminMenu.contains(event.target) && !menuToggle.contains(event.target)) setAdminMenu(false);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") setAdminMenu(false, true);
+});
+mobileAdmin.addEventListener("change", () => { setAdminMenu(false); positionSignOut(); });
+
 function showPanel() {
   const panels = ["courses", "content-builder", "lab", "blog", "pages", "submissions", "users"];
   const hash = location.hash.slice(1);
@@ -829,7 +853,7 @@ async function leaveAdmin() {
     else $("adminGateMessage").textContent = errorText(error);
   }
 }
-$("adminSignOut").onclick = leaveAdmin;
+$("adminSignOut").onclick = () => { setAdminMenu(false); void leaveAdmin(); };
 
 onAccessChanged(({ status, user: account }) => {
   if (status !== "admin" || user !== account) {
@@ -838,6 +862,12 @@ onAccessChanged(({ status, user: account }) => {
   }
   user = account;
   if (status !== "checking") window.SemicolonSession?.set(user);
+  document.body.classList.toggle("admin-authorized", status === "admin");
+  positionSignOut();
+  menuToggle.hidden = status !== "admin";
+  if (status !== "admin") setAdminMenu(false);
+  $("adminLoading").hidden = status !== "checking";
+  $("adminGate").hidden = status === "checking" || status === "admin";
   $("adminSignOut").hidden = !user;
   $("adminLogin").hidden = status !== "guest";
   $("adminRetry").hidden = status !== "error";

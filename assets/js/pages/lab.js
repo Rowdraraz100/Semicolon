@@ -108,6 +108,7 @@ function hub(scrollTo) {
         <h1>${copy("heading")} <b>${copy("accent")}</b></h1>
         <p>${copy("intro")}</p>
         <div class="hub-start">
+          <a class="hub-secondary" href="studio.html#playground">Code playground →</a>
           <a class="btn yellow" href="${nextStarter ? `#case/${nextStarter.id}` : "#cases"}" ${hideMode("cases")}>${copy(nextStarter ? "start" : "practice")} <span aria-hidden="true">→</span></a>
           <a class="hub-secondary" href="#reverse" ${hideMode("reverse")}>${copy("output")}</a>
         </div>

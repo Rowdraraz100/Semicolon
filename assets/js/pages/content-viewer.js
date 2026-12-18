@@ -1,27 +1,25 @@
 import { auth } from "../core/firebase.js";
 import { readSiteData, siteDatabase } from "../core/site-data.js";
-import { OWNER_KEY } from "../core/progress.js";
+import { readContentProgress, saveContentProgress, flushContentProgress } from "../core/content-progress.js";
+import { currentAccess } from "../core/access.js";
+import { issueVerifiedCertificate, verificationLink } from "../core/certificates.js";
 
 const host = document.getElementById("publishedLearningContent");
 const escapeHTML = value => String(value ?? "").replace(/[&<>\"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[character]));
 let contentId = "";
 try { contentId = decodeURIComponent(location.hash.slice(1)); } catch { contentId = ""; }
-let activeItem = null;
+let activeItem = null, refreshCompletion = null, activeOwner = null;
 let learnerProgress = { completed: [], quizzes: {}, projects: {}, certificateId: "" };
 
-const progressKey = () => `semicolon-content-completion-${localStorage.getItem(OWNER_KEY) || "guest"}-${contentId}`;
+let previousProgress;
 function readLearnerProgress() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(progressKey())) || {};
-    return {
-      completed: Array.isArray(saved.completed) ? saved.completed : [],
-      quizzes: saved.quizzes && typeof saved.quizzes === "object" ? saved.quizzes : {},
-      projects: saved.projects && typeof saved.projects === "object" ? saved.projects : {},
-      certificateId: typeof saved.certificateId === "string" ? saved.certificateId : ""
-    };
-  } catch { return { completed: [], quizzes: {}, projects: {}, certificateId: "" }; }
+  previousProgress = readContentProgress(contentId);
+  return structuredClone(previousProgress);
 }
-function writeLearnerProgress() { try { localStorage.setItem(progressKey(), JSON.stringify(learnerProgress)); } catch {} }
+function writeLearnerProgress() {
+  saveContentProgress(contentId, previousProgress, learnerProgress);
+  previousProgress = structuredClone(learnerProgress);
+}
 
 function normalizeItem(item) {
   const value = item && typeof item === "object" ? item : {};
@@ -102,6 +100,7 @@ function makeCertificateId() { return `SC-${contentId.toUpperCase().slice(0, 18)
 
 function draw(item) {
   activeItem = normalizeItem(item); learnerProgress = readLearnerProgress();
+  activeOwner = currentAccess().status === "user" ? currentAccess().user.uid : "guest";
   const image = activeItem.cover ? `<img class="student-content-cover" src="${escapeHTML(activeItem.cover)}" alt="${escapeHTML(activeItem.title)} cover">` : "";
   const type = { book: "Book", course: "Course", program: "Learning Program" }[activeItem.type] || "Learning Program";
   const objectives = (activeItem.objectives || []).length ? `<section><h2>What you’ll learn</h2><ul>${activeItem.objectives.map(objective => `<li>${escapeHTML(objective)}</li>`).join("")}</ul></section>` : "";
@@ -123,7 +122,21 @@ function draw(item) {
   const completion = document.createElement("section"); completion.className = "content-completion";
   const completionStatus = document.createElement("p"); completionStatus.className = "content-completion-status";
   const certificateButton = document.createElement("button"); certificateButton.type = "button"; certificateButton.textContent = "Download completion certificate"; certificateButton.hidden = true; certificateButton.onclick = () => printCertificate(activeItem);
-  completion.append(completionStatus, certificateButton); host.append(completion);
+  const verifyButton = document.createElement("button"); verifyButton.type = "button"; verifyButton.textContent = "Make certificate verifiable"; verifyButton.hidden = true;
+  const verifyLink = document.createElement("a"); verifyLink.textContent = "Open verification page"; verifyLink.hidden = true;
+  verifyButton.onclick = async () => {
+    if (currentAccess().status !== "user" || !confirm("Make your name, course and completion date visible to anyone with the verification link?")) return;
+    verifyButton.disabled = true;
+    try {
+      await flushContentProgress(contentId);
+      const receipt = await issueVerifiedCertificate("content", contentId);
+      learnerProgress.certificateId = receipt.id; writeLearnerProgress();
+      verifyLink.href = verificationLink(receipt.id); verifyLink.hidden = false;
+      verifyButton.hidden = true;
+    } catch { completionStatus.textContent = "Could not issue the certificate. Sync your completed content and try again."; }
+    finally { verifyButton.disabled = false; }
+  };
+  completion.append(completionStatus, certificateButton, verifyButton, verifyLink); host.append(completion);
   function updateCompletion() {
     const courseReady = allLessons.every(lesson => learnerProgress.completed.includes(lesson.id)) && requiredProjects.every(module => learnerProgress.projects[module.id]?.completed === true);
     visibleModules.forEach((module, index) => {
@@ -138,20 +151,25 @@ function draw(item) {
     });
     completionStatus.textContent = courseReady ? "Course complete! Your certificate is ready." : `${allLessons.filter(lesson => learnerProgress.completed.includes(lesson.id)).length} of ${allLessons.length} lessons complete`;
     certificateButton.hidden = !courseReady;
+    const verified = /^SC-[A-F0-9]{24}$/.test(learnerProgress.certificateId);
+    verifyButton.hidden = !courseReady || verified || currentAccess().status !== "user";
+    verifyLink.hidden = !courseReady || !verified;
+    if (verified) verifyLink.href = verificationLink(learnerProgress.certificateId);
   }
   host.querySelectorAll("[data-lesson-complete]").forEach(button => button.onclick = () => { const key = button.dataset.lessonComplete; if (learnerProgress.completed.includes(key)) learnerProgress.completed = learnerProgress.completed.filter(id => id !== key); else learnerProgress.completed.push(key); writeLearnerProgress(); updateCompletion(); });
   host.querySelectorAll("[data-project-complete]").forEach(button => button.onclick = () => { const key = button.dataset.projectComplete, current = learnerProgress.projects[key] || {}; learnerProgress.projects[key] = { ...current, completed: !current.completed }; writeLearnerProgress(); updateCompletion(); });
   host.querySelectorAll(".content-project-form").forEach(form => form.onsubmit = async event => {
     event.preventDefault(); const projectId = form.dataset.projectForm, response = form.elements.response.value.trim(), resourceUrl = form.elements.resourceUrl.value.trim();
     learnerProgress.projects[projectId] = { ...(learnerProgress.projects[projectId] || {}), response, resourceUrl, completed: true, submitted: false }; writeLearnerProgress(); form.querySelector(".content-project-status").textContent = "Saved on this device. Sign in to send it to the admin for review."; updateCompletion();
-    if (!auth.currentUser) return;
+    if (currentAccess().status !== "user") return;
     try {
       let studentName = auth.currentUser.displayName || auth.currentUser.email || "Learner"; try { studentName = JSON.parse(localStorage.getItem("semicolon-about"))?.name || studentName; } catch {}
-      const sdk = await siteDatabase(); await sdk.set(sdk.ref(sdk.db, `contentSubmissions/${contentId}/${auth.currentUser.uid}/${projectId}`), { contentId, contentTitle: activeItem.title, studentName, projectId, projectTitle: visibleModules.find(module => module.id === projectId)?.project?.title || "Module project", response, resourceUrl, status: "submitted", feedback: "", updatedAt: sdk.serverTimestamp(), reviewedAt: 0 });
+      const sdk = await siteDatabase(); await sdk.set(sdk.ref(sdk.db, `contentSubmissions/${contentId}/${auth.currentUser.uid}/${projectId}`), { contentId, uid: auth.currentUser.uid, contentTitle: activeItem.title, studentName, projectId, projectTitle: visibleModules.find(module => module.id === projectId)?.project?.title || "Module project", response, resourceUrl, status: "submitted", feedback: "", updatedAt: sdk.serverTimestamp(), reviewedAt: 0 });
       learnerProgress.projects[projectId].submitted = true; writeLearnerProgress(); form.querySelector(".content-project-status").textContent = "Submitted to the admin for review.";
     } catch { form.querySelector(".content-project-status").textContent = "Saved locally, but could not send it to the admin yet."; }
   });
   host.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); if (!selected) { feedback.textContent = "Choose an answer first."; return; } const correct = Number(form.dataset.correct) === Number(selected.value); feedback.textContent = `${correct ? "That’s right." : "Not quite."} ${form.dataset.explanation || ""}`; feedback.classList.toggle("correct", correct); feedback.classList.toggle("incorrect", !correct); if (correct && form.dataset.quizKey) { learnerProgress.quizzes[form.dataset.quizKey] = true; writeLearnerProgress(); updateCompletion(); } }));
+  refreshCompletion = updateCompletion;
   updateCompletion();
 }
 
@@ -166,6 +184,14 @@ function printCertificate(item) {
   popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Certificate · ${escapeHTML(item.title)}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f3ee;font-family:Georgia,serif;color:#282322}.paper{width:min(900px,90vw);min-height:570px;padding:65px;box-sizing:border-box;text-align:center;background:#fffdf8;border:12px double ${accent};outline:1px solid #282322;outline-offset:-24px;display:flex;flex-direction:column;justify-content:center}.brand{font:800 18px Nunito,sans-serif;letter-spacing:.15em;text-transform:uppercase}.kicker{margin:44px 0 8px;color:${accent};letter-spacing:.16em;text-transform:uppercase}.name{font-size:42px;font-style:italic;border-bottom:1px solid ${accent};padding-bottom:8px;margin:12px}.course{font-size:30px;font-weight:700;max-width:700px;margin:18px auto}.id{margin-top:22px;color:#625d54;font:14px Nunito,sans-serif}.foot{margin-top:26px;color:#625d54}@media print{body{background:white}.paper{width:100vw;height:100vh;border-color:${accent}}}</style></head><body><main class="paper"><div class="brand">Semicolon</div><p class="kicker">${escapeHTML(certificate.title || "Certificate of completion")}</p><p>This certifies that</p><div class="name">${escapeHTML(name)}</div><p>has completed</p><div class="course">${escapeHTML(item.title)}</div><p>including its lessons and required module projects.</p><div class="id">Certificate ID: ${escapeHTML(learnerProgress.certificateId)}</div><div class="foot">${escapeHTML(date)} · ${escapeHTML(certificate.signature || "Semicolon Learning Team")}</div></main><script>window.onload=()=>setTimeout(()=>window.print(),350)</script></body></html>`);
   popup.document.close();
 }
+
+window.addEventListener("semicolon:content-progress", () => {
+  if (!activeItem) return;
+  const uid = currentAccess().status === "user" ? currentAccess().user.uid : "guest";
+  if (activeOwner !== uid) { draw(activeItem); return; }
+  learnerProgress = readLearnerProgress();
+  refreshCompletion?.();
+});
 
 try {
   if (!/^[a-z0-9-]{1,80}$/.test(contentId)) throw new Error("Choose a book or course from the Book Club.");

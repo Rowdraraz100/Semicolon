@@ -3,9 +3,10 @@ import { auth } from "./firebase.js";
 import { ADMIN_PAGE, currentAccess, onAccessChanged, signInPage } from "./access.js";
 import { signOut } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import "./sync.js";
+import "./content-progress.js";
 import "./site-copy.js";
 
-const MEMBERS_ONLY = /^(?:(?:profile|certificate)\.html(?:#[\w/-]*)?|lab\.html#(?!demo$)[\w/-]+)$/;
+const MEMBERS_ONLY = /^(?:(?:profile|certificate|studio)\.html(?:#[\w/-]*)?|lab\.html#(?!demo$)[\w/-]+)$/;
 document.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
   const href = link?.getAttribute("href");

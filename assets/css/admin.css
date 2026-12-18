@@ -24,7 +24,12 @@
   border-bottom: 1px solid var(--admin-edge);
   background: var(--surface);
 }
-.admin-top .brand { width: fit-content; }
+.admin-top { flex-wrap: nowrap; justify-content: flex-start; }
+.admin-top .brand { width: fit-content; min-width: 0; margin: 0 auto 0 0; justify-content: flex-start; }
+.admin-signout { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--admin-edge); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.admin-signout svg { width: 23px; height: 23px; }
+.admin-signout:hover { color: var(--pink); border-color: var(--pink); }
+.admin-signout[hidden] { display: none; }
 .admin-wrap { max-width: 1340px; margin: auto; padding: clamp(14px, 4vw, 46px); }
 .admin-layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: clamp(14px, 3vw, 34px); align-items: start; }
 .admin-nav {
@@ -220,4 +225,56 @@
   .content-editor-actions { width: 100%; }
   .content-editor-actions>* { flex: 1; }
   .content-media-field,.content-resource-row { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Match the dashboard rail, filters and rows while the Firebase role resolves. */
+.admin-loading[hidden] { display: none; }
+.admin-shimmer, .admin-skeleton-nav i, .admin-skeleton-rows i {
+  display: block; border-radius: 8px;
+  background: linear-gradient(100deg, var(--admin-edge) 20%, color-mix(in srgb, var(--ink) 5%, var(--surface)) 48%, var(--admin-edge) 76%);
+  background-size: 220% 100%; animation: admin-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes admin-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.admin-skeleton-nav i { height: 39px; margin: 2px 0; }
+.admin-sk-heading { width: clamp(200px, 40vw, 320px); height: clamp(33px, 4vw, 46px); }
+.admin-sk-identity { width: 170px; height: 17px; margin-top: 10px; }
+.admin-sk-title { width: 146px; height: 25px; }
+.admin-sk-sub { width: 110px; height: 13px; margin-top: 9px; }
+.admin-sk-action { width: 118px; height: 38px; }
+.admin-sk-input { height: 43px; }
+.admin-skeleton-rows { display: grid; gap: 10px; }
+.admin-skeleton-rows > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.6fr) 48px; align-items: center; gap: 12px; padding: 18px 13px; border: 1px solid var(--admin-edge); border-radius: 10px; }
+.admin-skeleton-rows i { height: 16px; }
+.admin-skeleton-rows i:last-child { height: 29px; }
+@media (prefers-reduced-motion: reduce) { .admin-shimmer, .admin-skeleton-nav i, .admin-skeleton-rows i { animation: none; } }
+
+.admin-menu-toggle { display: none; }
+@media (max-width: 740px) {
+  .admin-menu-toggle:not([hidden]) { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--admin-edge); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .admin-menu-toggle svg { width: 23px; height: 23px; }
+  .admin-menu-toggle[aria-expanded="true"] { background: var(--admin-active); }
+  .admin-skeleton-nav { display: none; }
+  #adminNavigation { display: none; position: fixed; top: 66px; right: 12px; left: 12px; z-index: 8; max-height: calc(100dvh - 78px); overflow: auto; padding: 10px; background: var(--surface); box-shadow: 0 14px 32px #0003; grid-template-columns: minmax(0,1fr); gap: 4px; }
+  #adminNavigation.is-open { display: grid; }
+  #adminNavigation a { justify-content: flex-start; padding: 11px 12px; font-size: 1rem; gap: 10px; }
+  #adminNavigation svg { width: 19px; height: 19px; }
+}
+
+.admin-signout-label { display: none; }
+@media (max-width: 740px) {
+  .admin-page.admin-authorized .admin-controls #adminSignOut { display: none; }
+  #adminNavigation #adminSignOut:not([hidden]) { display: flex; width: 100%; height: auto; padding: 11px 12px; gap: 10px; margin: 4px 0 0; justify-content: flex-start; border: 0; border-top: 1px solid var(--admin-edge); border-radius: 9px; font: 800 1rem Nunito, sans-serif; text-align: left; }
+  #adminNavigation .admin-signout-label { display: inline; }
+  #adminNavigation #adminSignOut:not([hidden]) svg { width: 21px; height: 21px; flex: none; }
+}
+
+.admin-controls { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
+.admin-controls .lang-toggle { margin: 0; }
+@media (max-width: 360px) {
+  .admin-top { gap: 6px; padding-inline: 10px; }
+  .admin-top .brand-name { white-space: nowrap; }
+  .admin-top .brand { font-size: 25px; gap: 4px; }
+  .admin-top .brand i { width: 22px; height: 26px; }
+  .admin-controls { gap: 6px; }
+  .admin-controls .lang-toggle { padding-inline: 8px; }
 }

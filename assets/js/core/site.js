@@ -49,6 +49,7 @@
     ["Completed", "cap", "learn.html#completed", "done", true],
     ["The Lab", "flask", "lab.html", null, true],
     ["Profile", "user", "profile.html", null, true],
+    ["Learning Studio", "spark", "studio.html", null, true],
     ["Programs", "map", "programs.html"],
     ["Home", "home", "index.html"]
   ];

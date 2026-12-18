@@ -1,0 +1,58 @@
+import { listContentProgress } from "../core/content-progress.js";
+import { readProgress, localDay, lessonsDone, courseLessonCount, dueReviews } from "../core/progress.js";
+import { dailyGoal, readAbout } from "../core/about.js";
+import { readSiteData, withSiteFallback } from "../core/site-data.js";
+import { listCourses, readCourses, escapeMarkup as esc } from "../data/site-courses.js";
+
+const host = document.getElementById("learningDashboard");
+const worlds = CATALOG.filter(world => world.id !== "book-club");
+let courses = listCourses(), content = {};
+let selectedWorld = "";
+const meter = (n, total) => '<progress class="upgrade-meter" value="' + Math.min(n, total) + '" max="' + Math.max(total, 1) + '"></progress>';
+const day = offset => { const date = new Date(); date.setDate(date.getDate() + offset); return localDay(date); };
+const rank = xp => xp >= 5000 ? "Diamond" : xp >= 2000 ? "Gold" : xp >= 600 ? "Silver" : "Bronze";
+function draw() {
+  const p = readProgress();
+  const available = courses.filter(c => !c.archived);
+  const interest = readAbout()?.interests?.find(id => worlds.some(w => w.id === id));
+  const world = selectedWorld || interest || "technology";
+  const roadmap = available.filter(c => c.world === world).sort((a, b) => {
+    const level = c => /^beginner/i.test(c.level) ? 0 : /^intermediate/i.test(c.level) ? 1 : 2;
+    return level(a) - level(b);
+  });
+  const remaining = roadmap.filter(c => lessonsDone(p, c) < courseLessonCount(c));
+  const preferred = remaining.find(c => p.enrolled[c.key] || p.done[c.key]) || remaining[0];
+  const reviews = available.map(c => ({ course: c, count: dueReviews(p, c.key).length })).filter(item => item.count);
+  const offset = (new Date().getDay() + 6) % 7;
+  const monday = day(-offset);
+  const weekDays = Array.from({ length: offset + 1 }, (_, i) => day(-i));
+  const weekXP = weekDays.reduce((sum, d) => sum + (p.days[d] || 0), 0);
+  const activeDays = weekDays.filter(d => p.days[d] > 0).length;
+  const solved = Object.values(p.lab).filter(record => record.d >= monday && record.d <= day(0)).length;
+  const mission = (name, n, total) => '<li><div class="upgrade-flex"><b>' + name + '</b><span>' + Math.min(n, total) + '/' + total + (n >= total ? ' ✓' : '') + '</span></div>' + meter(n, total) + '</li>';
+  const custom = Object.entries(listContentProgress()).flatMap(([id, state]) => {
+    let meta;
+    try { meta = JSON.parse(content[id]?.meta || "null"); } catch {}
+    if (!meta || meta.status !== "published") return [];
+    const done = Object.values(state.lessons).filter(record => record.done).length;
+    return [{ id, meta, done }];
+  });
+  const links = '<div class="upgrade-flex"><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
+  host.innerHTML = '<div class="pf-sec-head"><h2>Learning dashboard</h2><span class="pf-count">Your next steps</span></div>' +
+    '<div class="upgrade-grid"><article class="upgrade-card"><h3>🗺️ Smart roadmap</h3><label class="upgrade-field">Learning goal<select id="roadmapWorld">' +
+    worlds.map(w => '<option value="' + w.id + '"' + (world === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>').join("") +
+    '</select></label><p>' + (preferred ? 'Next: ' + esc(preferred.name) + ' · ' + Math.max(1, Math.ceil((courseLessonCount(preferred) - lessonsDone(p, preferred)) * 20 / dailyGoal())) + ' study days at your goal.' : 'You have completed this roadmap!') + '</p><ol class="upgrade-list">' +
+    roadmap.map(c => '<li><a href="' + esc(c.link) + '">' + esc(c.icon + ' ' + c.name) + '</a><small> · ' + lessonsDone(p, c) + '/' + courseLessonCount(c) + '</small>' + meter(lessonsDone(p, c), courseLessonCount(c)) + '</li>').join("") +
+    '</ol>' + (preferred ? '<a class="btn yellow" href="' + esc(preferred.link) + '">Continue roadmap</a>' : '') + '</article>' +
+    '<article class="upgrade-card"><h3>🏆 Weekly missions</h3><p>' + rank(p.xp) + ' rank · ' + p.xp + ' total XP</p><ul class="upgrade-list">' +
+    mission("Earn XP", weekXP, dailyGoal() * 5) + mission("Study on different days", activeDays, 3) + mission("Solve Lab challenges", solved, 3) +
+    '</ul><p>Missions reset every Monday.</p><a class="btn ghost" href="lab.html">Practise in the Lab</a></article>' +
+    '<article class="upgrade-card"><h3>📚 Books & custom courses</h3>' + (custom.length ? '<ul class="upgrade-list">' +
+    custom.map(({ id, meta, done }) => '<li><a href="content-viewer.html#' + encodeURIComponent(id) + '">' + esc(meta.title) + '</a><small> · ' + Math.min(done, meta.lessonCount) + '/' + meta.lessonCount + ' lessons</small>' + meter(done, meta.lessonCount) + '</li>').join("") +
+    '</ul>' : '<p>Your started books and custom courses will appear here.</p>') + '<a class="btn ghost" href="programs.html#book-club">Explore the Book Club</a></article>' +
+    '<article class="upgrade-card"><h3>🧠 Review centre</h3>' + (reviews.length ? '<ul class="upgrade-list">' + reviews.map(({ course, count }) => '<li><a href="' + esc(course.link) + '">' + esc(course.name) + '</a><small> · ' + count + ' due</small></li>').join("") + '</ul>' : '<p>No questions due for review. Keep learning to build your memory.</p>') + '<h3>Learning tools</h3>' + links + '</article></div>';
+  host.querySelector("#roadmapWorld").onchange = event => { selectedWorld = event.target.value; draw(); host.querySelector("#roadmapWorld").focus(); };
+}
+draw();
+Promise.all([withSiteFallback(readCourses(), null), withSiteFallback(readSiteData("learningContentIndex"), {})]).then(([records, index]) => { courses = listCourses(records); content = index || {}; draw(); });
+for (const event of ["semicolon:synced", "semicolon:content-progress", "semicolon:about", "storage"]) window.addEventListener(event, draw);

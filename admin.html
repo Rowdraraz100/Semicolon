@@ -15,17 +15,35 @@
 <body class="admin-page">
 <header class="admin-top">
   <a href="#courses" class="brand" id="adminHome" aria-label="Semicolon admin dashboard"><i aria-hidden="true"></i><span class="brand-name">semicolon</span></a>
-  <button type="button" class="btn ghost" id="adminSignOut" hidden>Sign out</button>
+  <div class="admin-controls" data-lang-toggle-host>
+  <button type="button" class="admin-menu-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false" aria-controls="adminNavigation" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button type="button" class="admin-signout" id="adminSignOut" aria-label="Sign out" title="Sign out" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none"><rect x="3" y="2.8" width="11.5" height="18.4" rx="2.4" fill="#d7c0ff" stroke="#382b49" stroke-width="1.5"/><path d="M5.8 5.7 11.1 4.5v15l-5.3-1.2z" fill="#a88cef" stroke="#382b49" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.3" cy="12" r=".9" fill="#fff4cd"/><path d="M13 10.3h4.3V7.8l5 4.2-5 4.2v-2.5H13z" fill="#ff9bb3" stroke="#382b49" stroke-width="1.4" stroke-linejoin="round"/><path d="m16.1 3.8.6-1.4.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6z" fill="#f9a912"/></svg><span class="admin-signout-label">Sign out</span></button>
+  </div>
 </header>
 <main class="admin-wrap">
-  <section class="admin-card admin-gate" id="adminGate">
+  <div class="admin-layout admin-loading" id="adminLoading" role="status" aria-label="Loading admin dashboard">
+    <div class="admin-nav admin-skeleton-nav" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="admin-main" aria-hidden="true">
+      <header class="admin-heading"><div><i class="admin-shimmer admin-sk-heading"></i><i class="admin-shimmer admin-sk-identity"></i></div></header>
+      <div class="admin-card admin-skeleton-card">
+        <div class="admin-section-head"><div><i class="admin-shimmer admin-sk-title"></i><i class="admin-shimmer admin-sk-sub"></i></div><i class="admin-shimmer admin-sk-action"></i></div>
+        <div class="admin-filters"><i class="admin-shimmer admin-sk-input"></i><i class="admin-shimmer admin-sk-input"></i></div>
+        <div class="admin-skeleton-rows">
+          <div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <section class="admin-card admin-gate" id="adminGate" hidden>
     <h1>Admin Dashboard</h1>
     <p id="adminGateMessage" role="status">Checking your Firebase access…</p>
     <a class="btn yellow" href="login.html?mode=signin&amp;next=admin.html" id="adminLogin" hidden>Sign in</a>
     <button type="button" class="btn ghost" id="adminRetry" hidden>Retry</button>
   </section>
   <div class="admin-layout" id="adminWorkspace" hidden>
-    <nav class="admin-nav" aria-label="Admin sections">
+    <nav class="admin-nav" id="adminNavigation" aria-label="Admin sections">
       <a href="#courses"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#book"></use></svg>Courses</a>
       <a href="#content-builder"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#page"></use></svg>Content Builder</a>
       <a href="#lab"><svg aria-hidden="true"><use href="assets/images/lesson-icons.svg#flask"></use></svg>Lab</a>
@@ -252,7 +270,9 @@
 <script src="assets/js/data/lessons/subjects.js" defer></script>
 <script type="module">
 const timer = setTimeout(() => {
-  if (document.getElementById("adminGateMessage").textContent.startsWith("Checking")) {
+  if (!document.getElementById("adminLoading").hidden) {
+    document.getElementById("adminLoading").hidden = true;
+    document.getElementById("adminGate").hidden = false;
     document.getElementById("adminGateMessage").textContent = "Firebase is taking longer than expected to respond.";
     document.getElementById("adminRetry").hidden = false;
   }
@@ -260,6 +280,8 @@ const timer = setTimeout(() => {
 document.getElementById("adminRetry").onclick = () => location.reload();
 import("./assets/js/pages/admin.js").catch(() => {
   clearTimeout(timer);
+  document.getElementById("adminLoading").hidden = true;
+  document.getElementById("adminGate").hidden = false;
   document.getElementById("adminGateMessage").textContent = "Could not load Firebase. Check your connection and retry.";
   document.getElementById("adminRetry").hidden = false;
 });
