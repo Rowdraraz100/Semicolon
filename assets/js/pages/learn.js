@@ -2,7 +2,7 @@
 // Course content: assets/js/data/lessons/*.js (window.LESSONS). Worlds: assets/js/data/catalog.js.
 // learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
 // Progress is saved in localStorage ("coding-py") and synced to the account by assets/js/core/sync.js:
-import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone, courseComplete } from "../core/progress.js";
+import { PROGRESS_KEY, LESSON_XP, REPLAY_XP, COURSE_XP, localDay, readProgress, writeProgress, lessonsDone, courseComplete, dueReviews, scheduleReview, reviewId } from "../core/progress.js";
 import { readAbout, dailyGoal } from "../core/about.js";
 import { HEART_KEY, MAX_HEARTS, readHearts, loseHeart, heartWait, clock, heartRow } from "../core/hearts.js";
 import { withSiteFallback } from "../core/site-data.js";
@@ -368,9 +368,13 @@ function render() {
   next.innerHTML = (n ? "Next lesson" : "Start lesson") + icon("next");
   next.onclick = next.hidden ? null : () => open(n);
   if (!enrolled) return enrollView(c);
+  const due = reviewItems(c).length;
+  const review = due ? `<button type="button" class="review-card" id="reviewGo">${icon("again")}<span><b>Review your mistakes</b>` +
+    `<small>${due} question${due === 1 ? "" : "s"} ready · +${REPLAY_XP} XP · no hearts lost</small></span>${icon("next")}</button>` : "";
   const project = n >= L && (c.projectTitle || c.projectArticle) ? `<section class="book-project"><small>FINAL BOOK PROJECT</small><h2>${esc(c.projectTitle || "Put the ideas into practice")}</h2>${c.projectArticle ? `<div class="prose">${renderArticle(decodeArticle(c.projectArticle) || [])}</div>` : ""}</section>` : "";
-  $("path").innerHTML = `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + project + trophy(c, n >= L);
+  $("path").innerHTML = review + `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + project + trophy(c, n >= L);
   $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
+  if (due) $("reviewGo").onclick = openReview;
 }
 
 // The last stop on every path: the course certificate.
@@ -386,17 +390,38 @@ let lesson, idx, sel, pick, state;
 // The lesson plays a queue of step numbers. A wrong answer goes back to the end of the queue,
 // so every mistake is answered again before the lesson is complete.
 let lessonIndex, queue, cleared, retried;
+// Review mode: lesson.s holds questions you got wrong before; reviewing[k] is the review id of step k.
+let reviewing = null;
 
 function open(i) {
   if (!isLearner() || !isEnrolled(cur)) return;
   if (readHearts().n <= 0) return openNoHearts();
   const course = byKey.get(cur), item = course.L[i];
   if (!item || i > doneIn(cur)) return;
-  lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i;
+  lesson = { ...item, s: lessonSteps(course, item) }; lessonIndex = i; reviewing = null;
   queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
   $("play").classList.add("show"); step(); $("quit").focus();
 }
-function closePlay() { $("play").classList.remove("show"); render(); }
+
+// Questions due for review in this course that still exist (an admin edit may have removed one).
+function reviewItems(course) {
+  if (!isLearner()) return [];
+  return dueReviews(S, course.key).flatMap(r => {
+    const item = course.L[r.lesson], st = item && lessonSteps(course, item)[r.step];
+    if (!st || st.t === "article") return [];
+    return [{ ...r, s: st.t === "game" ? { ...st, t: st.kind } : st }];
+  });
+}
+function openReview() {
+  if (!isLearner() || !isEnrolled(cur)) return;
+  const items = reviewItems(byKey.get(cur)).slice(0, 8);
+  if (!items.length) return;
+  reviewing = items.map(r => r.id);
+  lesson = { n: "Review", s: items.map(r => r.s), src: items.map(r => r.lesson) }; lessonIndex = -1;
+  queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
+  $("play").classList.add("show"); step(); $("quit").focus();
+}
+function closePlay() { reviewing = null; $("play").classList.remove("show"); render(); }
 function hr(lost) {
   const n = readHearts().n;
   $("hearts").innerHTML = `<span class="hp-ico" aria-hidden="true">${heartIcon(n > 0)}</span><span class="hp-num">${n}</span><span class="sr-only"> of ${MAX_HEARTS} hearts left</span><small class="hp-wait">${n < MAX_HEARTS ? "+1 in " + clock(heartWait()) : ""}</small>` +
@@ -442,7 +467,7 @@ function step() {
     state = "teach";
   } else if (kind === "mc") {
     // Options are shuffled; data-i keeps each option's original index.
-    B.innerHTML = game + again + `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("");
+    B.innerHTML = game + again + `<h2>${esc(s.q)}</h2>` + shuffle(s.o.map((o, i) => [o, i])).map(([o, i]) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false">${esc(o)}</button>`).join("") + BIT_HELP;
     foot("", "", "", "CHECK", 1);
     B.querySelectorAll(".opt").forEach(b => b.onclick = () => {
       if (state !== "ask") return;
@@ -455,13 +480,13 @@ function step() {
     });
   } else if (kind === "type") {
     B.innerHTML = game + again + `<h2>${esc(s.q)}</h2><pre>${esc(s.a)}</pre><label for="typeAnswer">Your answer</label>
-      <input id="typeAnswer" class="type-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+      <input id="typeAnswer" class="type-answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">` + BIT_HELP;
     foot("", "", "", "CHECK", 1);
     $("typeAnswer").oninput = e => { sel = e.target.value; $("go").disabled = !sel.trim(); };
     $("typeAnswer").onkeydown = e => { if (e.key === "Enter" && state === "ask" && sel) check(); };
     $("typeAnswer").focus();
   } else {
-    B.innerHTML = game + again + `<h2>${esc(s.q)}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${shuffle(s.k).map(k => `<button class="chip">${esc(k)}</button>`).join("")}</div>`;
+    B.innerHTML = game + again + `<h2>${esc(s.q)}</h2><div class="slot" id="slot"></div><div class="chips" id="chips">${shuffle(s.k).map(k => `<button class="chip">${esc(k)}</button>`).join("")}</div>` + BIT_HELP;
     foot("", "", "", "CHECK", 1);
     B.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => {
       if (state !== "ask") return;
@@ -472,6 +497,44 @@ function step() {
       $("slot").append(e); pick.push(b); $("go").disabled = false;
     });
   }
+  if ($("bitAsk")) { bitHints = 0; $("bitAsk").onclick = askForHint; }
+}
+
+// ---- Ask Bit: AI hints (assets/js/core/tutor.js → functions/index.js) ----
+const BIT_HELP = `<div class="bit-help"><button type="button" class="bit-ask" id="bitAsk"><span class="bit-face">${BOT}</span><span>Ask Bit for a hint</span></button>` +
+  `<div class="bit-say" id="bitSay" aria-live="polite"></div></div>`;
+const MAX_HINTS = 3;
+let bitHints = 0;
+async function askForHint() {
+  const ask = $("bitAsk"), say = $("bitSay");
+  if (!ask || ask.disabled || bitHints >= MAX_HINTS) return;
+  const c = byKey.get(cur), s = lesson.s[idx], kind = stepKind(s), stepAtAsk = idx;
+  const source = c.L[reviewing ? lesson.src[idx] : lessonIndex];
+  const context = (source?.s || []).filter(t => t.t === "teach").map(t => [t.h, t.b, t.c].filter(Boolean).join("\n")).join("\n\n").slice(0, 1500);
+  const learner = kind === "mc" ? (sel == null ? "" : s.o[sel]) : kind === "type" ? (sel || "") : pick.map(b => b.textContent).join(" ");
+  ask.disabled = true; ask.lastElementChild.textContent = "Bit is thinking…";
+  const bubble = document.createElement("p"); bubble.className = "bit-msg";
+  try {
+    const { askBit } = await import("../core/tutor.js");
+    const { reply } = await askBit({
+      course: c.name, lesson: source?.n || lesson.n, kind, question: s.q,
+      choices: kind === "mc" ? s.o : kind === "ord" ? s.k : [],
+      answer: kind === "mc" ? s.o[s.a] : Array.isArray(s.a) ? s.a.join(" ") : String(s.a),
+      learner, context, hint: bitHints + 1, lang: document.documentElement.lang === "bn" ? "bn" : "en"
+    });
+    if (idx !== stepAtAsk || !$("bitSay")) return;
+    bitHints++;
+    bubble.textContent = reply;
+  } catch (err) {
+    if (idx !== stepAtAsk || !$("bitSay")) return;
+    bubble.classList.add("bit-err");
+    bubble.textContent = err.reason === "limit" ? "You’ve used all of today’s hints. Come back tomorrow!"
+      : err.reason === "signin" ? "Sign in again to ask Bit for hints."
+      : "Bit can’t answer right now. Try again in a moment.";
+  }
+  say.append(bubble);
+  ask.disabled = bitHints >= MAX_HINTS;
+  ask.lastElementChild.textContent = bitHints >= MAX_HINTS ? "That’s all my hints. You’ve got this!" : bitHints ? "Another hint" : "Ask Bit for a hint";
 }
 
 function check() {
@@ -489,12 +552,20 @@ function check() {
     ok = Array.isArray(s.a) ? got.join("\u0001") === s.a.join("\u0001") : got.join("") === s.a;
   }
   snd(ok ? "correct" : "wrong");
+  if ($("bitAsk")) $("bitAsk").disabled = true;
   if (ok) { state = "right"; return foot("ok", `${icon("check")} ${retried.has(idx) ? "You got it this time!" : "Nice!"}`, s.e || "", "CONTINUE"); }
+  const answer = kind === "mc" ? s.e : "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a);
+  if (reviewing) {
+    // Reviews don't cost hearts. The question just comes back at the end of this review.
+    retried.add(idx); state = "wrong";
+    return foot("no", "Not quite.", answer + " You’ll get another try at the end.", "GOT IT");
+  }
+  // Remember the mistake for a review tomorrow.
+  if (!retried.has(idx)) { S = readProgress(); scheduleReview(S, reviewId(cur, lessonIndex, idx), false); save(); }
   // Wrong: lose a heart (saved, so leaving the lesson doesn't bring it back) and see this one again later.
   const left = loseHeart();
   retried.add(idx);
   hr(true);
-  const answer = kind === "mc" ? s.e : "Answer: " + (Array.isArray(s.a) ? s.a.join(" ") : s.a);
   if (left > 0) { state = "wrong"; foot("no", `Not quite. ${left} hearts left.`, answer + " You’ll get another try at the end.", "GOT IT"); }
   else { state = "out"; foot("no", "Out of hearts", `${answer} Next heart in ${clock(heartWait())}.`, "BACK TO MAP"); }
 }
@@ -519,6 +590,7 @@ function finish() {
   $("bar").style.width = "100%";
   snd("complete");
   S = readProgress();
+  if (reviewing) return finishReview();
   const c = byKey.get(cur), first = lessonIndex === doneIn(cur);
   if (first) S.done[cur] = lessonIndex + 1;
   else S.baseXp += REPLAY_XP;
@@ -538,6 +610,19 @@ function finish() {
     : `<div class="win">${BOT}<h2>Lesson complete!</h2><p class="win-sub">${esc(lesson.n)}: you’re a star!</p><div class="xp">+${gain} XP</div><p>${readHearts().n} hearts left${retried.size ? ` · ${retried.size} mistake${retried.size === 1 ? "" : "s"} fixed` : " · no mistakes!"}</p></div>`;
   foot("ok", justCompleted ? "Amazing work!" : "Great job!", justCompleted ? "Your certificate is ready" : "See you on the next stop", "BACK TO MAP");
   state = "end";
+  confetti();
+}
+
+// Right on the first try moves a question to a later review; a mistake brings it back tomorrow.
+function finishReview() {
+  reviewing.forEach((id, k) => scheduleReview(S, id, !retried.has(k)));
+  const right = reviewing.length - retried.size;
+  S.baseXp += REPLAY_XP;
+  track(REPLAY_XP); save(); head();
+  $("body").innerHTML = `<div class="win">${BOT}<h2>Review complete!</h2><p class="win-sub">${right} of ${reviewing.length} right on the first try.</p><div class="xp">+${REPLAY_XP} XP</div>` +
+    `<p>${retried.size ? "The ones you missed come back tomorrow." : "Those will come back later to keep them fresh."}</p></div>`;
+  foot("ok", "Nice reviewing!", "Little and often is how memory sticks", "BACK TO MAP");
+  state = "end"; reviewing = null;
   confetti();
 }
 

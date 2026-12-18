@@ -39,6 +39,34 @@ const cleanSprint = v => recordMap(v, validDay, r => ({ b: capped(r.b, 999), x: 
 const sumX = map => Object.values(map).reduce((sum, r) => sum + r.x, 0);
 export const labXP = p => sumX(p.lab) + sumX(p.mystery) + sumX(p.sprint);
 
+// ---- Review (spaced repetition) ----
+//   review["course~lesson~step"] = { b: box 0-5, d: day it is due }   b = 9 (d = "-") means learned; kept so merges don't revive it
+// A wrong answer puts the question in box 0, due tomorrow. Each right answer in a review moves it up one box,
+// and the next review waits longer (REVIEW_GAPS days). After the last box it counts as learned.
+export const REVIEW_GAPS = [1, 2, 4, 7, 14, 30], REVIEW_DONE = 9;
+const REVIEW_ID = /^[a-z0-9-]{1,49}~\d{1,3}~\d{1,2}$/;
+const cleanReview = v => recordMap(v, k => REVIEW_ID.test(k), r => {
+  const b = Math.min(REVIEW_DONE, count(r.b));
+  return { b, d: b !== REVIEW_DONE && validDay(r.d) ? r.d : "-" };
+});
+// The record that saw the most recent activity wins: a later due day, or "learned".
+const laterReview = (x, y) => !x ? y : !y ? x : x.b === REVIEW_DONE ? x : y.b === REVIEW_DONE ? y : (y.d > x.d ? y : x);
+export const reviewId = (course, lesson, step) => `${course}~${lesson}~${step}`;
+export function dueReviews(progress, course, today = localDay()) {
+  return Object.entries(progress.review || {})
+    .filter(([id, r]) => id.startsWith(course + "~") && r.b !== REVIEW_DONE && validDay(r.d) && r.d <= today)
+    .sort((a, b) => a[1].d.localeCompare(b[1].d))
+    .map(([id]) => { const [, l, s] = id.split("~"); return { id, lesson: +l, step: +s }; });
+}
+export function scheduleReview(progress, id, right) {
+  const old = progress.review[id];
+  if (!right) { progress.review[id] = { b: 0, d: addDays(1) }; return; }
+  if (!old || old.b === REVIEW_DONE) return;
+  const b = old.b + 1;
+  progress.review[id] = b >= REVIEW_GAPS.length ? { b: REVIEW_DONE, d: "-" } : { b, d: addDays(REVIEW_GAPS[b]) };
+}
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d); }
+
 export function cleanProgress(value) {
   const { xp, baseXp, done, streak, best, last, days, enrolled, completed, bonuses, stats } = value || {};
   const lessonCounts = countMap(done);
@@ -54,7 +82,7 @@ export function cleanProgress(value) {
     days: countMap(days), enrolled: dateMap(enrolled), completed: dateMap(completed), bonuses: courseBonuses,
     // Lesson records for badges: perfect = lessons finished with no mistakes, fixed = mistakes answered right on the retry.
     stats: { perfect: 0, fixed: 0, ...countMap(stats) },
-    lab, labTries, labDays, mystery, sprint
+    lab, labTries, labDays, mystery, sprint, review: cleanReview(value?.review)
   };
 }
 
@@ -108,7 +136,8 @@ export function mergeProgress(left, right) {
     labTries: combine(a.labTries, b.labTries, larger),
     labDays: combine(a.labDays, b.labDays, larger),
     mystery: combine(a.mystery, b.mystery, (x, y) => !x ? y : !y ? x : (y.x > x.x ? y : x)),
-    sprint: combine(a.sprint, b.sprint, larger)
+    sprint: combine(a.sprint, b.sprint, larger),
+    review: combine(a.review, b.review, laterReview)
   });
 }
 const larger = (x, y) => !x ? y : !y ? x : Object.fromEntries(Object.keys({ ...x, ...y }).map(k => [k, Math.max(x[k] || 0, y[k] || 0)]));
