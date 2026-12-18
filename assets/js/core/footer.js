@@ -46,7 +46,7 @@
       <h4>Company</h4>
       ${link("about.html", "About Us")}
       ${link("blog.html", "Blog")}
-      ${link("team.html", "Our Team")}
+      ${link("team.html", "Team")}
     </nav>
     <nav class="ft-col" aria-label="Your account">
       <h4>Your account</h4>

@@ -25,7 +25,7 @@ export const SITE_PAGES = {
     title: ["Heading", ".page-heading h1"], intro: ["Introduction", ".page-heading p"],
     contactTitle: ["Contact box heading", ".contact-note h2"], contactText: ["Contact details", ".contact-note p"]
   }],
-  team: ["Our Team", {
+  team: ["Team", {
     title: ["Heading", ".team-heading h1"], intro: ["Introduction", ".team-heading p:last-of-type"]
   }],
   "join-team": ["Join the Team", {

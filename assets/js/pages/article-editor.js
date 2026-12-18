@@ -111,7 +111,6 @@ export function articleEditor(initial = [], label = "Article") {
         selection.removeAllRanges(); const next = document.createRange(); next.selectNodeContents(span); selection.addRange(next); rich.dispatchEvent(new Event("input", { bubbles: true }));
       }); controls.append(button); };
       apply("B", "font-weight", () => "800"); apply("I", "font-style", () => "italic");
-      const highlight = action("Highlight", () => { const selection = getSelection(); if (!selection?.rangeCount || selection.isCollapsed || !rich.contains(selection.getRangeAt(0).commonAncestorContainer)) return; const mark = document.createElement("mark"); try { selection.getRangeAt(0).surroundContents(mark); } catch { mark.append(selection.getRangeAt(0).extractContents()); selection.getRangeAt(0).insertNode(mark); } rich.dispatchEvent(new Event("input", { bubbles: true })); }); controls.append(highlight);
       const styleControl = (control, property) => { control.onchange = () => {
         const selection = getSelection(), liveRange = selection?.rangeCount ? selection.getRangeAt(0) : null, range = liveRange && rich.contains(liveRange.commonAncestorContainer) ? liveRange : savedRange; if (!range || !rich.contains(range.commonAncestorContainer) || (selection?.isCollapsed && !savedRange)) return;
         const span = document.createElement("span"); span.style.setProperty(property, control.value); try { range.surroundContents(span); } catch { span.append(range.extractContents()); range.insertNode(span); } rich.dispatchEvent(new Event("input", { bubbles: true }));

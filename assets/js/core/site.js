@@ -54,7 +54,7 @@
   ];
   const additional = [
     ["About Us", "spark", "about.html"], ["How It Works", "play", "how-it-works.html"],
-    ["Blog", "page", "blog.html"], ["Our Team", "talk", "team.html"],
+    ["Blog", "page", "blog.html"], ["Team", "talk", "team.html"],
     ["Contact", "keyboard", "contact.html"], ["Join the Team", "plus", "join-team.html"],
     ["Privacy Policy", "lock", "privacy.html"], ["Terms of Use", "check", "terms.html"]
   ];
