@@ -64,7 +64,11 @@ function busy(on) {
 }
 
 // ---- Create account (details first) or sign in ----
-let mode = new URLSearchParams(location.search).get("mode") === "signin" || next === ADMIN_PAGE || readAbout() ? "signin" : "join";
+// Explicit links win so a Join Now click cannot be changed to sign-in by remembered details.
+const requestedMode = new URLSearchParams(location.search).get("mode");
+let mode = requestedMode === "signin" || requestedMode === "join"
+  ? requestedMode
+  : (next === ADMIN_PAGE || readAbout() ? "signin" : "join");
 let joinReady = !!readPending();
 function setMode(m) {
   mode = m;

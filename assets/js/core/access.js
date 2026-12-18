@@ -4,7 +4,7 @@ import { canManageSite, registerAccountEmail, watchRole } from "./site-data.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
 export const ADMIN_PAGE = "admin.html";
-export const signInPage = next => "login.html?next=" + encodeURIComponent(next);
+export const signInPage = next => "login.html?mode=signin&next=" + encodeURIComponent(next);
 export const currentPage = () => (location.pathname.split("/").pop() || "index.html") + location.hash;
 
 const observers = new Set();

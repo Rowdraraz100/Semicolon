@@ -70,7 +70,7 @@
 
   const account = document.createElement("div");
   account.className = "site-menu-account";
-  const login = entry("Sign in / Join", "user", "login.html");
+  const login = entry("Sign in / Join", "user", "login.html?mode=join");
   login.dataset.auth = "guest";
   const out = document.createElement("button");
   out.type = "button";

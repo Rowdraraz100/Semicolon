@@ -50,7 +50,7 @@
     </nav>
     <nav class="ft-col" aria-label="Your account">
       <h4>Your account</h4>
-      <a href="login.html" data-auth="guest">Sign in / Join</a>
+      <a href="login.html?mode=join" data-auth="guest">Sign in / Join</a>
       ${link("profile.html", "My Profile", true)}
       <a href="learn.html" data-member-only>My Learning</a>
     </nav>

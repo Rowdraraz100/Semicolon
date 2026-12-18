@@ -87,7 +87,7 @@
     if (!queue.length) {
       play("complete");
       box.innerHTML = `<div class="hiw-end"><span aria-hidden="true">🎉</span><h3>Lesson complete! +${xp} XP</h3><p>${missed.size ? `You fixed ${missed.size} mistake${missed.size > 1 ? "s" : ""} on the way.` : "Perfect run, no mistakes!"} Sign in to save XP like this to your profile.</p>` +
-        `<div class="hiw-end-actions"><a class="btn pink" href="login.html?next=learn.html%23beginner">Start learning free</a><button type="button" class="btn" id="tryAgain">Play again</button></div></div>`;
+        `<div class="hiw-end-actions"><a class="btn pink" href="login.html?mode=join&amp;next=learn.html%23beginner">Start learning free</a><button type="button" class="btn" id="tryAgain">Play again</button></div></div>`;
       $("tryAgain").onclick = restart; return;
     }
     const i = queue[0], item = QUESTIONS[i];
