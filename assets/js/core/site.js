@@ -99,11 +99,9 @@
     } else {
       item.className = "desktop-nav-link";
       if (desktopPrimary.has(args[2])) item.classList.add("desktop-primary");
-      const shortLabels = { "My Learning": "Learn", "All courses": "Courses", "The Lab": "Lab", "Learning Studio": "Studio", "Study centre": "Study", "Notifications": "Alerts", "About Us": "About", "How It Works": "How it works", "Join the Team": "Join team" };
-      const full = document.createElement("span"), short = document.createElement("span");
-      full.className = "desktop-label-full"; full.textContent = args[0];
-      short.className = "desktop-label-short"; short.textContent = shortLabels[args[0]] || args[0];
-      item.setAttribute("title", args[0]); item.setAttribute("aria-label", args[0]); item.replaceChildren(full, short);
+      item.setAttribute("title", args[0]);
+      item.setAttribute("aria-label", args[0]);
+      item.textContent = args[0];
     }
     if (args[2] === "learn.html") item.dataset.learningNav = "";
     if (item.getAttribute("aria-current") === "page") item.classList.add("on");
@@ -115,10 +113,12 @@
     const summary = document.createElement("summary");
     summary.textContent = "More pages";
     more.append(summary);
-    desktopItems.forEach((item, i) => {
-      if (!sidebarPrimary.has(allPages[i][2])) more.append(item);
+    const mainItems = desktopItems.filter((item, i) => {
+      if (sidebarPrimary.has(allPages[i][2])) return true;
+      more.append(item);
+      return false;
     });
-    desktop.replaceChildren(...desktopItems.filter((_, i) => sidebarPrimary.has(allPages[i][2])), more);
+    desktop.replaceChildren(...mainItems, more);
   } else desktop.replaceChildren(...desktopItems);
 
   const account = document.createElement("div");

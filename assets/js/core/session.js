@@ -117,9 +117,10 @@
         learning.dataset.auth = "user";
         menu.prepend(learning);
       }
-      const shortcutSlot = document.querySelector("[data-profile-shortcut]") || document.querySelector(".site-desktop-nav > .right");
+      const shortcutSlot = document.querySelector("[data-profile-shortcut]") || document.querySelector("header.wrap nav > .right");
       if (shortcutSlot) shortcutSlot.prepend(profileShortcut(u));
       document.querySelectorAll('[data-auth="signin"]').forEach(el => {
+        if (shortcutSlot?.contains(el) && shortcutSlot.querySelector(".burger")) return;
         const account = chip(u);
         el.after(account);
         if (menu && el.closest("header .right") && !shortcutSlot?.contains(el)) account.after(profileShortcut(u));
