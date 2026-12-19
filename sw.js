@@ -1,5 +1,5 @@
 // Public learning shell and lesson assets. Never cache authenticated API or database responses.
-const CACHE = "semicolon-learning-v3";
+const CACHE = "semicolon-v1.0.0";
 const urls = [
   "index.html",
   "programs.html",
@@ -115,7 +115,19 @@ const urls = [
   "assets/js/core/verified-progress.js",
   "assets/js/pages/assessment.js",
   "assets/js/pages/public-portfolio.js",
-  "assets/js/pages/study.js"
+  "assets/js/pages/study.js",
+  "play.html",
+  "assets/css/adventure-hub.css",
+  "assets/css/motion.css",
+  "assets/js/core/game-engine.js",
+  "assets/js/core/game-rules.js",
+  "assets/js/core/bit-avatar.js",
+  "assets/js/core/voice-learning.js",
+  "assets/js/data/play-games.js",
+  "assets/js/pages/play-arena.js",
+  "assets/js/pages/play-labs.js",
+  "assets/js/pages/play-hub.js",
+  "assets/js/core/navigation-progress.js"
 ];
 const absolute = path => new URL(path, self.location).href;
 const staticURLs = new Set(urls.map(absolute));

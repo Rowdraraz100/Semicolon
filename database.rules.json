@@ -163,6 +163,14 @@
     },
     "auditLogs": { ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'", ".indexOn": ["at"] },
     "publicPortfolios": { "$id": { ".read": "$id.matches(/^[a-f0-9]{32}$/)" } },
+    "playRooms": {
+      ".indexOn": ["expiresAt"],
+      "$code": {
+        "state": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'user' && data.parent().child('members').child(auth.uid).exists() && data.parent().child('expiresAt').val() > now"
+        }
+      }
+    },
     "siteContent": {
       ".read": true,
       "courses": {

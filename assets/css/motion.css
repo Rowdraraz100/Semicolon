@@ -1,0 +1,19 @@
+/* Shared, lightweight motion: never delay navigation or make the loading shell blank. */
+:root{scroll-behavior:smooth}
+:where(a,button,input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(.btn,.side-link,.site-menu-item,.admin-action,.upgrade-tabs a,.play-nav a,.world-stop,.site-menu-item){transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+:where(.btn,.side-link,.site-menu-item,.admin-action,.play-nav a,.world-stop):active:not(:disabled){transform:translateY(1px)}
+:where(.upgrade-card,.play-card,.page-card,.admin-card,.pf-tile){transition:box-shadow .18s ease,border-color .18s ease}
+:where(.upgrade-card,.play-card,.page-card,.admin-card,.pf-tile):focus-within{border-color:color-mix(in srgb,var(--line) 70%,#7b4fd6)}
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:site-page-out 110ms ease-out both}
+  ::view-transition-new(root){animation:site-page-in 180ms ease-out both}
+  @keyframes site-page-out{to{opacity:.55}}
+  @keyframes site-page-in{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}

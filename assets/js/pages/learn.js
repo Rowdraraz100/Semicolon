@@ -1,3 +1,4 @@
+import { attachVoiceControls, stopVoice } from "../core/voice-learning.js";
 // Lesson app: a Duolingo-style path of short lessons for every Semicolon course.
 // Course content: assets/js/data/lessons/*.js (window.LESSONS). Worlds: assets/js/data/catalog.js.
 // learn.html#<course slug> opens a course (e.g. #beginner, #web-development).
@@ -436,7 +437,7 @@ function openReview() {
   queue = lesson.s.map((_, k) => k); cleared = 0; retried = new Set();
   $("play").classList.add("show"); step(); $("quit").focus();
 }
-function closePlay() { reviewing = null; $("play").classList.remove("show"); render(); }
+function closePlay() { stopVoice(); reviewing = null; $("play").classList.remove("show"); render(); }
 function hr(lost) {
   const n = readHearts().n;
   $("hearts").innerHTML = `<span class="hp-ico" aria-hidden="true">${heartIcon(n > 0)}</span><span class="hp-num">${n}</span><span class="sr-only"> of ${MAX_HEARTS} hearts left</span><small class="hp-wait">${n < MAX_HEARTS ? "+1 in " + clock(heartWait()) : ""}</small>` +
@@ -463,6 +464,7 @@ function lessonSteps(course, item) {
 const stepKind = step => step.t === "game" ? step.kind : step.t;
 
 function step() {
+  stopVoice();
   hr(); state = "ask"; sel = null; pick = [];
   idx = queue[0];
   const c = byKey.get(cur), s = lesson.s[idx], kind = stepKind(s), B = $("body");
@@ -478,6 +480,7 @@ function step() {
       <header class="article-header"><p>${esc(module?.name || c.name)}</p><h2>${esc(lesson.n)}</h2><a class="article-study-link" target="_blank" rel="noopener" href="study.html?kind=bookmark&amp;title=${encodeURIComponent(lesson.n)}&amp;href=${encodeURIComponent("learn.html?lesson=" + lessonIndex + "#" + c.slug)}#notes">Save note or bookmark</a></header>
       <div class="prose">${renderArticle(s.blocks)}</div>
     </article>`;
+    attachVoiceControls(B.querySelector(".article-header"), { text: () => B.querySelector(".learning-article .prose")?.innerText || lesson.n });
     foot("", "", "", lesson.s.length > 1 ? "START PRACTICE" : "FINISH LESSON");
     state = "teach";
   } else if (kind === "mc") {

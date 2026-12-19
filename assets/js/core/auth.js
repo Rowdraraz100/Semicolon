@@ -18,7 +18,7 @@ document.addEventListener("click", event => {
 });
 
 onAccessChanged(({ status, user }) => {
-  if (status === "admin") {
+  if (status === "admin" && !document.documentElement.hasAttribute("data-public-receipt")) {
     location.replace(ADMIN_PAGE);
     return;
   }

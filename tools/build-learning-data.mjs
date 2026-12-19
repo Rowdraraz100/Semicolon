@@ -20,3 +20,7 @@ for (const file of ["lab/bug-cases.js", "lab/reverse.js"]) {
 }
 const lab = vm.runInContext("Object.fromEntries([...CASES.map(item => [item.id, { level: item.level, mode: 'cases' }]), ...REVERSE.map(item => [item.id, { level: item.level, mode: 'reverse' }])])", ctx);
 writeFileSync(new URL("../functions/lab-rewards.json", import.meta.url), JSON.stringify(lab, null, 2) + "\n");
+const playContext = vm.createContext({});
+vm.runInContext(readFileSync(new URL("../assets/js/data/play-games.js", import.meta.url), "utf8").replace(/export const /g, "const "), playContext);
+writeFileSync(new URL("../functions/play-catalog.json", import.meta.url), JSON.stringify(vm.runInContext("({ games: PLAY_GAMES, items: BIT_ITEMS })", playContext), null, 2) + "\n");
+copyFileSync(new URL("../assets/js/core/game-rules.js", import.meta.url), new URL("../functions/game-rules.js", import.meta.url));

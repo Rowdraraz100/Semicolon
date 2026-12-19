@@ -6,6 +6,7 @@
   if (!el) return;
 
   const year = new Date().getFullYear();
+  const release = "v1.0.0";
   const here = location.pathname.split("/").pop() || "index.html";
   const link = (href, text, members = false) => `<a href="${href}"${members ? " data-member-only" : ""}${href === here ? ' aria-current="page"' : ""}>${text}</a>`;
 
@@ -38,6 +39,7 @@
       <h4>Learn</h4>
       ${link("programs.html", "Learning Programs")}
       ${link("study.html#search", "Search Semicolon")}
+      ${link("play.html", "Adventure Hub")}
       ${link("how-it-works.html", "How It Works")}
       <a href="learn.html#beginner">🐍 Python Beginner</a>
       <a href="learn.html#advanced">⚙️ Python Advanced</a>
@@ -58,7 +60,7 @@
   </div>
 
   <div class="ft-bottom">
-    <span>© ${year} Semicolon. All rights reserved.</span>
+    <span>© ${year} Semicolon. All rights reserved. <span class="ft-version" aria-label="Release ${release}" data-no-i18n>${release}</span></span>
     <span class="ft-legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a></span>
     <span class="ft-made">Made with 💛 and a lot of <b>;</b></span>
     <button type="button" class="ft-top" aria-label="Back to top">↑</button>

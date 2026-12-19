@@ -1,3 +1,4 @@
+import { attachVoiceControls, stopVoice } from "../core/voice-learning.js";
 import { askBit } from "../core/tutor.js";
 import { runCode } from "../core/sandbox.js";
 import { onAccessChanged, currentAccess } from "../core/access.js";
@@ -7,6 +8,13 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 import { escapeMarkup as esc } from "../core/article.js";
 
 const $ = id => document.getElementById(id);
+const coach = new URLSearchParams(location.search).get("coach");
+if (coach) { $("bitQuestion").value = coach.slice(0, 1000); }
+const voiceHost = $("studioVoiceControls");
+if (voiceHost) attachVoiceControls(voiceHost, {
+  input: $("bitQuestion"),
+  text: () => [...$("bitChat").querySelectorAll(".bit")].at(-1)?.textContent || ""
+});
 const callCommunity = httpsCallable(getFunctions(app, "us-central1"), "communityAction");
 const tabs = ["tutor", "playground", "community"];
 function route() {
@@ -18,7 +26,7 @@ function route() {
     else link.removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange", route); route();
+window.addEventListener("hashchange", () => { stopVoice(); route(); }); route();
 
 // Multi-turn tutor reuses the existing authenticated, rate-limited Cloud Function.
 let history = [], busy = false;

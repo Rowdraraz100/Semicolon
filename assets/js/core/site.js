@@ -1,11 +1,33 @@
 (() => {
-  const desktop = document.getElementById("menu");
-  const burger = document.getElementById("burger");
-  if (!burger) return;
+  let desktop = document.getElementById("menu");
+  let burger = document.getElementById("burger");
+  if (!burger) {
+    const right = document.querySelector("header.wrap nav .right");
+    if (!right) return;
+    burger = document.createElement("button"); burger.type = "button"; burger.id = "burger"; burger.className = "burger";
+    burger.innerHTML = "<span></span><span></span><span></span>";
+    right.append(burger);
+  }
 
   const mobile = matchMedia(burger.dataset.mobileQuery || "(max-width: 980px)");
   const anchor = burger.closest("[data-menu-anchor], .learn-nav-row, nav");
   const path = location.pathname.split("/").pop() || "index.html";
+  if (!desktop) {
+    desktop = anchor.querySelector(".links");
+    if (!desktop) {
+      desktop = document.createElement("div"); desktop.className = "links";
+      anchor.insertBefore(desktop, anchor.querySelector(".right"));
+    }
+    desktop.id = "menu";
+  }
+  if (path !== "learn.html") {
+    anchor.classList.add("site-desktop-nav");
+    const header = anchor.closest("header.wrap");
+    if (header && "ResizeObserver" in window) {
+      const resize = () => document.documentElement.style.setProperty("--site-navbar-height", Math.ceil(anchor.getBoundingClientRect().height) + 10 + "px");
+      new ResizeObserver(resize).observe(anchor); resize();
+    }
+  }
   const panel = document.createElement("nav");
   panel.id = "mobileMenu";
   panel.className = "site-mobile-menu";
@@ -34,7 +56,7 @@
       item.setAttribute("aria-haspopup", "dialog");
     } else {
       item.href = href;
-      if (href === path) item.setAttribute("aria-current", "page");
+      if (href === path || href === path + location.hash) item.setAttribute("aria-current", "page");
     }
     item.className = "site-menu-item";
     if (memberOnly) item.dataset.memberOnly = "";
@@ -54,14 +76,36 @@
     ["Learning Studio", "spark", "studio.html", null, true],
     ["Study centre", "book", "study.html#notes", null, true],
     ["Notifications", "talk", "study.html#notifications", null, true],
-    ["Programs", "map", "programs.html"]
+    ["Programs", "map", "programs.html"],
+    ["Adventure", "spark", "play.html"]
   ];
   const additional = [
     ["About Us", "spark", "about.html"], ["How It Works", "play", "how-it-works.html"],
     ["Blog", "page", "blog.html"], ["Team", "talk", "team.html"],
     ["Contact", "keyboard", "contact.html"], ["Join the Team", "plus", "join-team.html"]
   ];
-  for (const args of [...primary, ...additional]) panel.append(entry(...args));
+  const allPages = [...primary, ...additional];
+  for (const args of allPages) panel.append(entry(...args));
+  // Both presentations are generated from one list; the desktop version
+  // uses direct links instead of a second dropdown menu.
+  desktop.replaceChildren(...allPages.map(args => {
+    const item = entry(...args);
+    if (path === "learn.html") {
+      item.className = "side-link";
+      item.querySelector(".site-menu-arrow")?.remove();
+      item.querySelector(".site-menu-icon")?.classList.add("learn-icon");
+    } else {
+      item.className = "desktop-nav-link";
+      const shortLabels = { "My Learning": "Learn", "All courses": "Courses", "The Lab": "Lab", "Learning Studio": "Studio", "Study centre": "Study", "Notifications": "Alerts", "About Us": "About", "How It Works": "How it works", "Join the Team": "Join team" };
+      const full = document.createElement("span"), short = document.createElement("span");
+      full.className = "desktop-label-full"; full.textContent = args[0];
+      short.className = "desktop-label-short"; short.textContent = shortLabels[args[0]] || args[0];
+      item.setAttribute("title", args[0]); item.setAttribute("aria-label", args[0]); item.replaceChildren(full, short);
+    }
+    if (args[2] === "learn.html") item.dataset.learningNav = "";
+    if (item.getAttribute("aria-current") === "page") item.classList.add("on");
+    return item;
+  }));
 
   const account = document.createElement("div");
   account.className = "site-menu-account";
@@ -75,6 +119,8 @@
   out.onclick = () => window.dispatchEvent(new Event("semicolon:signout"));
   account.append(login, out);
   panel.append(account);
+  const desktopOut = out.cloneNode(true); desktopOut.className = path === "learn.html" ? "side-link" : "desktop-nav-link desktop-signout"; desktopOut.onclick = out.onclick;
+  desktop.append(desktopOut);
 
   desktop?.querySelector("a.on")?.setAttribute("aria-current", "page");
   burger.setAttribute("aria-controls", panel.id);
@@ -104,5 +150,5 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); setMenu(false, true); }
   });
-  mobile.addEventListener("change", event => { if (!event.matches) setMenu(false); });
+  mobile.addEventListener("change", () => setMenu(false));
 })();

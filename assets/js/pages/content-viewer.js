@@ -1,3 +1,6 @@
+import { attachVoiceControls, stopVoice } from "../core/voice-learning.js";
+import { mountGameQuestion } from "../core/game-engine.js";
+import { checkGameAnswer } from "../core/game-rules.js";
 import { translateLearningNodes } from "../core/learning-translation.js";
 import { auth } from "../core/firebase.js";
 import { readSiteData, siteDatabase } from "../core/site-data.js";
@@ -82,6 +85,7 @@ function renderBlock(block, key) {
   if (block.type === "numbered") return `<ol>${rich}</ol>`;
   if (block.type === "link" && /^https:\/\//i.test(block.url || "")) return `<p><a href="${escapeHTML(block.url)}" target="_blank" rel="noopener noreferrer">${rich || escapeHTML(block.url)}</a></p>`;
   if (block.type === "practice") return `<aside class="content-practice"><h4>${escapeHTML(block.text || "Practice activity")}</h4><p>${escapeHTML(block.instructions)}</p><p><strong>Try it in real life</strong><br>${escapeHTML(block.application)}</p><small>Submit as ${escapeHTML(block.submission || "Written response")}</small></aside>`;
+  if (block.type === "game") return `<div class="content-interactive-game" data-content-game="${escapeHTML(key)}"></div>`;
   if (block.type === "quiz") return quizMarkup({ ...block, items: block.items }, key || block.id || "block-quiz");
   return rich;
 }
@@ -100,6 +104,7 @@ function moduleProject(module) {
 function makeCertificateId() { return `SC-${contentId.toUpperCase().slice(0, 18)}-${Date.now().toString(36).toUpperCase()}`; }
 
 function draw(item) {
+  stopVoice();
   activeItem = normalizeItem(item); learnerProgress = readLearnerProgress();
   activeOwner = currentAccess().status === "user" ? currentAccess().user.uid : "guest";
   const image = activeItem.cover ? `<img class="student-content-cover" src="${escapeHTML(activeItem.cover)}" alt="${escapeHTML(activeItem.title)} cover">` : "";
@@ -115,11 +120,15 @@ function draw(item) {
     event.preventDefault(); document.getElementById(link.dataset.contentLesson)?.scrollIntoView({ block: "start" });
   });
   const allLessons = visibleModules.flatMap(module => module.lessons);
+  host.querySelectorAll(".content-published-lesson").forEach(article => {
+    const heading = article.querySelector("h3");
+    if (heading) { const controls = document.createElement("div"); heading.after(controls); attachVoiceControls(controls, { text: () => [...article.querySelectorAll("p,h2,h3,li")].filter(node=>!node.closest("form,.content-interactive-game,.voice-controls")).map(node=>node.textContent).join("\n") }); }
+  });
   const requireProjectsForCertificate = activeItem.certificate?.requireProjects !== false;
   const requiredProjects = requireProjectsForCertificate ? visibleModules.filter(module => module.project?.required !== false && module.project) : [];
   const requiredQuizzes = lesson => [
     ...(lesson.quizzes || []).map((quiz, index) => ({ quiz, key: `${lesson.id}-quiz-${index}` })),
-    ...(lesson.blocks || []).filter(block => block.type === "quiz").map(block => ({ quiz: block, key: `${lesson.id}-${block.id || "block-quiz"}` }))
+    ...(lesson.blocks || []).filter(block => block.type === "quiz" || block.type === "game").map(block => ({ quiz: block, key: `${lesson.id}-${block.id || "block-quiz"}` }))
   ].filter(({ quiz }) => quiz.required !== false);
   const lessonReady = lesson => requiredQuizzes(lesson).every(({ key }) => learnerProgress.quizzes[key] === true);
   const moduleComplete = module => module.lessons.every(lesson => learnerProgress.completed.includes(lesson.id)) && (!module.project || module.project.required === false || learnerProgress.projects[module.id]?.completed === true);
@@ -143,6 +152,7 @@ function draw(item) {
   };
   const examLink = document.createElement("a"); examLink.textContent = "Final assessment"; examLink.href = "assessment.html#content/" + encodeURIComponent(contentId); examLink.hidden = true;
   completion.append(completionStatus, certificateButton, examLink, verifyButton, verifyLink); host.append(completion);
+  const gameCards = [];
   function updateCompletion() {
     const checking = currentAccess().status === "checking";
     const courseReady = allLessons.length > 0 && allLessons.every(lesson => learnerProgress.completed.includes(lesson.id)) && requiredProjects.every(module => learnerProgress.projects[module.id]?.completed === true);
@@ -157,6 +167,10 @@ function draw(item) {
       if (projectForm) projectForm.querySelectorAll("input, textarea, button").forEach(control => { control.disabled = checking || !unlocked || !module.lessons.every(lesson => learnerProgress.completed.includes(lesson.id)); });
     });
     host.querySelectorAll("form.content-quiz input, form.content-quiz button").forEach(control => { control.disabled = checking; });
+    for (const game of gameCards) {
+      game.button.disabled = checking || game.holder.closest(".content-published-module")?.classList.contains("locked") || !game.controller.complete();
+      game.holder.classList.toggle("completed-game", learnerProgress.quizzes[game.key] === true);
+    }
     completionStatus.textContent = checking ? "Checking your learning account…" : courseReady ? "Course complete! Your certificate is ready." : `${allLessons.filter(lesson => learnerProgress.completed.includes(lesson.id)).length} of ${allLessons.length} lessons complete`;
     certificateButton.hidden = checking || !courseReady;
     examLink.hidden = checking || !courseReady || currentAccess().status !== "user";
@@ -180,6 +194,22 @@ function draw(item) {
     } catch { form.querySelector(".content-project-status").textContent = "Saved locally, but could not send it to the admin yet."; }
   });
   host.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); if (!selected) { feedback.textContent = "Choose an answer first."; return; } const correct = Number(form.dataset.correct) === Number(selected.value); feedback.textContent = `${correct ? "That’s right." : "Not quite."} ${form.dataset.explanation || ""}`; feedback.classList.toggle("correct", correct); feedback.classList.toggle("incorrect", !correct); if (correct && form.dataset.quizKey) { learnerProgress.quizzes[form.dataset.quizKey] = true; writeLearnerProgress(); updateCompletion(); } }));
+  for (const lesson of allLessons) for (const block of (lesson.blocks||[]).filter(block=>block.type==="game")) {
+    const key=lesson.id+"-"+(block.id||"block-quiz");
+    const holder=[...host.querySelectorAll("[data-content-game]")].find(node=>node.dataset.contentGame===key);
+    if(!holder)continue;
+    const mount=document.createElement("div"),button=document.createElement("button"),feedback=document.createElement("p");
+    button.type="button";button.className="btn yellow";button.textContent="Check game answer";button.disabled=true;feedback.className="play-feedback";feedback.hidden=true;feedback.setAttribute("role","status");
+    holder.append(mount,button,feedback);
+    const controller=mountGameQuestion(mount,block.game,ready=>{button.disabled=!ready||currentAccess().status==="checking";});
+    gameCards.push({holder,button,controller,key});
+    button.onclick=()=>{
+      if(button.disabled||!controller.complete())return;
+      const correct=checkGameAnswer(block.game,controller.answer());feedback.hidden=false;feedback.className="play-feedback "+(correct?"good":"try");
+      feedback.textContent=(correct?"Game completed!":"Not quite — try again.")+(block.game?.explanation?" "+block.game.explanation:"");
+      if(correct){learnerProgress.quizzes[key]=true;writeLearnerProgress();updateCompletion();}
+    };
+  }
   refreshCompletion = updateCompletion;
   updateCompletion();
   void translateLearningNodes(host);

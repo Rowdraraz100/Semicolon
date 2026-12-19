@@ -1,3 +1,6 @@
+import { mountGameQuestion } from "../core/game-engine.js";
+import { normalizeGameQuestion, checkGameAnswer } from "../core/game-rules.js";
+import { PLAY_GAMES } from "../data/play-games.js";
 import { uploadLearningMedia } from "../core/media.js";
 import { canEditLearning } from "../core/site-data.js";
 const $ = id => document.getElementById(id);
@@ -6,13 +9,13 @@ const uid = prefix => `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice
 const slug = value => value.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 45) || "learning-content";
 const labels = { book: "Book", course: "Course", program: "Custom Learning Program" };
 const templateSections = ["Lesson Introduction", "What You Will Learn", "Main Explanation", "Important Concepts", "Examples and Illustrations", "Real-Life Situations", "Key Takeaways", "Practice Activity", "Situation-Based Quiz", "Lesson Summary"];
-const blockTypes = ["heading", "subheading", "paragraph", "bullet", "numbered", "quote", "highlight", "table", "image", "video", "audio", "pdf", "code", "link", "callout", "practice", "quiz"];
-const blockLabel = { heading: "Main heading", subheading: "Subheading", paragraph: "Paragraph", bullet: "Bullet points", numbered: "Numbered list", quote: "Quote", highlight: "Highlighted text", table: "Table", image: "Image", video: "Video", audio: "Audio", pdf: "PDF resource", code: "Code block", link: "Link", callout: "Callout box", practice: "Practice activity", quiz: "Situation-based quiz" };
+const blockTypes = ["heading", "subheading", "paragraph", "bullet", "numbered", "quote", "highlight", "table", "image", "video", "audio", "pdf", "code", "link", "callout", "practice", "quiz", "game"];
+const blockLabel = { heading: "Main heading", subheading: "Subheading", paragraph: "Paragraph", bullet: "Bullet points", numbered: "Numbered list", quote: "Quote", highlight: "Highlighted text", table: "Table", image: "Image", video: "Video", audio: "Audio", pdf: "PDF resource", code: "Code block", link: "Link", callout: "Callout box", practice: "Practice activity", quiz: "Situation-based quiz", game: "Interactive game" };
 const emptyContent = meta => ({ ...meta, status: "draft", nodes: [], intro: null, certificate: { title: "Certificate of completion", accent: "#d8b458", signature: "Semicolon Learning Team", requireProjects: true }, updatedAt: Date.now() });
 const makeProject = (title = "Real-life application") => ({ title, instructions: "", application: "", submission: "Written response", resourceUrl: "", required: true });
 const makeModule = (title = "New chapter / module") => ({ id: uid("chapter"), type: "module", title, status: "published", collapsed: false, overview: "", cover: "", introVideo: "", resources: [], project: null, lessons: [] });
 const makeLesson = (title = "New lesson") => ({ id: uid("lesson"), type: "lesson", title, status: "published", blocks: [], practice: null, quizzes: [] });
-const newBlock = type => ({ id: uid("block"), type, text: type === "heading" ? "New heading" : "", url: "", items: type === "quiz" ? ["", "", ""] : [], correct: 0, explanation: "", points: 1, instructions: "", application: "", submission: "Written response" });
+const newBlock = type => ({ ...(type === "game" ? { game: { kind: "mc", prompt: "", options: ["", ""], correct: 0, explanation: "" }, required: true } : {}), id: uid("block"), type, text: type === "heading" ? "New heading" : "", url: "", items: type === "quiz" ? ["", "", ""] : [], correct: 0, explanation: "", points: 1, instructions: "", application: "", submission: "Written response" });
 
 function normalizeProject(project) {
   if (!project || typeof project !== "object") return null;
@@ -57,6 +60,11 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
   async function save() {
     if (!active || !dirty || !canEditLearning(role())) return;
     if (saving) return new Promise(resolve => saveWaiters.push(resolve));
+    if (active.status === "published" && active.nodes.filter(module=>module.status!=="unpublished").flatMap(module=>(module.lessons||[]).filter(lesson=>lesson.status!=="unpublished")).flatMap(lesson=>lesson.blocks||[]).some(block=>block.type==="game"&&!normalizeGameQuestion(block.game))) {
+      status("Complete the interactive game before saving published content.");
+      saveWaiters.splice(0).forEach(resolve=>resolve(false));
+      return false;
+    }
     saving = true; const savedGeneration = generation; const snapshot = JSON.stringify(active), savingId = active.id;
     const record = records[savingId], expected = active?.revision || 0; let failed = false;
     try {
@@ -339,6 +347,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     const head = document.createElement("header"), kind = document.createElement("strong"); head.className = "content-block-head"; kind.textContent = `${index + 1}. ${blockLabel[block.type]}`;
     const up = treeButton("↑", "Move block up", () => moveBlock(lesson, index, -1)); const down = treeButton("↓", "Move block down", () => moveBlock(lesson, index, 1)); const remove = treeButton("Remove", "Remove block", () => { lesson.blocks.splice(index, 1); setDirty(); drawNode(); });
     head.append(kind, up, down, remove); card.append(head);
+    if (block.type === "game") { card.append(renderGameEditor(block)); return card; }
     if (["practice", "quiz"].includes(block.type)) { card.append(block.type === "quiz" ? renderQuizBlock(block) : renderPracticeBlock(block)); return card; }
     if (["image", "video", "audio", "pdf", "link"].includes(block.type)) {
       const url = document.createElement("input"); url.placeholder = "https:// media URL"; url.value = block.url || ""; url.oninput = () => { block.url = url.value.trim(); setDirty(); updateMediaPreview(card, block); }; card.append(url);
@@ -407,6 +416,51 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     });
     return box;
   }
+  function renderGameEditor(block) {
+    const box = document.createElement("div"); box.className = "practice-block-body";
+    block.game ||= { kind: "mc", prompt: "", options: ["", ""], correct: 0 };
+    let game = block.game;
+    const label = document.createElement("label"); label.textContent = "Game type";
+    const kind = document.createElement("select");
+    const types = { mc: "Multiple choice", blank: "Fill in the blank", match: "Match the pairs", order: "Order the pieces", memory: "Memory cards" };
+    for (const [value, name] of Object.entries(types)) kind.add(new Option(name,value));
+    kind.value = game.kind; kind.onchange = () => {
+      const prompt = game.prompt || "";
+      block.game = { kind: kind.value, prompt, explanation: game.explanation || "", ...(kind.value === "mc" ? { options: ["", ""], correct: 0 } : kind.value === "blank" ? { answers: [""] } : kind.value === "order" ? { items: ["", ""] } : { pairs: [{ left:"",right:"" },{left:"",right:""}] }) };
+      setDirty(); drawNode();
+    };
+    label.append(kind); box.append(label);
+    const templateLabel = document.createElement("label"); templateLabel.textContent = "Start from a game template";
+    const templates = PLAY_GAMES.flatMap(pack => pack.questions).filter(q => q.kind === game.kind);
+    const template = document.createElement("select"); template.add(new Option("Choose an example…",""));
+    templates.forEach((question,index)=>template.add(new Option(question.prompt,String(index))));
+    template.onchange = () => { if(template.value==="")return;block.game=structuredClone(templates[Number(template.value)]);setDirty();drawNode(); };
+    templateLabel.append(template);box.append(templateLabel,inputField("Activity question",game,"prompt",true));
+    function lines(labelText, values, receive) {
+      const label = document.createElement("label"), field = document.createElement("textarea");
+      label.textContent = labelText;field.rows=4;field.value=(values||[]).join("\n");
+      field.oninput=()=>{receive(field.value.split("\n").map(line=>line.trim()).filter(Boolean));setDirty();};label.append(field);box.append(label);
+    }
+    if(game.kind==="mc"){
+      lines("Answer choices (one per line)",game.options,values=>{game.options=values;});
+      const correctLabel=document.createElement("label");correctLabel.textContent="Correct option number";
+      const correct=document.createElement("input");correct.type="number";correct.min="1";correct.max="8";correct.value=Number(game.correct||0)+1;
+      correct.oninput=()=>{game.correct=Math.max(0,Number(correct.value)-1);setDirty();};correctLabel.append(correct);box.append(correctLabel);
+    }else if(game.kind==="blank") lines("Accepted answers (one per line)",game.answers,values=>{game.answers=values;});
+    else if(game.kind==="order") lines("Pieces in the correct order (one per line)",game.items,values=>{game.items=values;});
+    else lines("Pairs (one per line: item | match)",(game.pairs||[]).map(pair=>pair.left+" | "+pair.right),values=>{game.pairs=values.map(value=>{const [left,right]=value.split("|").map(v=>v.trim());return {left:left||"",right:right||""};});});
+    box.append(inputField("Explanation",game,"explanation",true));
+    const required=document.createElement("label");required.className="admin-toggle";const check=document.createElement("input");check.type="checkbox";check.checked=block.required!==false;check.onchange=()=>{block.required=check.checked;setDirty();};required.append(check,document.createTextNode("Required to complete the lesson"));box.append(required);
+    const preview=document.createElement("div"), test=document.createElement("button");test.type="button";test.className="admin-action";test.textContent="Try interactive preview";
+    test.onclick=()=>{preview.replaceChildren();mountPreviewGame(preview,block.game);};
+    box.append(test,preview);return box;
+  }
+  function mountPreviewGame(host, question) {
+    const mount=document.createElement("div"),feedback=document.createElement("p"),submit=document.createElement("button");
+    host.append(mount,submit,feedback); submit.type="button";submit.className="admin-action";submit.textContent="Check answer";submit.disabled=true;feedback.setAttribute("role","status");
+    const controller=mountGameQuestion(mount,question,ready=>submit.disabled=!ready);
+    submit.onclick=()=>{feedback.textContent=checkGameAnswer(question,controller.answer())?"Correct answer!":"Not quite — try again.";};
+  }
   function renderPracticeBlock(block) { const box = document.createElement("div"); box.className = "practice-block-body"; box.append(inputField("Title", block, "text"), inputField("Instructions", block, "instructions", true), inputField("Real-life application", block, "application", true)); return box; }
   function renderQuizBlock(block) { const box = document.createElement("div"); box.className = "practice-block-body"; box.append(inputField("Question", block, "text", true)); block.items ||= ["", "", ""]; block.items.forEach((value, index) => box.append(inputField(`Answer option ${index + 1}`, block.items, index))); const select = document.createElement("select"); block.items.forEach((_, index) => select.add(new Option(`Option ${index + 1}`, String(index)))); select.value = String(block.correct || 0); select.onchange = () => { block.correct = Number(select.value); setDirty(); }; const label = document.createElement("label"); label.textContent = "Correct answer"; label.append(select); box.append(label, inputField("Explanation", block, "explanation", true), inputField("Points", block, "points")); return box; }
   function inputField(labelText, object, key, multiline = false) { const label = document.createElement("label"); label.textContent = labelText; const field = document.createElement(multiline ? "textarea" : "input"); field.value = object[key] ?? ""; if (multiline) field.rows = 3; field.oninput = () => { object[key] = key === "points" ? Number(field.value) || 0 : field.value; setDirty(); }; label.append(field); return label; }
@@ -457,6 +511,10 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     const summary = (() => { try { const url = new URL(active.summaryVideo); const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.hostname.endsWith("youtube.com") ? url.searchParams.get("v") : ""; return id ? `<section><h2>Book summary video</h2><div class="content-video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}" title="Book summary" loading="lazy" allowfullscreen></iframe></div></section>` : active.summaryVideo ? `<section><h2>Book summary video</h2><video controls preload="metadata" src="${safeText(active.summaryVideo)}"></video></section>` : ""; } catch { return ""; } })();
     target.innerHTML = `<header>${cover}<div><span>${safeText(labels[active.type])} · ${safeText(active.category || "Learning path")} · ${safeText(active.difficulty || "All levels")}</span><h1>${safeText(active.title)}</h1><p>${safeText(active.description)}</p><small>${safeText(active.author || "")} · ${safeText(active.duration || "Self-paced")}</small></div></header>${objectives ? `<section><h2>Learning objectives</h2><ul>${objectives}</ul></section>` : ""}${summary}<nav><h2>Contents</h2><ol>${active.nodes.filter(module => module.status !== "unpublished").map(module => `<li>${safeText(module.title)}<ol>${module.lessons.filter(lesson => lesson.status !== "unpublished").map(lesson => `<li><a href="#preview-${lesson.id}">${safeText(lesson.title)}</a></li>`).join("")}</ol></li>`).join("")}</ol></nav>${active.nodes.filter(module => module.status !== "unpublished").map(module => `<section class="preview-module"><h2>${safeText(module.title)}</h2><div class="preview-module-media">${moduleMediaPreview(module)}</div>${module.overview ? `<p>${safeText(module.overview)}</p>` : ""}${module.lessons.filter(lesson => lesson.status !== "unpublished").map(lesson => `<article id="preview-${lesson.id}"><h3>${safeText(lesson.title)}</h3>${lesson.blocks.map(renderPreviewBlock).join("")}${lesson.practice ? `<aside><h4>${safeText(lesson.practice.title || "Practice")}</h4><p>${safeText(lesson.practice.instructions)}</p><p>${safeText(lesson.practice.application)}</p></aside>` : ""}${(lesson.quizzes || []).map(quiz => quizMarkup({ ...quiz, text: quiz.question, items: quiz.options })).join("")}</article>`).join("")}${projectPreview(module.project)}</section>`).join("")}`;
     target.querySelectorAll("form.content-quiz").forEach(form => form.addEventListener("submit", event => { event.preventDefault(); const selected = form.querySelector("input:checked"), feedback = form.querySelector(".quiz-feedback"); feedback.textContent = !selected ? "Choose an answer first." : Number(selected.value) === Number(form.dataset.correct) ? `That’s right. ${form.dataset.explanation}` : `Not quite. ${form.dataset.explanation}`; feedback.classList.toggle("correct", !!selected && Number(selected.value) === Number(form.dataset.correct)); feedback.classList.toggle("incorrect", !!selected && Number(selected.value) !== Number(form.dataset.correct)); }));
+    for (const block of active.nodes.flatMap(module=>module.lessons||[]).flatMap(lesson=>lesson.blocks||[]).filter(block=>block.type==="game")) {
+      const holder=[...target.querySelectorAll("[data-preview-game]")].find(node=>node.dataset.previewGame===block.id);
+      if(holder)mountPreviewGame(holder,block.game);
+    }
     previewDialog.showModal();
   }
   function quizMarkup(quiz) {
@@ -478,6 +536,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     if (block.type === "quote") return `<blockquote>${rich}</blockquote>`;
     if (block.type === "code") return `<pre><code>${safeText(block.text)}</code></pre>`;
     if (block.type === "practice") return `<aside><h4>${safeText(block.text || "Practice")}</h4><p>${safeText(block.instructions)}</p><p>${safeText(block.application)}</p></aside>`;
+    if (block.type === "game") return `<div data-preview-game="${safeText(block.id)}"></div>`;
     if (block.type === "quiz") return quizMarkup({ ...block, question: block.text, options: block.items });
     if (block.type === "heading") return `<h2>${rich}</h2>`;
     if (block.type === "subheading") return `<h3>${rich}</h3>`;
@@ -584,7 +643,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       if (!active || !confirm("Discard local edits and reload the latest saved version?")) return;
       const id = active.id; dirty = false; void openContent(id, records[id]);
     };
-    $("publishLearningContent").onclick = () => { if (!active) return; active.status = active.status === "published" ? "draft" : "published"; $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish"; setDirty(); status(`${active.status === "published" ? "Publishing" : "Returning to draft"}…`); };
+    $("publishLearningContent").onclick = () => { if (!active) return; if(active.status!=="published"&&active.nodes.filter(module=>module.status!=="unpublished").flatMap(module=>(module.lessons||[]).filter(lesson=>lesson.status!=="unpublished")).flatMap(lesson=>lesson.blocks||[]).some(block=>block.type==="game"&&!normalizeGameQuestion(block.game))){alert("Complete every interactive game before publishing.");return;} active.status = active.status === "published" ? "draft" : "published"; $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish"; setDirty(); status(`${active.status === "published" ? "Publishing" : "Returning to draft"}…`); };
   }
   function returnToList() { active = null; selected = null; editor.hidden = true; home.hidden = false; drawList(); }
   wire();

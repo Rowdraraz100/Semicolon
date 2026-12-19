@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="assets/js/core/i18n.js"></script>
+<script src="assets/js/core/navigation-progress.js"></script><script src="assets/js/core/i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Learning Studio · Semicolon</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
 <section id="tutor"><div class="upgrade-grid"><article class="upgrade-card"><h2>Ask Bit</h2><div id="bitChat" class="upgrade-chat" role="log" aria-live="polite"><p class="bit">Hi! What would you like to learn today?</p></div>
 <form id="bitForm"><label class="upgrade-field">Mode<select id="bitMode"><option value="chat">Explain a topic</option><option value="code-review">Review code</option><option value="study-plan">Create a study plan</option></select></label>
 <label class="upgrade-field">Your question<textarea id="bitQuestion" required maxlength="2500" placeholder="Ask a question, share code or describe your goal"></textarea></label>
-<div class="upgrade-flex"><button class="btn yellow" type="submit">Ask Bit</button><button class="btn ghost" type="button" id="bitClear">Clear chat</button></div></form><p id="bitStatus" class="upgrade-status" role="status"></p></article>
+<div id="studioVoiceControls"></div><div class="upgrade-flex"><button class="btn yellow" type="submit">Ask Bit</button><button class="btn ghost" type="button" id="bitClear">Clear chat</button></div></form><p id="bitStatus" class="upgrade-status" role="status"></p></article>
 <article class="upgrade-card"><h3>Learn with Bit</h3><ul class="upgrade-list"><li>Ask for an example or a simpler explanation.</li><li>Share a short code sample and ask what can improve.</li><li>Tell Bit your learning goal and available study time.</li></ul><p>Bit uses your current conversation to answer follow-up questions. The daily AI limit is shared with lesson hints.</p><a href="learn.html">Go to lessons</a></article></div></section>
 <section id="playground" hidden><article class="upgrade-card"><div class="upgrade-flex"><h2>Code playground</h2><a href="lab.html">← The Lab</a></div>
 <div class="upgrade-grid"><div><label class="upgrade-field">Language<select id="codeLanguage"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="html">HTML / CSS preview</option></select></label>

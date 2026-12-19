@@ -146,3 +146,5 @@
 @keyframes home-reveal { from { opacity: .3; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes home-mascot { 50% { transform: translateY(-6px) rotate(6deg); } }
 @keyframes home-bean { 50% { translate: 0 -6px; } }
+
+.home-adventure-action{display:flex;justify-content:center;margin:14px 0 22px}

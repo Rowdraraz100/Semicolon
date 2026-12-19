@@ -13,10 +13,21 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![No build step](https://img.shields.io/badge/Build-none-f9a912?style=for-the-badge)
 ![Dark mode](https://img.shields.io/badge/Dark%20mode-ready-23232b?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-v1.0.0-f9a912?style=for-the-badge)
 
 [**✨ Features**](#-features) · [**🗺️ Programs**](#️-learning-programs) · [**🐍 Lessons**](#-how-a-lesson-works) · [**🚀 Run it**](#-getting-started) · [**📁 Structure**](#-project-structure)
 
 </div>
+
+---
+
+## Release v1.0.0 — Adventure Update
+
+The first numbered release of Semicolon adds an interactive Adventure Hub with eight arcade games, seven virtual labs, learning worlds, private multiplayer quizzes, Bit customization, daily quests, adaptive AI practice, voice learning and a replayable introduction. The content builder now supports interactive game activities in lessons. The shared navbar presents the same page links on desktop and mobile, with smoother transitions and a navigation progress bar.
+
+Online multiplayer, account rewards and adaptive practice require the updated Firebase Functions and Realtime Database rules. Voice recognition and playback depend on the browser and supported device languages.
+
+For future releases, bump the displayed version in `assets/js/core/footer.js` and this README (badge and release section), and update the service worker cache identifier when site assets change.
 
 ---
 

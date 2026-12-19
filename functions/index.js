@@ -184,7 +184,7 @@ export const issueCertificate = onCall({ region: REGION }, async request => {
     const lessons = modules.flatMap(module => (module.lessons || []).filter(lesson => lesson.status !== "unpublished"));
     const required = lessons.flatMap(lesson => [
       ...(Array.isArray(lesson.quizzes) ? lesson.quizzes : Array.isArray(lesson.quiz) ? lesson.quiz : lesson.quiz ? [lesson.quiz] : []).map((quiz, index) => ({ quiz, key: lesson.id + "-quiz-" + index })),
-      ...(lesson.blocks || []).filter(block => block.type === "quiz").map(block => ({ quiz: block, key: lesson.id + "-" + (block.id || "block-quiz") }))
+      ...(lesson.blocks || []).filter(block => block.type === "quiz" || block.type === "game").map(block => ({ quiz: block, key: lesson.id + "-" + (block.id || "block-quiz") }))
     ]).filter(item => item.quiz.required !== false);
     const projects = item?.certificate?.requireProjects === false ? [] : modules.filter(module => module.project && module.project.required !== false);
     if (item?.status !== "published" || !lessons.length || !lessons.every(lesson => progress.lessons?.[lesson.id]?.done === true) || !required.every(item => progress.quizzes?.[item.key] === true) || !projects.every(module => progress.projects?.[module.id]?.completed === true)) {
@@ -283,3 +283,16 @@ export const translateLearning = onCall({ region: REGION, secrets: [ANTHROPIC_AP
     throw new HttpsError("unavailable", "Translation unavailable. The original lesson remains accessible.");
   }
 });
+
+export { submitPlayGame, claimPlayQuest, equipBitItem, quizRoomAction, prunePlayRooms, submitAdaptivePractice } from "./play.js";
+import { beginAdaptivePractice } from "./play.js";
+export const startAdaptivePractice = onCall({ region: REGION, secrets: [ANTHROPIC_API_KEY], timeoutSeconds: 60, maxInstances: 10 }, request => beginAdaptivePractice(request, async (topic, difficulty) => {
+  const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value() });
+  const response = await client.beta.messages.create({
+    model: MODEL, max_tokens: 8000, output_config: { effort: "low" },
+    system: 'Write five original educational multiple-choice questions for Semicolon. Return ONLY a JSON array of objects with kind:"mc", prompt, options (3 or 4 distinct strings), correct (zero-based index), explanation. Ensure each question is factual, unambiguous, age-appropriate and matches the difficulty. Do not include personal data.',
+    messages: [{ role: "user", content: "Topic: " + topic + "\nDifficulty: " + difficulty + "\nLanguage: " + (request.data?.lang === "bn" ? "Bangla (keep technical code unchanged)" : "English") }]
+  });
+  const output = response.content.filter(block => block.type === "text").map(block => block.text).join("").trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/g, "");
+  return JSON.parse(output);
+}));

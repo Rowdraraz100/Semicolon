@@ -4,6 +4,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { getDatabase } from "firebase-admin/database";
 import { cleanProgress, mergeCloudProgress } from "./shared-progress.js";
 import { dayIn } from "./dates.js";
+import { gameExamQuestions } from "./game-rules.js";
 
 const bank = JSON.parse(readFileSync(new URL("./course-questions.json", import.meta.url), "utf8"));
 const bundledLab = JSON.parse(readFileSync(new URL("./lab-rewards.json", import.meta.url), "utf8"));
@@ -45,7 +46,7 @@ function contentQuestions(item) {
   const lessons = modules.flatMap(module => list(module.lessons).filter(lesson => lesson.status !== "unpublished"));
   const checks = lessons.flatMap(lesson => [
     ...(Array.isArray(lesson.quizzes) ? lesson.quizzes : Array.isArray(lesson.quiz) ? lesson.quiz : lesson.quiz ? [lesson.quiz] : []).map((quiz, i) => ({ ...quiz, key: lesson.id + "-quiz-" + i })),
-    ...list(lesson.blocks).filter(block => block.type === "quiz").map(block => ({ ...block, key: lesson.id + "-" + (block.id || "block-quiz") }))
+    ...list(lesson.blocks).filter(block => block.type === "quiz" || block.type === "game").map(block => ({ ...block, key: lesson.id + "-" + (block.id || "block-quiz") }))
   ]);
   return { modules, lessons, checks };
 }
@@ -54,7 +55,7 @@ function correct(q, answer) {
   if (q.t === "mc") return Number.isInteger(answer) && answer === q.a;
   if (q.t === "ord") return Array.isArray(answer) && answer.every(v => typeof v === "string") &&
     (Array.isArray(q.a) ? JSON.stringify(answer) === JSON.stringify(q.a) : answer.join("") === q.a);
-  return q.t === "type" && typeof answer === "string" && answer.trim() === q.a;
+  return q.t === "type" && typeof answer === "string" && (Array.isArray(q.accepted) ? q.accepted.some(value => String(value).trim().toLocaleLowerCase() === answer.trim().toLocaleLowerCase()) : answer.trim() === q.a);
 }
 
 // Practice history is kept for offline learning, but all new cloud writes pass
@@ -148,7 +149,7 @@ async function examRequirements(uid, kind, key) {
   if (item?.status !== "published" || !lessons.length || !lessons.every(lesson => p.lessons?.[lesson.id]?.done) ||
       !checks.filter(q => q.required !== false).every(q => p.quizzes?.[q.key] === true) ||
       !requiredProjects.every(module => p.projects?.[module.id]?.completed === true)) throw new HttpsError("failed-precondition", "Complete all required content, quizzes and projects first.");
-  return { title: item.title, questions: checks.map(q => ({ t: "mc", q: q.question || q.text, o: q.options || q.items, a: Number(q.correct) || 0 })) };
+  return { title: item.title, questions: checks.flatMap(q => q.type === "game" ? gameExamQuestions(q.game) : [{ t: "mc", q: q.question || q.text, o: q.options || q.items, a: Number(q.correct) || 0 }]) };
 }
 
 export const startAssessment = onCall({ region: REGION }, async request => {
