@@ -319,3 +319,10 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 @media (prefers-reduced-motion:reduce){.sk,.sk-real .enroll-ico,.sk-real .enroll-go,.sk-real .node{animation:none}}
 
 .article-study-link { display: inline-block; color: inherit; font-size: .9rem; text-decoration: underline; margin-top: 8px; }
+
+/* Keep secondary site links accessible without crowding the learning sidebar. */
+@media(min-width:1100px){
+  .side-more{border-top:1px solid color-mix(in srgb,var(--line) 18%,transparent);padding-top:4px}
+  .side-more summary{cursor:pointer;padding:10px 12px;font-weight:800;color:var(--muted)}
+  .side-more[open] summary{color:var(--ink)}
+}

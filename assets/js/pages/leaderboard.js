@@ -17,7 +17,7 @@ const shortDate = day => new Date(day + "T12:00:00Z").toLocaleDateString(undefin
 let stop = null, uid = null;
 
 function shell(inner) {
-  box.innerHTML = `<div class="pf-sec-head"><h2 id="pfLeagueTitle">🏆 Weekly league</h2><span class="pf-count">Week of ${esc(shortDate(weekStart()))} · resets Monday</span></div>${inner}`;
+  document.getElementById("pfLeagueContent").innerHTML = `<p class="pf-league-note">Week of ${esc(shortDate(weekStart()))} · resets Monday</p>${inner}`;
 }
 
 function invite(db, sdk) {

@@ -117,12 +117,12 @@
         learning.dataset.auth = "user";
         menu.prepend(learning);
       }
-      const shortcutSlot = document.querySelector("[data-profile-shortcut]");
+      const shortcutSlot = document.querySelector("[data-profile-shortcut]") || document.querySelector(".site-desktop-nav > .right");
       if (shortcutSlot) shortcutSlot.prepend(profileShortcut(u));
       document.querySelectorAll('[data-auth="signin"]').forEach(el => {
         const account = chip(u);
         el.after(account);
-        if (menu && el.closest("header .right")) account.after(profileShortcut(u));
+        if (menu && el.closest("header .right") && !shortcutSlot?.contains(el)) account.after(profileShortcut(u));
       });
     }
     const who = document.getElementById("loginWho"); // login page "You're signed in" panel

@@ -41,8 +41,7 @@ function draw() {
     return [{ id, meta, done }];
   });
   const links = '<div class="upgrade-flex"><a class="btn yellow" href="play.html">Adventure Hub</a><a class="btn ghost" href="study.html#notes">Notes &amp; bookmarks</a><a class="btn ghost" href="study.html#flashcards">Flashcards</a><a class="btn ghost" href="study.html#notifications">Notifications</a><a class="btn ghost" href="study.html#portfolio">Portfolio</a><a class="btn ghost" href="assessment.html">Final assessments</a><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
-  host.innerHTML = '<div class="pf-sec-head"><h2>Learning dashboard</h2><span class="pf-count">Your next steps</span></div>' +
-    '<div class="upgrade-grid"><article class="upgrade-card"><h3>🗺️ Smart roadmap</h3><label class="upgrade-field">Learning goal<select id="roadmapWorld">' +
+  host.innerHTML = '<div class="upgrade-grid"><article class="upgrade-card"><h3>🗺️ Smart roadmap</h3><label class="upgrade-field">Learning goal<select id="roadmapWorld">' +
     worlds.map(w => '<option value="' + w.id + '"' + (world === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>').join("") +
     '</select></label><p>' + (preferred ? 'Next: ' + esc(preferred.name) + ' · ' + Math.max(1, Math.ceil((courseLessonCount(preferred) - lessonsDone(p, preferred)) * 20 / dailyGoal())) + ' study days at your goal.' : 'You have completed this roadmap!') + '</p><ol class="upgrade-list">' +
     roadmap.map(c => '<li><a href="' + esc(c.link) + '">' + esc(c.icon + ' ' + c.name) + '</a><small> · ' + lessonsDone(p, c) + '/' + courseLessonCount(c) + '</small>' + meter(lessonsDone(p, c), courseLessonCount(c)) + '</li>').join("") +

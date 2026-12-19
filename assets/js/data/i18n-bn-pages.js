@@ -1211,6 +1211,7 @@ window.I18N_BN_PAGES = {
     "Self-paced": "নিজের গতিতে",
     "One new lesson does it.": "একটি নতুন পাঠই যথেষ্ট।",
     "Finish a lesson today to start a streak.": "স্ট্রিক শুরু করতে আজ একটি পাঠ শেষ করো।",
+    "Goal reached! 🎉": "লক্ষ্য পূরণ! 🎉",
     "Goal reached! 🎉 Come back tomorrow to keep your streak going.": "লক্ষ্য পূরণ! 🎉 স্ট্রিক ধরে রাখতে কাল আবার এসো।",
     "Done for today.": "আজকের কাজ শেষ।",
     "Practise today to keep your streak alive!": "স্ট্রিক ধরে রাখতে আজ অনুশীলন করো!",

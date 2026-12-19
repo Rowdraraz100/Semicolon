@@ -27,15 +27,6 @@ let authReady = false;
 let sync = "local";    // local | syncing | synced | error
 let syncReason = "";
 
-function countUp(el) {
-  const to = +el.dataset.n; if (!to) return;
-  const t0 = performance.now(), dur = 900;
-  // rAF timestamps can be slightly earlier than t0, so clamp to 0..1.
-  const tick = t => { const p = Math.min(1, Math.max(0, (t - t0) / dur)); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-  setTimeout(() => { el.textContent = to; }, dur + 150); // in case frames are paused (background tab)
-}
-
 const isEnrolled = (S, c) => !!S.enrolled[c.key] || lessonsDone(S, c) > 0;
 
 // Each new lesson is worth 20 XP.
@@ -48,33 +39,25 @@ function render() {
   const best = Math.max(S.best || 0, S.streak || 0);
   const finishedLessons = COURSES.reduce((total, course) => total + lessonsDone(S, course), 0);
 
-  // ---- Level (bar + ring around the avatar) ----
+  // ---- Level ----
   const level = Math.floor(S.xp / XP_PER_LEVEL) + 1;
   const levelName = LEVEL_NAMES[Math.min(level - 1, LEVEL_NAMES.length - 1)];
   const inLevel = S.xp % XP_PER_LEVEL;
   const levelPct = inLevel / XP_PER_LEVEL * 100;
   $("pfLevel").textContent = level;
-  $("pfAvatarLvl").textContent = level;
-  $("pfLevelName").textContent = levelName;
   $("pfTitle").textContent = levelName;
   $("pfLevelXp").textContent = `${inLevel} / ${XP_PER_LEVEL} XP`;
   $("pfLevelNext").textContent = `${XP_PER_LEVEL - inLevel} XP to Level ${level + 1}`;
-  requestAnimationFrame(() => {
-    $("pfLevelFill").style.width = levelPct + "%";
-    $("pfRing").style.setProperty("--p", levelPct);
-  });
+  $("pfLevelFill").style.width = levelPct + "%";
 
   // ---- Daily goal ----
   const todayXp = S.days[dayKey()] || 0;
   const goalPct = Math.min(1, todayXp / DAILY_GOAL);
-  const arc = $("pfGoalArc"), C = 2 * Math.PI * 50;
-  arc.style.strokeDasharray = C;
-  arc.style.strokeDashoffset = C;
-  requestAnimationFrame(() => setTimeout(() => { arc.style.strokeDashoffset = C * (1 - goalPct); }, 60));
+  $("pfGoalFill").style.width = goalPct * 100 + "%";
   $("pfGoalXp").textContent = todayXp;
   $("pfGoalTarget").textContent = DAILY_GOAL;
   $("pfGoalText").textContent = todayXp >= DAILY_GOAL
-    ? "Goal reached! 🎉 Come back tomorrow to keep your streak going."
+    ? "Goal reached! 🎉"
     : `${DAILY_GOAL - todayXp} XP to go. ${lessonsToGo(DAILY_GOAL - todayXp)}`;
   document.querySelector(".pf-goal").classList.toggle("met", todayXp >= DAILY_GOAL);
 
@@ -105,31 +88,30 @@ function render() {
   let next;
   if (active) {
     const done = lessonsDone(S, active), lesson = active.L[done];
-    next = `<span class="pf-next-tag">Up next</span><div class="pf-next-ico" style="--c:${active.color}">${esc(lesson.i)}</div>
-      <div><h3>${esc(lesson.n)}</h3><p>${esc(active.icon)} ${esc(active.name)} · lesson ${done + 1} of ${active.L.length}</p></div>
+    next = `<div class="pf-next-ico" style="--c:${active.color}">${esc(lesson.i)}</div>
+      <div class="pf-next-body"><span class="pf-next-tag">Up next</span><h3>${esc(lesson.n)}</h3><p>${esc(active.icon)} ${esc(active.name)} · lesson ${done + 1} of ${active.L.length}</p></div>
       <a class="btn yellow" href="${active.link}">Continue</a>`;
   } else if (toEnroll) {
-    next = `<span class="pf-next-tag">New course</span><div class="pf-next-ico" style="--c:${toEnroll.color}">${esc(toEnroll.icon)}</div>
-      <div><h3>${esc(toEnroll.name)}</h3><p>${toEnroll.L.length} lessons · free</p></div>
+    next = `<div class="pf-next-ico" style="--c:${toEnroll.color}">${esc(toEnroll.icon)}</div>
+      <div class="pf-next-body"><span class="pf-next-tag">New course</span><h3>${esc(toEnroll.name)}</h3><p>${toEnroll.L.length} lessons · free</p></div>
       <a class="btn pink" href="${toEnroll.link}">Enroll now</a>`;
   } else if (AVAILABLE.length) {
-    next = `<span class="pf-next-tag">All done</span><div class="pf-next-ico" style="--c:#7fe3dc">🏆</div>
-      <div><h3>Every lesson complete!</h3><p>Replay any lesson for +5 XP.</p></div>
+    next = `<div class="pf-next-ico" style="--c:#7fe3dc">🏆</div>
+      <div class="pf-next-body"><span class="pf-next-tag">All done</span><h3>Every lesson complete!</h3><p>Replay any lesson for +5 XP.</p></div>
       <a class="btn ghost" href="learn.html">Practise</a>`;
   } else next = `<div><h3>No courses are currently published.</h3><a href="programs.html">Browse programs</a></div>`;
   $("pfNext").innerHTML = next;
 
   // ---- Stats ----
   const stats = [
-    ["⭐", S.xp, "Total XP", "#f9a912"],
-    ["🔥", streak, "Day streak", "#ff9bb3"],
-    ["🏆", best, "Best streak", "#b9a3ff"],
-    ["✅", `${finishedLessons}<small>/${totalLessons}</small>`, "Lessons done", "#7fe3dc"]
+    ["⭐", S.xp, "Total XP"],
+    ["🔥", streak, "Day streak"],
+    ["🏆", best, "Best streak"],
+    ["✅", `${finishedLessons}<small>/${totalLessons}</small>`, "Lessons done"]
   ];
-  $("pfStats").innerHTML = stats.map(([i, v, l, c], n) =>
-    `<div class="pf-stat" style="--c:${c};--d:${n * 80}ms"><span class="pf-stat-ico">${i}</span><b class="pf-stat-num" data-n="${typeof v === "number" ? v : ""}">${v}</b><span>${l}</span></div>`
+  $("pfStats").innerHTML = stats.map(([i, v, l]) =>
+    `<div class="pf-stat"><span class="pf-stat-label"><span aria-hidden="true">${i}</span> ${l}</span><b class="pf-stat-num">${v}</b></div>`
   ).join("");
-  document.querySelectorAll(".pf-stat-num[data-n]").forEach(countUp);
 
   // ---- Courses ----
   // Your enrolled courses, still-learning first. With none yet, suggest the first course.
@@ -137,9 +119,9 @@ function render() {
   const myCourses = enrolledCourses.length
     ? [...enrolledCourses].sort((a, b) => courseComplete(S, a) - courseComplete(S, b))
     : AVAILABLE.slice(0, 1);
+  const expandedCourses = new Set([...$("pfCourses").querySelectorAll("details[open]")].map(d => d.dataset.course));
   $("pfCourses").innerHTML = myCourses.map(c => {
     const done = lessonsDone(S, c), total = courseLessonCount(c), pct = Math.round(done / total * 100);
-    const R = 34, L = 2 * Math.PI * R;
     const stops = c.modules.map(({ name, start, end }, i) => {
       const st = end <= done ? "done" : start <= done ? "cur" : "lock";
       return `<li class="pf-stop ${st}" title="${esc(name)}"><span>${st === "done" ? "✓" : st === "lock" ? "🔒" : i + 1}</span><small>${esc(name)}</small></li>`;
@@ -150,15 +132,22 @@ function render() {
     const label = !enrolled ? "Enroll now" : finished ? "Review course" : done ? "Continue" : "Start course";
     return `<article class="pf-course${enrolled ? "" : " not-enrolled"}" style="--c:${c.color}">
       <div class="pf-course-top">
-        <svg class="pf-ring" viewBox="0 0 80 80" aria-label="${pct}% complete"><circle cx="40" cy="40" r="${R}" class="pf-ring-bg"/><circle cx="40" cy="40" r="${R}" class="pf-ring-fg" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - pct / 100)}"/><text x="40" y="46" text-anchor="middle">${pct}%</text></svg>
-        <div><h3>${esc(c.icon)} ${esc(c.name)}</h3><p>${enrolled ? `${done} of ${total} lessons complete${when}` : "Not enrolled yet"}</p></div>
+        <span class="pf-course-icon">${esc(c.icon)}</span>
+        <div class="pf-course-info"><h3>${esc(c.name)}</h3><p>${enrolled ? `${done} of ${total} lessons complete${when}` : "Not enrolled yet"}</p></div>
+        <div class="pf-course-actions">
+          ${finished ? `<a class="btn yellow" href="certificate.html#${c.slug}">🎓 View certificate</a>` : ""}
+          ${c.archived ? `<span>${c.deleted ? "Deleted" : "Archived"}</span>` : `<a class="btn ${finished ? "ghost" : "yellow"}" href="${c.link}">${label}</a>`}
+        </div>
       </div>
-      <ol class="pf-stops" aria-label="Module progress">${stops}</ol>
-      ${finished ? `<a class="btn yellow" href="certificate.html#${c.slug}">🎓 View certificate</a>` : ""}
-      ${c.archived ? `<span>${c.deleted ? "Deleted" : "Archived"}</span>` : `<a class="btn ${finished ? "ghost" : enrolled ? "yellow" : "pink"}" href="${c.link}">${label}</a>`}
+      <div class="pf-course-progress">
+        <div class="pf-meter sm" role="progressbar" aria-label="Course progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><small>${pct}%</small>
+      </div>
+      ${stops ? `<details class="pf-course-modules" data-course="${esc(c.key)}"${expandedCourses.has(c.key) ? " open" : ""}>
+        <summary>Module progress</summary>
+        <ol class="pf-stops" aria-label="Module progress">${stops}</ol>
+      </details>` : ""}
     </article>`;
-  }).join("");
-  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".pf-ring-fg").forEach(c => { c.style.strokeDashoffset = c.dataset.to; }), 60));
+  }).join("") || '<p class="pf-empty">No courses are published yet</p>';
 
   // ---- Last 7 days: XP per day (one series, goal line at the daily goal) ----
   const last7 = [];
@@ -256,7 +245,7 @@ function render() {
 }
 
 // Badge filter: all, earned or still locked.
-let badgeFilter = "all";
+let badgeFilter = "earned";
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-badges]");
   if (b) { badgeFilter = b.dataset.badges; render(); }
@@ -352,7 +341,7 @@ function renderAbout(a) {
     goal && ["Daily goal", `🎯 ${goal[1]} · ${goal[0]} XP`]
   ].filter(Boolean);
   const likes = WORLDS.filter(([id]) => a.interests.includes(id));
-  box.innerHTML = `<div class="pf-about-head"><h2>About you</h2><button type="button" class="pf-about-edit" data-about-edit>✏️ Edit details</button></div>
+  box.innerHTML = `<div class="pf-about-head"><button type="button" class="pf-about-edit" data-about-edit>Edit details</button></div>
     <dl class="pf-about-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
     ${likes.length ? `<div class="pf-about-likes"><small>Wants to learn</small>${likes.map(([, i, n]) => `<span>${i} ${n}</span>`).join("")}</div>` : ""}`;
 }

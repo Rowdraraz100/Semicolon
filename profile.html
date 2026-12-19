@@ -39,98 +39,101 @@
 
 <main class="page-main pf-main"><div class="pf">
 
-<!-- Profile card -->
+<!-- Identity and overall progress -->
 <section class="pf-card">
-<div class="pf-cover" aria-hidden="true"><span>&lt;/&gt;</span><span>π</span><span>✦</span><span>Aa</span></div>
-<div class="pf-head">
-<div class="pf-avatar-ring" id="pfRing" title="Level progress">
-<div class="pf-avatar" id="pfAvatar"><span id="pfInitials">🙂</span></div>
-<span class="pf-avatar-lvl" id="pfAvatarLvl">1</span>
-</div>
-<div class="pf-id">
-<h1 id="pfName">Learner</h1>
-<p class="pf-title" id="pfTitle">Curious Beginner</p>
-<div class="pf-tags" id="pfTags"></div>
-</div>
-<div class="pf-actions">
-<a class="btn yellow" href="learn.html">Keep learning</a>
-<button type="button" class="btn ghost" id="pfOut">Sign out</button>
-</div>
-</div>
-<div class="pf-level">
-<div class="pf-level-badge"><small>LEVEL</small><b id="pfLevel">1</b></div>
-<div class="pf-level-bar">
-<div class="pf-level-top"><span id="pfLevelName">Curious Beginner</span><span id="pfLevelXp">0 / 50 XP</span></div>
-<div class="pf-meter"><i id="pfLevelFill"></i></div>
-<small id="pfLevelNext">50 XP to Level 2</small>
-</div>
-</div>
+  <div class="pf-head">
+    <div class="pf-avatar" id="pfAvatar"><span id="pfInitials">🙂</span></div>
+    <div class="pf-id">
+      <h1 id="pfName">Learner</h1>
+      <p class="pf-title" id="pfTitle">Curious Beginner</p>
+      <div class="pf-tags" id="pfTags"></div>
+    </div>
+    <div class="pf-actions">
+      <button type="button" class="btn ghost" data-about-edit>Edit details</button>
+      <button type="button" class="pf-text-button" id="pfOut">Sign out</button>
+    </div>
+  </div>
+  <div class="pf-level">
+    <div class="pf-level-top"><span>Level <b id="pfLevel">1</b></span><span id="pfLevelXp">0 / 50 XP</span></div>
+    <div class="pf-meter"><i id="pfLevelFill"></i></div>
+    <small id="pfLevelNext">50 XP to Level 2</small>
+  </div>
+  <div class="pf-stats" id="pfStats" aria-label="Your stats"></div>
 </section>
 
-<!-- Today: daily goal, this week's streak, next lesson -->
+<!-- Resume learning -->
+<div class="pf-next" id="pfNext"></div>
+
+<!-- Today's learning progress -->
 <section class="pf-section" aria-labelledby="pfTodayTitle">
-<div class="pf-sec-head"><h2 id="pfTodayTitle">Today</h2></div>
-<div class="pf-today">
-<article class="pf-tile pf-goal">
-<svg class="pf-goal-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="pf-goal-bg"/><circle cx="60" cy="60" r="50" class="pf-goal-fg" id="pfGoalArc"/></svg>
-<div class="pf-goal-mid"><b id="pfGoalXp">0</b><small>/ <span id="pfGoalTarget">20</span> XP</small></div>
-<div><h3>🎯 Daily goal</h3><p id="pfGoalText"></p></div>
-</article>
-<article class="pf-tile pf-week">
-<h3><span class="pf-flame" id="pfFlame">🔥</span> <b id="pfStreakNum">0</b> day streak</h3>
-<ol class="pf-week-days" id="pfWeek"></ol>
-<p id="pfWeekText"></p>
-</article>
-<article class="pf-tile pf-next" id="pfNext"></article>
-</div>
+  <div class="pf-sec-head"><h2 id="pfTodayTitle">Today</h2></div>
+  <div class="pf-today">
+    <article class="pf-tile pf-goal">
+      <h3>🎯 Daily goal</h3>
+      <div class="pf-goal-mid"><b id="pfGoalXp">0</b><small>/ <span id="pfGoalTarget">20</span> XP</small></div>
+      <div class="pf-meter"><i id="pfGoalFill"></i></div>
+      <p id="pfGoalText"></p>
+    </article>
+    <article class="pf-tile pf-week">
+      <h3><span id="pfFlame">🔥</span> <b id="pfStreakNum">0</b> day streak</h3>
+      <ol class="pf-week-days" id="pfWeek"></ol>
+      <p id="pfWeekText"></p>
+    </article>
+    <article class="pf-tile pf-hearts" id="pfHearts" aria-label="Hearts">
+      <div class="pf-hearts-head"><h3>❤️ Hearts</h3><b id="pfHpCount">5/5</b></div>
+      <div class="pf-hearts-row" id="pfHpRow"></div>
+      <p class="pf-hearts-note" id="pfHpNote" aria-live="off"></p>
+      <a class="pf-link" href="learn.html">Practice</a>
+    </article>
+  </div>
 </section>
 
-<!-- Weekly league (assets/js/pages/leaderboard.js) -->
-<section class="pf-section" id="learningDashboard" aria-label="Learning dashboard"></section>
-<section class="pf-section" id="pfLeague" aria-labelledby="pfLeagueTitle" hidden></section>
-
-<!-- Hearts (saved on this device): how many are left and when the next one comes back -->
-<section class="pf-hearts" id="pfHearts" aria-label="Hearts">
-<div class="pf-hearts-head"><h3>❤️ Hearts</h3><b id="pfHpCount">5/5</b></div>
-<div class="pf-hearts-row" id="pfHpRow"></div>
-<p class="pf-hearts-note" id="pfHpNote" aria-live="off"></p>
-<a class="btn yellow pf-hearts-go" href="learn.html">Practice</a>
-</section>
-
-<!-- Stats -->
-<section class="pf-stats" id="pfStats" aria-label="Your stats"></section>
-
-<div class="pf-about" id="pfAbout"></div>
-
-<!-- Courses -->
 <section class="pf-section">
-<div class="pf-sec-head"><h2>📚 My courses</h2><a href="programs.html" class="pf-link">Browse all programs →</a></div>
-<div class="pf-courses" id="pfCourses"></div>
+  <div class="pf-sec-head"><h2>My courses</h2><a href="programs.html" class="pf-link">Browse all programs →</a></div>
+  <div class="pf-courses" id="pfCourses"></div>
 </section>
 
-<!-- Badges -->
-<section class="pf-section">
-<div class="pf-sec-head"><h2>🏅 Badges</h2><span class="pf-count" id="pfBadgeCount"></span></div>
-<div class="pf-badge-filter" role="group" aria-label="Show badges"><button type="button" data-badges="all" aria-pressed="true">All <small></small></button><button type="button" data-badges="earned" aria-pressed="false">Earned <small></small></button><button type="button" data-badges="locked" aria-pressed="false">Locked <small></small></button></div>
-<div class="pf-badges" id="pfBadges"></div>
-</section>
+<!-- Detailed information, available on demand -->
+<div class="pf-details-list">
+  <details class="pf-details">
+    <summary>About you</summary>
+    <div class="pf-details-body pf-about" id="pfAbout"></div>
+  </details>
 
-<!-- Activity -->
-<section class="pf-section">
-<div class="pf-sec-head"><h2>📈 Activity</h2><span class="pf-count" id="pfActiveDays"></span></div>
-<div class="pf-activity">
-<div class="pf-chart-card">
-<div class="pf-chart-head"><h3>Last 7 days</h3><span id="pfWeekXp"></span></div>
-<div class="pf-bars" id="pfBars" role="img" aria-label="XP earned on each of the last 7 days"></div>
-<table class="sr-only" id="pfBarsTable"></table>
+  <details class="pf-details">
+    <summary><span>🏅 Badges</span><span class="pf-count" id="pfBadgeCount"></span></summary>
+    <div class="pf-details-body">
+      <div class="pf-badge-filter" role="group" aria-label="Show badges"><button type="button" data-badges="all" aria-pressed="false">All <small></small></button><button type="button" data-badges="earned" aria-pressed="true">Earned <small></small></button><button type="button" data-badges="locked" aria-pressed="false">Locked <small></small></button></div>
+      <div class="pf-badges" id="pfBadges"></div>
+    </div>
+  </details>
+
+  <details class="pf-details">
+    <summary><span>📈 Activity</span><span class="pf-count" id="pfActiveDays"></span></summary>
+    <div class="pf-details-body pf-activity">
+      <div class="pf-chart-card">
+        <div class="pf-chart-head"><h3>Last 7 days</h3><span id="pfWeekXp"></span></div>
+        <div class="pf-bars" id="pfBars" role="img" aria-label="XP earned on each of the last 7 days"></div>
+        <table class="sr-only" id="pfBarsTable"></table>
+      </div>
+      <div class="pf-heat-card">
+        <h3>Last 20 weeks</h3>
+        <div class="pf-heat-scroll"><div class="pf-heat" id="pfHeat" role="img" aria-label="XP earned per day over the last 20 weeks"></div></div>
+        <div class="pf-heat-legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="pf-details">
+    <summary>Learning dashboard</summary>
+    <div class="pf-details-body" id="learningDashboard"></div>
+  </details>
+
+  <details class="pf-details" id="pfLeague" hidden>
+    <summary>🏆 Weekly league</summary>
+    <div class="pf-details-body" id="pfLeagueContent"></div>
+  </details>
 </div>
-<div class="pf-heat-card">
-<h3>Last 20 weeks</h3>
-<div class="pf-heat-scroll"><div class="pf-heat" id="pfHeat" role="img" aria-label="XP earned per day over the last 20 weeks"></div></div>
-<div class="pf-heat-legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
-</div>
-</div>
-</section>
 
 </div></main>
 <dialog class="pf-about-dlg" id="pfAboutDlg" aria-labelledby="pfAboutTitle">

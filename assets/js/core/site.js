@@ -86,9 +86,11 @@
   ];
   const allPages = [...primary, ...additional];
   for (const args of allPages) panel.append(entry(...args));
-  // Both presentations are generated from one list; the desktop version
-  // uses direct links instead of a second dropdown menu.
-  desktop.replaceChildren(...allPages.map(args => {
+  // Both presentations share the same destinations. Signed-in desktops keep
+  // only the main learning links visible and use the menu for everything else.
+  const desktopPrimary = new Set(["learn.html", "lab.html", "programs.html", "play.html"]);
+  const sidebarPrimary = new Set(["index.html", "learn.html", "learn.html#courses", "learn.html#completed", "lab.html", "profile.html", "programs.html", "play.html"]);
+  const desktopItems = allPages.map(args => {
     const item = entry(...args);
     if (path === "learn.html") {
       item.className = "side-link";
@@ -96,6 +98,7 @@
       item.querySelector(".site-menu-icon")?.classList.add("learn-icon");
     } else {
       item.className = "desktop-nav-link";
+      if (desktopPrimary.has(args[2])) item.classList.add("desktop-primary");
       const shortLabels = { "My Learning": "Learn", "All courses": "Courses", "The Lab": "Lab", "Learning Studio": "Studio", "Study centre": "Study", "Notifications": "Alerts", "About Us": "About", "How It Works": "How it works", "Join the Team": "Join team" };
       const full = document.createElement("span"), short = document.createElement("span");
       full.className = "desktop-label-full"; full.textContent = args[0];
@@ -105,7 +108,18 @@
     if (args[2] === "learn.html") item.dataset.learningNav = "";
     if (item.getAttribute("aria-current") === "page") item.classList.add("on");
     return item;
-  }));
+  });
+  if (path === "learn.html") {
+    const more = document.createElement("details");
+    more.className = "side-more";
+    const summary = document.createElement("summary");
+    summary.textContent = "More pages";
+    more.append(summary);
+    desktopItems.forEach((item, i) => {
+      if (!sidebarPrimary.has(allPages[i][2])) more.append(item);
+    });
+    desktop.replaceChildren(...desktopItems.filter((_, i) => sidebarPrimary.has(allPages[i][2])), more);
+  } else desktop.replaceChildren(...desktopItems);
 
   const account = document.createElement("div");
   account.className = "site-menu-account";
@@ -151,4 +165,7 @@
     if (event.key === "Escape" && !panel.hidden) { event.preventDefault(); setMenu(false, true); }
   });
   mobile.addEventListener("change", () => setMenu(false));
+  new MutationObserver(() => {
+    if (!burger.getClientRects().length) setMenu(false);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-signed-in"] });
 })();

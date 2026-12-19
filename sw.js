@@ -1,5 +1,5 @@
 // Public learning shell and lesson assets. Never cache authenticated API or database responses.
-const CACHE = "semicolon-v1.0.0";
+const CACHE = "semicolon-v1.0.1";
 const urls = [
   "index.html",
   "programs.html",
