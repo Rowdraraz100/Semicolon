@@ -1,4 +1,4 @@
-// "Ask Bit": the AI hint tutor. Calls the askBit Cloud Function (functions/index.js), which asks Claude
+// "Ask Bit": the AI hint tutor. Calls the askBit Cloud Function (functions/index.js), which asks Gemini
 // for a short hint that nudges the learner without giving the answer away.
 // The function checks sign-in and a daily limit; the API key never reaches the browser.
 import { app } from "./firebase.js";
