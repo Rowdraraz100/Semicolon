@@ -63,7 +63,7 @@
   var reveal = function () { root.classList.remove("i18n-wait"); };
   setTimeout(reveal, 1500);
 
-  var SKIP = "script,style,svg,pre,code,textarea,input,.opt,.chip,.chips,.slot,.prose,.learning-article,.code-editor,.bit-msg,.fd-code,.fd-out,[data-no-i18n]";
+  var SKIP = "script,style,svg,pre,code,.opt,.chip,.chips,.slot,.prose,.learning-article,.code-editor,.bit-msg,.fd-code,.fd-out,[data-no-i18n]";
   var ATTRS = ["aria-label", "title", "placeholder", "data-tip"];
   var D = null;
   var norm = function (s) { return s.replace(/\s+/g, " ").trim(); };
@@ -88,15 +88,18 @@
   }
   function element(el) {
     if (skipped(el)) return;
-    var html = D.html[norm(el.innerHTML)];
-    if (html != null) { el.innerHTML = html; return; }
+    // Translate labels and placeholders on form fields, but never their values.
+    if (!el.matches("input,textarea")) {
+      var html = D.html[norm(el.innerHTML)];
+      if (html != null) { el.innerHTML = html; return; }
+    }
     for (var i = 0; i < ATTRS.length; i++) {
       var a = el.getAttribute(ATTRS[i]);
       if (a) { var t = tr(a); if (t != null) el.setAttribute(ATTRS[i], t); }
     }
   }
   function textNode(n) {
-    if (!n.parentElement || skipped(n.parentElement)) return;
+    if (!n.parentElement || skipped(n.parentElement) || n.parentElement.closest("input,textarea")) return;
     var t = tr(n.nodeValue);
     if (t != null && t !== n.nodeValue) n.nodeValue = t;
   }

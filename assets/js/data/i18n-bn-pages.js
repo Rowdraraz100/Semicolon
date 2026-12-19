@@ -2,6 +2,13 @@
 // Keep this separate from the core learning dictionary so page copy can be audited safely.
 window.I18N_BN_PAGES = {
   text: {
+    "Skills & assessments": "দক্ষতা ও মূল্যায়ন",
+    "Move embedded media to Storage": "এমবেডেড মিডিয়া Storage-এ স্থানান্তর",
+    "No embedded media found.": "কোনো এমবেডেড মিডিয়া নেই।",
+    "Sign in to use your personal study tools.": "নিজের পড়াশোনার সরঞ্জাম ব্যবহারে সাইন ইন করো।",
+    "Saved on this device; synced when connected.": "এই ডিভাইসে সংরক্ষিত; সংযোগ হলে সিঙ্ক হবে।",
+    "Pass the server-graded assessment with at least 70% to earn 100 verified XP and unlock certificate verification. Each attempt lasts 20 minutes.": "কমপক্ষে ৭০% পেয়ে সার্ভার যাচাইকৃত মূল্যায়নে উত্তীর্ণ হও, ১০০ যাচাইকৃত XP অর্জন করো ও সার্টিফিকেট যাচাই আনলক করো। প্রতিটি প্রচেষ্টার সময় ২০ মিনিট।",
+    "Create a shareable portfolio of your verified certificates, skills and selected projects. Nothing is published unless you choose to publish it.": "যাচাইকৃত সার্টিফিকেট, দক্ষতা ও নির্বাচিত প্রজেক্ট দিয়ে শেয়ারযোগ্য পোর্টফোলিও তৈরি করো। তুমি প্রকাশ না করলে এটি প্রকাশিত হবে না।",
     // Study centre, assessment and staff tools
     "Study Centre · Semicolon": "স্টাডি সেন্টার · Semicolon",
     "Study centre": "স্টাডি সেন্টার",
@@ -1194,6 +1201,9 @@ window.I18N_BN_PAGES = {
   },
   html: {},
   patterns: [
+    ["^(\\d+) results(.*)$", "$1টি ফলাফল$2"],
+    ["^(\\d+) verified XP$", "$1 যাচাইকৃত XP"],
+    ["^Time remaining: (.+)$", "অবশিষ্ট সময়: $1"],
     ["^(.+): (\\d+) programs, (\\d+) lessons$", "$1: $2টি প্রোগ্রাম, $3টি পাঠ"],
     ["^(\\d+) programs$", "$1টি প্রোগ্রাম"],
     ["^(\\d+) lessons?$", "$1টি পাঠ"],

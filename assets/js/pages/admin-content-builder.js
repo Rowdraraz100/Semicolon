@@ -536,6 +536,41 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     };
     $("contentTreeSearch").oninput = drawTree; $("learningContentSearch").oninput = drawList; $("learningContentStatus").onchange = drawList; $("learningContentType").onchange = drawList;
     $("previewLearningContent").onclick = preview; $("closeLearningContentPreview").onclick = () => previewDialog.close();
+    $("migrateLearningMedia").onclick = async () => {
+      if (!active || !canEditLearning(role())) return;
+      const item = active, candidates = [];
+      function collect(parent, key) {
+        const value = parent?.[key];
+        if (typeof value === "string" && /^data:(?:image|video|audio|application\/pdf)/i.test(value)) candidates.push({ parent, key, value });
+      }
+      collect(item, "cover"); collect(item, "summaryVideo");
+      for (const module of item.nodes || []) {
+        collect(module, "cover"); collect(module, "introVideo"); collect(module.project, "resourceUrl");
+        for (const resource of module.resources || []) collect(resource, "url");
+        for (const lesson of module.lessons || []) for (const block of lesson.blocks || []) collect(block, "url");
+      }
+      if (!candidates.length) { status("No embedded media found."); return; }
+      if (!confirm("Upload " + candidates.length + " embedded files to Firebase Storage and replace their links?")) return;
+      const btn = $("migrateLearningMedia"); btn.disabled = true;
+      let migrated = 0, failed = 0;
+      try {
+        for (const candidate of candidates) {
+          if (active !== item || !canEditLearning(role())) break;
+          try {
+            const blob = await (await fetch(candidate.value)).blob();
+            const ext = (blob.type.split("/")[1] || "file").replace(/[^a-z0-9]/gi, "");
+            const url = await uploadLearningMedia(new File([blob], "embedded-" + (migrated + failed + 1) + "." + ext, { type: blob.type }));
+            if (active !== item || candidate.parent[candidate.key] !== candidate.value) continue;
+            candidate.parent[candidate.key] = url; migrated++; setDirty(); status("Migrated " + migrated + " of " + candidates.length + " embedded files…");
+          } catch { failed++; }
+        }
+        if (active === item) {
+          drawMeta(); drawTree(); drawNode();
+          if (migrated && !(await save())) { status("Media uploaded; content changes still need to be saved."); return; }
+          status(migrated + " migrated to Storage" + (failed ? " · " + failed + " could not upload" : ""));
+        }
+      } finally { btn.disabled = false; }
+    };
     $("duplicateLearningContent").onclick = () => { if (active) duplicateRecord(active); };
     $("deleteLearningContent").onclick = async () => {
       if (!active || !confirm(`Delete “${active.title}” and all of its modules and lessons?`)) return;
@@ -560,6 +595,6 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     },
     stop() { if (stop) { stop(); stop = null; } if (dirty) { clearTimeout(timer); timer = setTimeout(() => void save(), 0); } else clearTimeout(timer); },
     flush() { return dirty ? save() : Promise.resolve(true); },
-    async open(id) { if (records[id]) await openContent(id, records[id]); }
+    async open(id) { const record = records[id] || (await get(ref(db, `${indexRoot}/${id}`))).val(); if (record) await openContent(id, record); }
   };
 }

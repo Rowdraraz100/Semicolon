@@ -52,7 +52,7 @@ function editItem(form, id, item) {
   form.elements.title.focus();
 }
 function itemRow(id, item, form) {
-  const row = document.createElement("li"); row.innerHTML = "<b>" + esc(item.title) + "</b><p class=\"study-text\">" + esc(item.body || (item.kind === "flashcard" ? item.answer : "")) + "</p>";
+  const row = document.createElement("li"); row.innerHTML = "<b data-no-i18n>" + esc(item.title) + "</b><p data-no-i18n class=\"study-text\">" + esc(item.body || (item.kind === "flashcard" ? item.answer : "")) + "</p>";
   const href = safeLink(item.href);
   if (href) { const link = document.createElement("a"); link.href = href; link.textContent = "Open learning item"; row.append(link); }
   const actions = document.createElement("div"); actions.className = "upgrade-flex";
@@ -65,7 +65,7 @@ function flashPractice() {
   $("flashReveal").hidden = $("flashNext").hidden = !cards.length;
   if (!cards.length) { $("flashPractice").textContent = "Create a flashcard to begin practising."; return; }
   flashIndex %= cards.length;
-  $("flashPractice").innerHTML = "<small>" + (flashIndex + 1) + " / " + cards.length + "</small><h3>" + esc(cards[flashIndex][1].title) + "</h3><p id=\"revealedAnswer\" class=\"study-text\" hidden>" + esc(cards[flashIndex][1].answer) + "</p>";
+  $("flashPractice").innerHTML = "<small>" + (flashIndex + 1) + " / " + cards.length + "</small><h3 data-no-i18n>" + esc(cards[flashIndex][1].title) + "</h3><p data-no-i18n id=\"revealedAnswer\" class=\"study-text\" hidden>" + esc(cards[flashIndex][1].answer) + "</p>";
 }
 $("flashReveal").onclick = () => { if ($("revealedAnswer")) $("revealedAnswer").hidden = false; };
 $("flashNext").onclick = () => { flashIndex++; flashPractice(); };

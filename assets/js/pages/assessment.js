@@ -38,7 +38,7 @@ function renderQuestions(questions) {
 function tick() {
   const seconds = Math.max(0, Math.ceil((attempt.expiresAt - Date.now()) / 1000));
   $("examTimer").textContent = "Time remaining: " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-  if (!seconds) { clearInterval(timer); status.textContent = "The assessment expired. Start a new attempt."; $("examForm").hidden = true; $("examPicker").hidden = false; }
+  if (!seconds) { clearInterval(timer); $("examTimer").hidden = true; status.textContent = "The assessment expired. Start a new attempt."; $("examForm").hidden = true; $("examPicker").hidden = false; }
 }
 $("examPicker").onsubmit = async event => {
   event.preventDefault(); selected = selectedItem(); if (!selected || currentAccess().status !== "user") return;

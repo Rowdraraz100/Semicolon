@@ -943,6 +943,8 @@ function openWorkspace(access) {
   $("adminWorkspace").hidden = false;
   $("adminIdentity").textContent = user.email || user.displayName || "Signed-in account";
   $("adminRole").textContent = roleLabels[role];
+  $("library").querySelector('a[href="#courses"]').hidden = !allowed("courses");
+  $("library").querySelector('a[href="#content-builder"]').hidden = !allowed("content-builder");
   if (allowed("content-builder")) contentBuilder.start();
   showPanel();
 

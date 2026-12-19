@@ -46,7 +46,7 @@ function draw() {
     '</select></label><p>' + (preferred ? 'Next: ' + esc(preferred.name) + ' · ' + Math.max(1, Math.ceil((courseLessonCount(preferred) - lessonsDone(p, preferred)) * 20 / dailyGoal())) + ' study days at your goal.' : 'You have completed this roadmap!') + '</p><ol class="upgrade-list">' +
     roadmap.map(c => '<li><a href="' + esc(c.link) + '">' + esc(c.icon + ' ' + c.name) + '</a><small> · ' + lessonsDone(p, c) + '/' + courseLessonCount(c) + '</small>' + meter(lessonsDone(p, c), courseLessonCount(c)) + '</li>').join("") +
     '</ol>' + (preferred ? '<a class="btn yellow" href="' + esc(preferred.link) + '">Continue roadmap</a>' : '') + '</article>' +
-    '<article class="upgrade-card"><h3>🏆 Weekly missions</h3><p>' + rank(p.xp) + ' rank · ' + p.xp + ' total XP</p><ul class="upgrade-list">' +
+    '<article class="upgrade-card"><h3>🏆 Weekly missions</h3><p>' + rank(p.xp) + ' rank · ' + p.xp + ' practice XP</p><ul class="upgrade-list">' +
     mission("Earn XP", weekXP, dailyGoal() * 5) + mission("Study on different days", activeDays, 3) + mission("Solve Lab challenges", solved, 3) +
     '</ul><p>Missions reset every Monday.</p><a class="btn ghost" href="lab.html">Practise in the Lab</a></article>' +
     '<article class="upgrade-card"><h3>📚 Books & custom courses</h3>' + (custom.length ? '<ul class="upgrade-list">' +

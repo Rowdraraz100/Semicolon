@@ -384,6 +384,7 @@ function render() {
   $("path").innerHTML = review + `<div class="modules" style="--c:${c.color}">${c.modules.map((m, i) => moduleCard(c, m, i, n)).join("")}</div>` + project + trophy(c, n >= L);
   $("path").querySelectorAll(".node:not(.lock)").forEach(b => b.onclick = () => open(+b.dataset.i));
   if (due) $("reviewGo").onclick = openReview;
+  void translateLearningNodes($("path"));
   const requested = new URLSearchParams(location.search).get("lesson");
   if (requested !== null && /^\d+$/.test(requested)) {
     const node = $("path").querySelector('.node[data-i="' + requested + '"]');

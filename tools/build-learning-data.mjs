@@ -11,6 +11,8 @@ const bank = Object.fromEntries(ctx.window.LESSONS.map(course => [course.key, {
   title: course.name, lessons: course.L.map(lesson => lesson.s.filter(step => step.t !== "teach").map(question))
 }]));
 writeFileSync(new URL("../functions/course-questions.json", import.meta.url), JSON.stringify(bank, null, 2) + "\n");
+const counts = Object.fromEntries(Object.entries(bank).map(([key, value]) => [key, { title: value.title, count: value.lessons.length }]));
+writeFileSync(new URL("../functions/course-catalog.js", import.meta.url), "// Bundled course completion requirements, matching the published lesson catalog.\nexport const BUNDLED_COURSES = " + JSON.stringify(counts, null, 2) + ";\n");
 copyFileSync(new URL("../assets/js/core/progress.js", import.meta.url), new URL("../functions/shared-progress.js", import.meta.url));
 console.log("Built server learning data for", Object.keys(bank).length, "courses.");
 for (const file of ["lab/bug-cases.js", "lab/reverse.js"]) {

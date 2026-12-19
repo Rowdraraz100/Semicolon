@@ -1,11 +1,17 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    function mediaAllowed() {
+      return request.auth != null
+        && 'learningMedia' in request.auth.token
+        && 'learningMediaUntil' in request.auth.token
+        && request.auth.token.learningMedia == true
+        && request.time.toMillis() < request.auth.token.learningMediaUntil;
+    }
     match /learningMedia/{uid}/{file} {
       allow get: if true;
-      allow list: if request.auth != null && request.auth.token.learningMedia == true && request.time.toMillis() < request.auth.token.learningMediaUntil;
-      allow create: if request.auth != null && request.auth.uid == uid
-        && request.auth.token.learningMedia == true && request.time.toMillis() < request.auth.token.learningMediaUntil
+      allow list: if mediaAllowed();
+      allow create: if mediaAllowed() && request.auth.uid == uid
         && request.resource.size <= 100 * 1024 * 1024
         && (request.resource.contentType.matches('image/(png|jpeg|webp|gif|avif)')
             || request.resource.contentType.matches('video/(mp4|webm|quicktime)')
@@ -15,7 +21,7 @@ service firebase.storage {
       // overwriting an asset used by a course or recording.
     }
     match /learningMedia/{all=**} {
-      allow list: if request.auth != null && request.auth.token.learningMedia == true && request.time.toMillis() < request.auth.token.learningMediaUntil;
+      allow list: if mediaAllowed();
     }
   }
 }
