@@ -150,7 +150,7 @@ function drawPortfolioProjects() {
 function drawPortfolio(fill = false) {
   drawPortfolioProjects();
   $("verifiedSummary").innerHTML = '<p class="upgrade-stat">' + (verified.xp || 0) + ' verified XP</p><ul class="upgrade-list">' + Object.values(issued).map(c => '<li><a href="verify-certificate.html#' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a></li>').join("") + '</ul><a class="btn ghost" href="assessment.html">Final assessments</a>';
-  $("withdrawPortfolio").hidden = !portfolio; $("portfolioLink").hidden = !portfolio;
+  $("withdrawPortfolio").hidden = !portfolio || portfolio.published === false; $("portfolioLink").hidden = !portfolio || portfolio.published === false;
   if (portfolio) $("portfolioLink").href = "public-portfolio.html#" + encodeURIComponent(portfolio.id);
   if (fill) {
     const fields = $("portfolioForm").elements;

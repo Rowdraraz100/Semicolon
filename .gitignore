@@ -11,3 +11,5 @@ npm-debug.log*
 # Firebase CLI
 .firebase/
 firebase-debug.log*
+release.json
+functions/release-build.json

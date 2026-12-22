@@ -238,6 +238,24 @@
 .pf-league-join{background:var(--bg);border:1px solid var(--pf-line);border-radius:14px}
 .pf-league{padding:0}
 .pf-league-join .btn{flex:none}
+.pf-account-controls>p:first-child{margin:4px 0 12px;color:var(--pf-muted)}
+.pf-privacy-toggle{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid var(--pf-line);cursor:pointer}
+.pf-privacy-toggle input{width:20px;height:20px;accent-color:#7047c5;flex:none;margin:2px 0 0}
+.pf-privacy-toggle span{display:grid;gap:4px}
+.pf-privacy-toggle small,.pf-account-hint{color:var(--pf-muted);line-height:1.5}
+.pf-account-hint{margin:0 0 14px}
+.pf-account-hint a{color:var(--pf-link,#7047c5);font-weight:700}
+.pf-project-privacy{margin:0 0 12px;padding:10px 0 2px;border-top:1px solid var(--pf-line)}
+.pf-project-privacy h3{margin:4px 0;font-size:15px}
+.pf-project-privacy>p,.pf-project-privacy>small{color:var(--pf-muted);line-height:1.5}
+.pf-project-privacy .pf-privacy-toggle{padding:10px 0}
+.pf-account-actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1px solid var(--pf-line)}
+.pf-account-actions button{min-height:42px}
+.pf-account-actions button:disabled{opacity:.55;cursor:wait}
+.pf-account-status{min-height:1.4em;margin:12px 0 0;color:var(--pf-muted)}
+.pf-account-requests{display:grid;gap:4px}
+.pf-account-requests h3{margin:12px 0 2px;font-size:15px}
+.pf-account-requests p{margin:0;padding:10px 12px;border:1px solid var(--pf-line);border-radius:10px;font-size:14px}
 :root[data-theme="dark"] .pf-bars{--bar:#d98a00}
 :root[data-theme="dark"] .l1{background:#4a3a22}
 :root[data-theme="dark"] .l2{background:#7a5a1a}
@@ -271,4 +289,6 @@
   .pf-details-body,.pf-about{padding:4px 14px 14px}
   .pf-badges{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pf-chart-card,.pf-heat-card{padding:10px}
+  .pf-account-actions{display:grid}
+  .pf-account-actions button{width:100%}
 }

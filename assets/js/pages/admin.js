@@ -29,18 +29,55 @@ let user, role, subscriptions = [], accessCheck = 0;
 let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevision, pageRevision, pageRequest = 0;
 let labSettings, labRevision;
 let userRecords, userEmails, editingUser, deletingUser, submissionRecords, contentIndex;
+let accountRequestRecords = {};
 const communityModerate = httpsCallable(getFunctions(app, "us-central1"), "communityAction");
 const productionHealth = httpsCallable(getFunctions(app, "us-central1"), "getProductionHealth", { timeout: 20000 });
+
+async function readHostingRelease() {
+  const response = await fetch(new URL(`release.json?check=${Date.now()}`, location.href), { cache: "no-store" });
+  if (!response.ok) throw new Error("Hosting release stamp unavailable.");
+  const release = await response.json();
+  if (!release?.release || !/^[a-f0-9]{64}$/.test(release.sourceFingerprint || "")) throw new Error("Hosting release stamp is invalid.");
+  $("releaseVersionStatus").textContent = `Deployed Hosting: ${release.release} · source ${release.sourceFingerprint.slice(0, 12)} · built ${new Date(release.builtAt).toLocaleString()}`;
+  return release;
+}
+
+async function smokeHostingAssets() {
+  const routes = ["index.html", "learn.html", "content-viewer.html", "play.html", "profile.html", "study.html"];
+  const modules = ["assets/js/pages/learn.js", "assets/js/core/progress.js", "assets/js/core/sync.js", "assets/js/pages/content-viewer.js", "assets/js/pages/play-hub.js", "assets/js/pages/account-controls.js", "assets/js/core/firebase.js"];
+  const checks = await Promise.all([...routes, ...modules].map(async path => {
+    const response = await fetch(new URL(path, location.href), { cache: "no-store" });
+    return [path, response.ok ? "ok" : `HTTP ${response.status}`];
+  }));
+  const failed = checks.filter(([, result]) => result !== "ok");
+  if (failed.length) throw new Error("Hosting smoke-check failed: " + failed.map(([path, result]) => `${path} (${result})`).join(", "));
+  return { routes: routes.length, modules: modules.length };
+}
+
+void readHostingRelease().catch(() => { $("releaseVersionStatus").textContent = "Hosting release stamp unavailable. Deploy Hosting with the release preflight enabled."; });
+
 $("checkProductionHealth")?.addEventListener("click", async event => {
   const button = event.currentTarget, status = $("productionHealthStatus");
-  button.disabled = true; status.textContent = "Checking Firebase and AI configuration…";
+  button.disabled = true; status.textContent = "Checking learner pages, Firebase services and deployed build parity…";
   try {
-    const { data } = await productionHealth();
-    status.textContent = Object.entries(data.checks || {}).map(([name, value]) => `${name}: ${value}`).join(" · ");
+    const [hosting, smoke, response] = await Promise.all([readHostingRelease(), smokeHostingAssets(), productionHealth()]);
+    const data = response.data || {};
+    const parity = hosting.sourceFingerprint === data.sourceFingerprint;
+    const rulesParity = hosting.rulesFingerprint === data.rulesFingerprint && hosting.storageRulesFingerprint === data.storageRulesFingerprint;
+    const lines = [
+      `Learner routes/assets: ${smoke.routes} routes + ${smoke.modules} modules ok`,
+      `Functions: ${data.release || "unknown"} · ${data.functionRevision || "revision unknown"}`,
+      `Hosting/Functions source: ${parity ? "match" : "MISMATCH"}`,
+      `Rules config artifact: ${rulesParity ? "match" : "MISMATCH"}`,
+      ...Object.entries(data.checks || {}).map(([name, value]) => `${name}: ${value}`)
+    ];
+    status.textContent = lines.join(" · ");
+    status.dataset.state = parity && rulesParity && data.healthy ? "ok" : "warning";
   } catch (error) {
     status.textContent = /permission/i.test(`${error?.code || ""} ${error?.message || ""}`)
-      ? "Production health check requires the admin role and the deployed health function."
-      : "Production health check is unavailable. Confirm Cloud Functions deployment and try again.";
+      ? "Release smoke-check requires the admin role and deployed health function."
+      : error?.message || "Release smoke-check unavailable. Confirm Hosting and Cloud Functions deployment.";
+    status.dataset.state = "error";
   } finally { button.disabled = false; }
 });
 const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, update, role: () => role });
@@ -765,6 +802,41 @@ function drawUsers() {
 }
 $("userSearch").oninput = drawUsers;
 
+function drawAccountRequests() {
+  const host = $("accountRequestsList");
+  if (!host) return;
+  const rows = Object.entries(accountRequestRecords || {}).flatMap(([uid, records]) => Object.entries(records || {}).map(([id, record]) => ({ uid, id, record })))
+    .sort((a, b) => (b.record?.createdAt || 0) - (a.record?.createdAt || 0));
+  host.replaceChildren();
+  if (!rows.length) { host.append(text("li", "No account data requests.")); return; }
+  for (const { uid, id, record } of rows) {
+    const row = document.createElement("li"), info = text("div", "", "admin-user-info");
+    const type = record?.type === "delete" ? "Account deletion" : "Account data copy";
+    const when = record?.createdAt ? new Date(record.createdAt).toLocaleString() : "Date unavailable";
+    info.append(text("strong", `${type} · ${userName(userRecords?.[uid] || {}, uid)}`), text("small", `${uid} · ${when} · ${record?.status || "pending"}`, "admin-status"));
+    const actions = text("div", "", "admin-row-actions");
+    if (record?.status === "pending") actions.append(button("Start review", () => updateAccountRequest(uid, id, "in_review")));
+    if (record?.status === "pending" || record?.status === "in_review") {
+      if (record?.type === "delete" && uid !== user?.uid && userRecords?.[uid] && userRecords[uid].role !== "deleted") {
+        actions.append(button("Open delete review", () => {
+          void updateAccountRequest(uid, id, "in_review");
+          askDeleteUser(uid, userRecords[uid]);
+        }));
+      }
+      actions.append(button("Mark complete", () => updateAccountRequest(uid, id, "completed")));
+      actions.append(button("Dismiss", () => updateAccountRequest(uid, id, "dismissed")));
+    }
+    row.append(info, actions); host.append(row);
+  }
+}
+
+async function updateAccountRequest(uid, id, status) {
+  try {
+    await update(ref(db, `accountRequests/${uid}/${id}`), { status, reviewedAt: Date.now(), reviewedBy: user.uid });
+    message("Account request updated.");
+  } catch (error) { message(errorText(error)); }
+}
+
 function drawUserProgress(saved) {
   const panel = $("userProgress");
   if (!saved) { panel.replaceChildren(text("p", "No learning progress yet.", "admin-muted")); return; }
@@ -970,8 +1042,11 @@ function openWorkspace(access) {
     $("addCourse").disabled = false;
     drawCourses(); drawAnalytics(); drawLibrary();
   }, () => { $("courseCount").textContent = "Course data couldn’t load."; });
-  if (allowed("users")) listen("users", value => { userRecords = value; drawUsers(); drawAnalytics(); }, () => {
+  if (allowed("users")) listen("users", value => { userRecords = value; drawUsers(); drawAccountRequests(); drawAnalytics(); }, () => {
     $("userList").replaceChildren(text("li", "User accounts couldn’t load."));
+  });
+  if (allowed("users")) listen("accountRequests", value => { accountRequestRecords = value || {}; drawAccountRequests(); }, () => {
+    $("accountRequestsList").replaceChildren(text("li", "Account requests couldn’t load."));
   });
   if (allowed("users")) listen("accountDirectory/emails", value => { userEmails = value; drawUsers(); });
   if (allowed("lab")) listen("siteContent/lab", value => {

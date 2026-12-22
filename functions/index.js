@@ -5,6 +5,7 @@
 // Deploy Bit: firebase functions:secrets:set GEMINI_API_KEY, then firebase deploy --only functions:askBit.
 // The other AI functions still use ANTHROPIC_API_KEY. Cloud Functions require the Blaze plan.
 import { createHash, randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { BUNDLED_COURSES } from "./course-catalog.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateBitReply } from "./gemini.js";
@@ -20,6 +21,7 @@ import { TIME_ZONE, dayIn, shiftDay, weekStart, shortName } from "./dates.js";
 initializeApp();
 const db = getDatabase();
 const REGION = "us-central1";
+const RELEASE_BUILD = JSON.parse(readFileSync(new URL("./release-build.json", import.meta.url), "utf8"));
 const ANTHROPIC_API_KEY = defineSecret("ANTHROPIC_API_KEY");
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
@@ -447,6 +449,30 @@ export const startAdaptivePractice = onCall({ region: REGION, secrets: [ANTHROPI
   return JSON.parse(output);
 }));
 
+// Account data-copy and deletion requests are queued for an admin to review; no account is
+// deleted automatically from a client-side click.
+export const submitAccountRequest = onCall({ region: REGION, maxInstances: 5 }, async request => {
+  const uid = request.auth?.uid;
+  if (!uid || request.auth.token.firebase?.sign_in_provider === "anonymous") throw new HttpsError("unauthenticated", "Sign in to manage account data.");
+  const type = request.data?.type;
+  if (type !== "download" && type !== "delete") throw new HttpsError("invalid-argument", "Choose a data-copy or deletion request.");
+  if ((await db.ref(`users/${uid}/role`).get()).val() !== "user") throw new HttpsError("permission-denied", "Learner account required.");
+
+  const requestsRef = db.ref(`accountRequests/${uid}`), requestId = requestsRef.push().key;
+  let pendingId = null, pendingStatus = "pending";
+  const transaction = await requestsRef.transaction(current => {
+    const records = current && typeof current === "object" ? current : {};
+    const pending = Object.entries(records).find(([, record]) => record?.type === type && ["pending", "in_review"].includes(record?.status));
+    pendingId = pending?.[0] || null;
+    pendingStatus = pending?.[1]?.status || "pending";
+    if (pendingId) return;
+    return { ...records, [requestId]: { uid, type, status: "pending", createdAt: Date.now() } };
+  }, undefined, false);
+  if (pendingId) return { requestId: pendingId, type, status: pendingStatus, duplicate: true };
+  if (!transaction.committed) throw new HttpsError("aborted", "Could not save this request. Try again.");
+  return { requestId, type, status: "pending", duplicate: false };
+});
+
 // Small authenticated operations probe for admins; it never returns secret values.
 export const getProductionHealth = onCall({ region: REGION, secrets: [GEMINI_API_KEY, ANTHROPIC_API_KEY], timeoutSeconds: 15, maxInstances: 3 }, async request => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required.");
@@ -458,5 +484,12 @@ export const getProductionHealth = onCall({ region: REGION, secrets: [GEMINI_API
   const checks = { functions: "ok", database, geminiSecret: GEMINI_API_KEY.value() ? "configured" : "missing", anthropicSecret: ANTHROPIC_API_KEY.value() ? "configured" : "missing" };
   const healthy = Object.values(checks).every(value => value !== "error" && value !== "missing");
   logger.info("Production health probe", { healthy, database, geminiConfigured: checks.geminiSecret === "configured", anthropicConfigured: checks.anthropicSecret === "configured", durationMs: Date.now() - startedAt });
-  return { healthy, checks, checkedAt: Date.now() };
+  return {
+    healthy, checks, checkedAt: Date.now(), release: RELEASE_BUILD.release,
+    sourceFingerprint: RELEASE_BUILD.sourceFingerprint,
+    rulesFingerprint: RELEASE_BUILD.rulesFingerprint,
+    storageRulesFingerprint: RELEASE_BUILD.storageRulesFingerprint,
+    functionRevision: process.env.K_REVISION || "unknown",
+    projectId: process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT || "unknown"
+  };
 });

@@ -133,6 +133,24 @@
     <summary>🏆 Weekly league</summary>
     <div class="pf-details-body" id="pfLeagueContent"></div>
   </details>
+
+  <details class="pf-details" id="pfAccountControls" hidden>
+    <summary>🔐 Privacy &amp; account data</summary>
+    <div class="pf-details-body pf-account-controls">
+      <p>Choose what you share and manage a copy of your learning data.</p>
+      <label class="pf-privacy-toggle"><input type="checkbox" id="pfPrivacyLeaderboard"><span><b>Weekly leaderboard</b><small>Show your first name, initial and verified XP to signed-in learners.</small></span></label>
+      <label class="pf-privacy-toggle"><input type="checkbox" id="pfPrivacyPortfolio"><span><b>Public portfolio</b><small>Let anyone with your portfolio link view its projects, skills and certificates.</small></span></label>
+      <div class="pf-project-privacy" id="pfProjectPrivacy"></div>
+      <p class="pf-account-hint"><a href="study.html#portfolio">Manage portfolio details and project sharing →</a></p>
+      <div class="pf-account-actions">
+        <button type="button" class="btn yellow" id="pfExportData">Export progress &amp; account data</button>
+        <button type="button" class="btn ghost" id="pfRequestDownload">Request an account data copy</button>
+        <button type="button" class="btn ghost" id="pfRequestDelete">Request account deletion</button>
+      </div>
+      <p class="pf-account-status" id="pfAccountStatus" role="status" aria-live="polite"></p>
+      <div class="pf-account-requests" id="pfAccountRequests" aria-live="polite"></div>
+    </div>
+  </details>
 </div>
 
 </div></main>
@@ -154,6 +172,7 @@
 <script src="assets/js/data/lessons/subjects.js"></script>
 <script src="assets/js/data/lessons/bn/python-beginner.js"></script>
 <script type="module" src="assets/js/pages/profile.js"></script>
+<script type="module" src="assets/js/pages/account-controls.js"></script>
 <script type="module" src="assets/js/pages/leaderboard.js"></script>
 <script type="module" src="assets/js/pages/learning-dashboard.js"></script>
 <script src="assets/js/core/pwa.js" defer></script>

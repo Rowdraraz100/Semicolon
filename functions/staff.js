@@ -76,7 +76,11 @@ export const publishPortfolio = onCall({ region: REGION }, async request => {
   if (account?.role !== "user") throw new HttpsError("permission-denied", "Learner access required.");
   const id = createHash("sha256").update("portfolio:" + uid).digest("hex").slice(0, 32);
   if (request.data?.publish !== true) {
-    await db.ref().update({ ["publicPortfolios/" + id]: null, ["users/" + uid + "/portfolio"]: null });
+    const current = account.portfolio;
+    await db.ref().update({
+      ["publicPortfolios/" + id]: null,
+      ["users/" + uid + "/portfolio"]: current ? { ...current, published: false, updatedAt: Date.now() } : null
+    });
     return { published: false };
   }
   const name = String(request.data.name || "").trim().slice(0, 60);
@@ -98,7 +102,7 @@ export const publishPortfolio = onCall({ region: REGION }, async request => {
   });
   const assessments = Object.values(account.assessmentResults || {}).filter(result => result.passed).map(result => ({ title: result.title, score: result.score, at: result.at }));
   const skills = [...new Set([...projects.flatMap(project => project.skills), ...assessments.map(result => result.title).filter(Boolean)])].slice(0, 40);
-  const record = { name, bio, projects, skills, assessments, verifiedXp: account.verifiedProgress?.xp || 0, certificates: Object.values(account.issuedCertificates || {}).map(c => ({ id: c.id, title: c.title, completed: c.completed })), updatedAt: Date.now() };
+  const record = { name, bio, projects, skills, assessments, verifiedXp: account.verifiedProgress?.xp || 0, certificates: Object.values(account.issuedCertificates || {}).map(c => ({ id: c.id, title: c.title, completed: c.completed })), published: true, updatedAt: Date.now() };
   await db.ref().update({ ["publicPortfolios/" + id]: record, ["users/" + uid + "/portfolio"]: { id, ...record } });
   return { id, ...record, published: true };
 });

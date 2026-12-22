@@ -166,6 +166,11 @@
 .admin-course-icon { flex: 0 0 38px; min-height: 37px; display: grid; place-items: center; border-radius: 10px; background: var(--admin-warm); }
 .admin-status { display: block; font-size: .85rem; color: var(--muted); }
 .admin-user-info { min-width: 0; overflow-wrap: anywhere; }
+.admin-user-requests { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--admin-edge); }
+.admin-user-requests h3 { margin: 0 0 5px; }
+.admin-user-requests>p { color: var(--muted); }
+#productionHealthStatus[data-state="ok"] { color: #187348; }
+#productionHealthStatus[data-state="warning"],#productionHealthStatus[data-state="error"] { color: #a53d4b; }
 .admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .admin-submission-actions { display: grid; gap: 7px; min-width: min(100%, 260px); }
 .admin-submission-response { max-width: 720px; margin: 8px 0 4px; white-space: pre-wrap; }

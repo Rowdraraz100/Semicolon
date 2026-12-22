@@ -117,6 +117,23 @@
         }
       }
     },
+    "accountRequests": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$requestId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+          ".validate": "newData.hasChildren(['uid', 'type', 'status', 'createdAt']) && newData.child('uid').val() === $uid && (newData.child('type').val() === 'download' || newData.child('type').val() === 'delete') && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'in_review' || newData.child('status').val() === 'completed' || newData.child('status').val() === 'dismissed') && newData.child('createdAt').isNumber()",
+          "uid": { ".validate": "newData.isString()" },
+          "type": { ".validate": "newData.isString()" },
+          "status": { ".validate": "newData.isString()" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "reviewedAt": { ".validate": "newData.isNumber()" },
+          "reviewedBy": { ".validate": "newData.isString() && newData.val().length <= 128" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
     "labActivities": {
       ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('users').child(auth.uid).child('role').val() !== 'deleted'",
       "$mode": {
