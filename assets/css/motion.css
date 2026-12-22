@@ -1,6 +1,7 @@
 /* Shared, lightweight motion: never delay navigation or make the loading shell blank. */
 :root{scroll-behavior:smooth}
 :where(a,button,input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #5b35ad!important;outline-offset:3px!important}
 :where(.btn,.side-link,.site-menu-item,.admin-action,.upgrade-tabs a,.play-nav a,.world-stop,.site-menu-item){transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
 :where(.btn,.side-link,.site-menu-item,.admin-action,.play-nav a,.world-stop):active:not(:disabled){transform:translateY(1px)}
 :where(.upgrade-card,.play-card,.page-card,.admin-card,.pf-tile){transition:box-shadow .18s ease,border-color .18s ease}
@@ -17,3 +18,7 @@
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+html[data-reduce-motion] :where(*,*::before,*::after){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html[data-reduce-motion]{scroll-behavior:auto!important}
+.ft-motion{justify-self:start;min-height:36px;padding:5px 12px;border:1px solid var(--line,#6b6478);border-radius:99px;background:var(--surface,#fff);color:var(--ink,#23232b);font:700 13px Nunito,sans-serif;cursor:pointer}
+.ft-motion[aria-pressed="true"]{background:#e9e1ff;border-color:#4d2c91;color:#351a70}

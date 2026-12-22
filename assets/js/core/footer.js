@@ -63,6 +63,7 @@
     <span>© ${year} Semicolon. All rights reserved. <span class="ft-version" aria-label="Release ${release}" data-no-i18n>${release}</span></span>
     <span class="ft-legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a></span>
     <span class="ft-made">Made with 💛 and a lot of <b>;</b></span>
+    <button type="button" class="ft-motion" aria-pressed="false">Reduce motion</button>
     <button type="button" class="ft-top" aria-label="Back to top">↑</button>
   </div>
 </div>`;
@@ -70,5 +71,20 @@
   el.querySelector(".ft-top").addEventListener("click", () => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  });
+  const motion = el.querySelector(".ft-motion");
+  const motionKey = "semicolon-reduce-motion";
+  const applyMotion = enabled => {
+    document.documentElement.toggleAttribute("data-reduce-motion", enabled);
+    motion.setAttribute("aria-pressed", String(enabled));
+    motion.textContent = enabled ? "Motion reduced" : "Reduce motion";
+  };
+  let reduceMotion = false;
+  try { reduceMotion = localStorage.getItem(motionKey) === "1"; } catch {}
+  applyMotion(reduceMotion);
+  motion.addEventListener("click", () => {
+    reduceMotion = !reduceMotion;
+    try { localStorage.setItem(motionKey, reduceMotion ? "1" : "0"); } catch {}
+    applyMotion(reduceMotion);
   });
 })();

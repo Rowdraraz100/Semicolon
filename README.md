@@ -217,6 +217,10 @@ flowchart TD
 
 Completed content-builder projects and their skills can be selected into the learner's shareable Study Centre portfolio alongside verified certificates. Content progress started before sign-in merges into the learner account and syncs across devices when online.
 
+Lessons and their static assets use a service-worker cache after they have been opened; learning progress is saved locally while offline and retried with account sync when the connection returns. Ask Bit keeps its hint-first flow, now offers hint difficulty and post-answer explanations; the Adventure Hub also supports topic/difficulty-based AI practice. A learner-controlled reduced-motion toggle supplements the system preference. Admins can call the authenticated `getProductionHealth` function for Firebase connectivity and AI-secret presence; it does not prove that external providers, multiplayer, rewards, or the deployed site are currently healthy. Deploy updated Hosting, Functions and database rules separately, then verify production configuration and logs.
+
+The Study Centre also includes private mentor-led cohorts with weekly goals, a group challenge and feedback; a synced career-prep checklist with Git/GitHub and CV guidance plus Bit interview practice; and learner focus areas from spaced-review questions. Admin analytics show course completion and drop-off rates.
+
 ---
 
 ## 🧪 The Lab

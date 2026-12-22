@@ -1,5 +1,5 @@
 // Public learning shell and lesson assets. Never cache authenticated API or database responses.
-const CACHE = "semicolon-v1.0.1";
+const CACHE = "semicolon-v1.0.2";
 const urls = [
   "index.html",
   "programs.html",
@@ -137,8 +137,12 @@ const offlinePage = absolute("offline.html");
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Bundled courses work without the network after the first successful install.
-    await cache.addAll(urls);
+    // Require the offline fallback and learning shell before replacing a working cache.
+    const required = ["offline.html", "learn.html", "assets/js/pages/learn.js", "assets/js/data/catalog.js", "assets/js/core/progress.js", "assets/js/core/sync.js"];
+    await cache.addAll(required);
+    // Optional pages/assets should not block the core lesson shell from installing.
+    const requiredSet = new Set(required);
+    await Promise.allSettled(urls.filter(url => !requiredSet.has(url)).map(url => cache.add(url)));
     await Promise.allSettled(firebaseModules.map(url => cache.add(url)));
     await self.skipWaiting();
   })());

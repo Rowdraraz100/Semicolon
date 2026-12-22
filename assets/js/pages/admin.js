@@ -30,6 +30,19 @@ let records, courseEdit, readBundledEdits, toArchive, pages, notice, noticeRevis
 let labSettings, labRevision;
 let userRecords, userEmails, editingUser, deletingUser, submissionRecords, contentIndex;
 const communityModerate = httpsCallable(getFunctions(app, "us-central1"), "communityAction");
+const productionHealth = httpsCallable(getFunctions(app, "us-central1"), "getProductionHealth", { timeout: 20000 });
+$("checkProductionHealth")?.addEventListener("click", async event => {
+  const button = event.currentTarget, status = $("productionHealthStatus");
+  button.disabled = true; status.textContent = "Checking Firebase and AI configuration…";
+  try {
+    const { data } = await productionHealth();
+    status.textContent = Object.entries(data.checks || {}).map(([name, value]) => `${name}: ${value}`).join(" · ");
+  } catch (error) {
+    status.textContent = /permission/i.test(`${error?.code || ""} ${error?.message || ""}`)
+      ? "Production health check requires the admin role and the deployed health function."
+      : "Production health check is unavailable. Confirm Cloud Functions deployment and try again.";
+  } finally { button.disabled = false; }
+});
 const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, update, role: () => role });
 const articleReaders = new WeakMap();
 let projectReader;
@@ -121,18 +134,19 @@ function drawAnalytics() {
   const rows = listCourses(records).filter(course => !course.archived).map(course => {
     const started = progress.filter(p => p.enrolled[course.key] || p.done[course.key]).length;
     const completed = progress.filter(p => (p.done[course.key] || 0) >= course.count).length;
-    return { title: course.name, started, completed };
+    return { title: course.name, started, completed, dropOff: started ? Math.max(0, 100 - Math.round(completed / started * 100)) : 0 };
   });
   for (const [id, record] of Object.entries(contentIndex || {})) {
     let meta; try { meta = JSON.parse(record.meta); } catch { continue; }
     if (meta.status !== "published") continue;
     const states = learners.map(record => record.contentProgress?.[id]).filter(Boolean);
-    rows.push({ title: meta.title, started: states.length, completed: states.filter(state => meta.lessonCount > 0 && Object.values(state.lessons || {}).filter(lesson => lesson.done).length >= meta.lessonCount).length });
+    const completed = states.filter(state => meta.lessonCount > 0 && Object.values(state.lessons || {}).filter(lesson => lesson.done).length >= meta.lessonCount).length;
+    rows.push({ title: meta.title, started: states.length, completed, dropOff: states.length ? Math.max(0, 100 - Math.round(completed / states.length * 100)) : 0 });
   }
   rows.sort((a, b) => b.started - a.started);
   $("analyticsCourses").replaceChildren(...rows.map(row => {
     const li = document.createElement("li"), details = document.createElement("div");
-    details.append(text("strong", row.title), text("small", row.started + " started · " + row.completed + " completed", "admin-status"));
+    details.append(text("strong", row.title), text("small", row.started + " started · " + row.completed + " completed · " + row.dropOff + "% drop-off", "admin-status"));
     const meter = document.createElement("progress"); meter.max = Math.max(1, row.started); meter.value = row.completed; meter.setAttribute("aria-label", "Completion rate");
     li.append(details, meter, text("b", row.started ? Math.round(row.completed / row.started * 100) + "%" : "—")); return li;
   }));

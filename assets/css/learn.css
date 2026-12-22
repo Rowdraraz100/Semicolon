@@ -288,6 +288,10 @@ pre{background:#1c2133;color:#b8fbff;border-radius:16px;padding:14px 16px;font:6
 
 /* Ask Bit: AI hint button and replies under a question. */
 .bit-help{margin-top:14px;display:grid;gap:8px}
+.bit-level{font-size:13px;font-weight:800;color:var(--ink)}
+.bit-help select,.bit-explain{justify-self:start;min-height:40px;padding:7px 12px;border:2px solid var(--lesson-edge,#23232b);border-radius:12px;background:var(--surface);color:var(--ink);font:700 14px Nunito,sans-serif}
+.bit-explain{cursor:pointer}
+.bit-explain:disabled{opacity:.6;cursor:default}
 .bit-ask{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 6px;border:2px solid var(--lesson-edge,#23232b);border-radius:99px;background:var(--surface);color:var(--ink);font:800 15px Nunito,sans-serif}
 .bit-ask:hover:not(:disabled){background:color-mix(in srgb,#f9a912 18%,var(--surface))}
 .bit-ask:disabled{opacity:.65;cursor:default}

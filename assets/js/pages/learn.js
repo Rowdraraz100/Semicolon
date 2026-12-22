@@ -515,13 +515,13 @@ function step() {
       $("slot").append(e); pick.push(b); $("go").disabled = false;
     });
   }
-  if ($("bitAsk")) { bitHints = 0; $("bitAsk").onclick = askForHint; }
+  if ($("bitAsk")) { bitHints = 0; $("bitAsk").onclick = askForHint; $("bitExplain").onclick = explainAnswer; }
   void translateLearningNodes(B);
 }
 
 // ---- Ask Bit: AI hints (assets/js/core/tutor.js → functions/index.js) ----
-const BIT_HELP = `<div class="bit-help"><button type="button" class="bit-ask" id="bitAsk"><span class="bit-face">${BOT}</span><span>Ask Bit for a hint</span></button>` +
-  `<div class="bit-say" id="bitSay" aria-live="polite"></div></div>`;
+const BIT_HELP = `<div class="bit-help"><label class="bit-level" for="bitDifficulty">Hint level</label><select id="bitDifficulty" aria-label="Choose hint difficulty"><option value="gentle">Gentle hint</option><option value="standard" selected>Step-by-step</option><option value="stretch">Challenge me</option></select><button type="button" class="bit-ask" id="bitAsk"><span class="bit-face" aria-hidden="true">${BOT}</span><span>Ask Bit for a hint</span></button>` +
+  `<button type="button" class="bit-explain" id="bitExplain" disabled>Explain the answer</button><div class="bit-say" id="bitSay" aria-live="polite"></div></div>`;
 const MAX_HINTS = 3;
 let bitHints = 0;
 async function askForHint() {
@@ -539,7 +539,7 @@ async function askForHint() {
       course: c.name, lesson: source?.n || lesson.n, kind, question: s.q,
       choices: kind === "mc" ? s.o : kind === "ord" ? s.k : [],
       answer: kind === "mc" ? s.o[s.a] : Array.isArray(s.a) ? s.a.join(" ") : String(s.a),
-      learner, context, hint: bitHints + 1, lang: document.documentElement.lang === "bn" ? "bn" : "en"
+      learner, context, hint: bitHints + 1, difficulty: $("bitDifficulty")?.value || "standard", lang: document.documentElement.lang === "bn" ? "bn" : "en"
     });
     if (idx !== stepAtAsk || !$("bitSay")) return;
     bitHints++;
@@ -554,6 +554,23 @@ async function askForHint() {
   say.append(bubble);
   ask.disabled = bitHints >= MAX_HINTS;
   ask.lastElementChild.textContent = bitHints >= MAX_HINTS ? "That’s all my hints. You’ve got this!" : bitHints ? "Another hint" : "Ask Bit for a hint";
+}
+
+async function explainAnswer() {
+  const button = $("bitExplain"), say = $("bitSay");
+  if (!button || button.disabled) return;
+  const stepAtStart = idx, c = byKey.get(cur), s = lesson.s[idx], kind = stepKind(s);
+  const answer = kind === "mc" ? s.o[s.a] : Array.isArray(s.a) ? s.a.join(" ") : String(s.a);
+  const learner = kind === "mc" ? (sel == null ? "" : s.o[sel]) : kind === "type" ? (sel || "") : pick.map(b => b.textContent).join(" ");
+  button.disabled = true; button.textContent = "Bit is preparing an explanation…";
+  const bubble = document.createElement("p"); bubble.className = "bit-msg";
+  try {
+    const { askBit } = await import("../core/tutor.js");
+    const { reply } = await askBit({ mode: "explain", course: c.name, lesson: lesson.n, question: s.q, answer, learner, difficulty: $("bitDifficulty")?.value || "standard", lang: document.documentElement.lang === "bn" ? "bn" : "en" });
+    bubble.textContent = reply;
+  } catch { bubble.textContent = "Bit can’t explain this right now. Try again in a moment."; }
+  if (idx === stepAtStart) say?.append(bubble);
+  button.disabled = false; button.textContent = "Explain the answer";
 }
 
 function check() {
@@ -572,6 +589,7 @@ function check() {
   }
   snd(ok ? "correct" : "wrong");
   if ($("bitAsk")) $("bitAsk").disabled = true;
+  if ($("bitExplain")) $("bitExplain").disabled = false;
   if (ok) {
     if (!reviewing) evidence[idx - 1] = kind === "mc" ? sel : kind === "type" ? sel.trim() : pick.map(button => button.textContent);
     state = "right"; return foot("ok", `${icon("check")} ${retried.has(idx) ? "You got it this time!" : "Nice!"}`, s.e || "", "CONTINUE"); }

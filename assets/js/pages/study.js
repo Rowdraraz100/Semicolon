@@ -179,7 +179,7 @@ $("withdrawPortfolio").onclick = async () => {
 
 // Private mentor-led cohort, with all writes validated by the callable endpoint.
 let cohort = null;
-const cohortStatus = value => { $("cohortStatus").textContent = value || ""; };
+const cohortStatus = value => { $(cohort ? "cohortGroupStatus" : "cohortStatus").textContent = value || ""; };
 function drawCohort() {
   $("cohortSetup").hidden = !!cohort; $("cohortView").hidden = !cohort;
   if (!cohort) return;
@@ -201,7 +201,7 @@ async function refreshCohort() {
 }
 async function cohortAction(payload, done = "Saved.") {
   cohortStatus("Saving…");
-  try { const result = await learningCall("cohortAction", payload); cohort = result.group || null; drawCohort(); cohortStatus(done); }
+  try { const result = await learningCall("cohortAction", payload); if (["create", "join"].includes(payload.action)) await refreshCohort(); else { cohort = result.group || null; drawCohort(); } cohortStatus(done); }
   catch (error) { cohortStatus(error.message || "Could not save. Try again."); }
 }
 $("cohortCreateForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "create", name: data.name.trim(), goal: Number(data.goal) }, "Study group created. Share the invite code with your learners."); };

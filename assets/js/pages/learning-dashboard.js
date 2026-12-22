@@ -26,6 +26,10 @@ function draw() {
   const remaining = roadmap.filter(c => lessonsDone(p, c) < courseLessonCount(c));
   const preferred = remaining.find(c => p.enrolled[c.key] || p.done[c.key]) || remaining[0];
   const reviews = available.map(c => ({ course: c, count: dueReviews(p, c.key).length })).filter(item => item.count);
+  const reviewTopics = reviews.flatMap(({ course, count }) => {
+    const due = dueReviews(p, course.key).slice(0, 3).map(item => course.L?.[item.lesson]?.n || "Lesson " + (item.lesson + 1));
+    return [{ course, count, due }];
+  });
   const offset = (new Date().getDay() + 6) % 7;
   const monday = day(-offset);
   const weekDays = Array.from({ length: offset + 1 }, (_, i) => day(-i));
@@ -41,10 +45,10 @@ function draw() {
     const projects = Object.values(state.projects || {}).filter(project => project.completed === true).length;
     return [{ id, meta, done, projects }];
   });
-  const links = '<div class="upgrade-flex"><a class="btn yellow" href="play.html">Adventure Hub</a><a class="btn ghost" href="study.html#notes">Notes &amp; bookmarks</a><a class="btn ghost" href="study.html#flashcards">Flashcards</a><a class="btn ghost" href="study.html#notifications">Notifications</a><a class="btn ghost" href="study.html#portfolio">Portfolio</a><a class="btn ghost" href="assessment.html">Final assessments</a><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
+  const links = '<div class="upgrade-flex"><a class="btn yellow" href="play.html">Adventure Hub</a><a class="btn ghost" href="study.html#notes">Notes &amp; bookmarks</a><a class="btn ghost" href="study.html#flashcards">Flashcards</a><a class="btn ghost" href="study.html#notifications">Notifications</a><a class="btn ghost" href="study.html#portfolio">Portfolio</a><a class="btn ghost" href="study.html#cohort">Study group</a><a class="btn ghost" href="study.html#career">Career prep</a><a class="btn ghost" href="assessment.html">Final assessments</a><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
   host.innerHTML = '<div class="upgrade-grid"><article class="upgrade-card"><h3>🗺️ Smart roadmap</h3><label class="upgrade-field">Learning goal<select id="roadmapWorld">' +
     worlds.map(w => '<option value="' + w.id + '"' + (world === w.id ? ' selected' : '') + '>' + esc(w.name) + '</option>').join("") +
-    '</select></label><p>' + (preferred ? 'Next: ' + esc(preferred.name) + ' · ' + Math.max(1, Math.ceil((courseLessonCount(preferred) - lessonsDone(p, preferred)) * 20 / dailyGoal())) + ' study days at your goal.' : 'You have completed this roadmap!') + '</p><ol class="upgrade-list">' +
+    '</select></label><p>' + (preferred ? 'Resume: ' + esc(preferred.name) + (preferred.L?.[lessonsDone(p, preferred)]?.n ? ' · ' + esc(preferred.L[lessonsDone(p, preferred)].n) : '') + ' · about ' + Math.max(1, Math.ceil((courseLessonCount(preferred) - lessonsDone(p, preferred)) * 20 / dailyGoal())) + ' study days left at your goal.' : 'You have completed this roadmap!') + '</p><ol class="upgrade-list">' +
     roadmap.map(c => '<li><a href="' + esc(c.link) + '">' + esc(c.icon + ' ' + c.name) + '</a><small> · ' + lessonsDone(p, c) + '/' + courseLessonCount(c) + '</small>' + meter(lessonsDone(p, c), courseLessonCount(c)) + '</li>').join("") +
     '</ol>' + (preferred ? '<a class="btn yellow" href="' + esc(preferred.link) + '">Continue roadmap</a>' : '') + '</article>' +
     '<article class="upgrade-card"><h3>🏆 Weekly missions</h3><p>' + rank(p.xp) + ' rank · ' + p.xp + ' practice XP</p><ul class="upgrade-list">' +
@@ -55,7 +59,7 @@ function draw() {
     '</ul>' : '<p>Your started books and custom courses will appear here.</p>') + '<a class="btn ghost" href="programs.html#book-club">Explore the Book Club</a></article>' +
     '<article class="upgrade-card"><h3>🎓 Verified certificates</h3><p><b>' + verifiedXP + ' verified XP</b> · Server-checked lessons and assessments.</p>' + (Object.values(issued).length ? '<ul class="upgrade-list">' + Object.values(issued).map(record => '<li><a href="verify-certificate.html#' + encodeURIComponent(record.id) + '">' + esc(record.title) + '</a><small> · ' + esc(record.completed) + '</small></li>').join('') + '</ul>' : '<p>Verified completion certificates will appear here when you issue them.</p>') + '<a href="verify-certificate.html">Verify a certificate</a></article>' +
     '<article class="upgrade-card adventure-dashboard-card"><div class="adventure-profile-bit">' + bitAvatar(playProgress.wardrobe) + '</div><h3>🎮 Adventure Hub</h3><p>🪙 ' + (playProgress.coins || 0) + ' coins · Explore games, labs, daily quests and multiplayer.</p><a class="btn yellow" href="play.html">Play & explore</a><a class="btn ghost" href="play.html#wardrobe">Customize Bit</a></article>' +
-    '<article class="upgrade-card"><h3>🧠 Review centre</h3>' + (reviews.length ? '<ul class="upgrade-list">' + reviews.map(({ course, count }) => '<li><a href="' + esc(course.link) + '">' + esc(course.name) + '</a><small> · ' + count + ' due</small></li>').join("") + '</ul>' : '<p>No questions due for review. Keep learning to build your memory.</p>') + '<h3>Learning tools</h3>' + links + '</article></div>';
+    '<article class="upgrade-card"><h3>🧠 Focus areas</h3>' + (reviewTopics.length ? '<p>These topics are due for another look based on your practice answers.</p><ul class="upgrade-list">' + reviewTopics.map(({ course, count, due }) => '<li><a href="' + esc(course.link) + '">' + esc(course.name) + '</a><small> · ' + count + ' review' + (count === 1 ? '' : 's') + ' due · ' + due.map(esc).join(', ') + '</small></li>').join("") + '</ul>' : '<p>No review questions due. Your weekly progress and next lesson are above.</p>') + '<h3>Learning tools</h3>' + links + '</article></div>';
   host.querySelector("#roadmapWorld").onchange = event => { selectedWorld = event.target.value; draw(); host.querySelector("#roadmapWorld").focus(); };
 }
 draw();
