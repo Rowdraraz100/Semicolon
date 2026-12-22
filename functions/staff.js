@@ -84,11 +84,14 @@ export const publishPortfolio = onCall({ region: REGION }, async request => {
   const bio = String(request.data.bio || "").trim().slice(0, 600);
   const projects = (Array.isArray(request.data.projects) ? request.data.projects : []).slice(0, 8).flatMap(project => {
     const title = String(project?.title || "").trim().slice(0, 100), url = String(project?.url || "").trim().slice(0, 2048);
-    try { if (!title || new URL(url).protocol !== "https:") return []; } catch { return []; }
-    return [{ title, url }];
+    if (!title) return [];
+    if (url) { try { if (new URL(url).protocol !== "https:") return []; } catch { return []; } }
+    const skills = [...new Set((Array.isArray(project?.skills) ? project.skills : []).map(value => String(value).trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
+    return [{ title, url, skills, source: project?.source === "completed-learning" ? "completed-learning" : "learner-link" }];
   });
   const assessments = Object.values(account.assessmentResults || {}).filter(result => result.passed).map(result => ({ title: result.title, score: result.score, at: result.at }));
-  const record = { name, bio, projects, assessments, verifiedXp: account.verifiedProgress?.xp || 0, certificates: Object.values(account.issuedCertificates || {}).map(c => ({ id: c.id, title: c.title, completed: c.completed })), updatedAt: Date.now() };
+  const skills = [...new Set([...projects.flatMap(project => project.skills), ...assessments.map(result => result.title).filter(Boolean)])].slice(0, 40);
+  const record = { name, bio, projects, skills, assessments, verifiedXp: account.verifiedProgress?.xp || 0, certificates: Object.values(account.issuedCertificates || {}).map(c => ({ id: c.id, title: c.title, completed: c.completed })), updatedAt: Date.now() };
   await db.ref().update({ ["publicPortfolios/" + id]: record, ["users/" + uid + "/portfolio"]: { id, ...record } });
   return { id, ...record, published: true };
 });

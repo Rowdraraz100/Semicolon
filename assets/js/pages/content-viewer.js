@@ -112,6 +112,15 @@ function draw(item) {
   const objectives = (activeItem.objectives || []).length ? `<section><h2>What you’ll learn</h2><ul>${activeItem.objectives.map(objective => `<li>${escapeHTML(objective)}</li>`).join("")}</ul></section>` : "";
   const summary = activeItem.summaryVideo ? `<section><h2>Book summary video</h2>${validMedia(activeItem.summaryVideo, "video") ? videoMarkup(activeItem.summaryVideo, "Book summary video") : ""}</section>` : "";
   const visibleModules = activeItem.nodes;
+  let progressMetadataChanged = false;
+  for (const module of visibleModules) {
+    const saved = learnerProgress.projects[module.id];
+    if (saved?.completed && module.project && (!saved.title || !saved.contentTitle || !saved.skills?.length && module.project.skills?.length)) {
+      learnerProgress.projects[module.id] = { ...saved, title: module.project.title || "Module project", contentTitle: activeItem.title || "Learning project", skills: Array.isArray(module.project.skills) ? module.project.skills : [] };
+      progressMetadataChanged = true;
+    }
+  }
+  if (progressMetadataChanged) writeLearnerProgress();
   const outline = visibleModules.map(module => `<li>${escapeHTML(module.title)}<ol>${module.lessons.map(lesson => `<li><a href="#${encodeURIComponent(lesson.id)}" data-content-lesson="${escapeHTML(lesson.id)}">${escapeHTML(lesson.title)}</a></li>`).join("")}</ol></li>`).join("");
   const sections = visibleModules.map((module, moduleIndex) => `<section class="content-published-module" data-module-index="${moduleIndex}"><div class="content-module-heading"><h2>${escapeHTML(module.title)}</h2><span class="content-module-state"></span></div>${moduleMedia(module)}${module.overview ? `<p>${escapeHTML(module.overview)}</p>` : ""}${module.lessons.map(lesson => `<article id="${escapeHTML(lesson.id)}" class="content-published-lesson" data-lesson-id="${escapeHTML(lesson.id)}"><h3>${escapeHTML(lesson.title)}</h3>${(lesson.blocks || []).map(block => renderBlock(block, `${lesson.id}-${block.id || "block-quiz"}`)).join("")}${(lesson.quizzes || []).map((quiz, index) => quizMarkup({ ...quiz, text: quiz.question, items: quiz.options }, `${lesson.id}-quiz-${index}`)).join("")}${lesson.practice ? `<aside class="content-practice"><h4>${escapeHTML(lesson.practice.title || "Practice activity")}</h4><p>${escapeHTML(lesson.practice.instructions)}</p><p><strong>Try it in real life</strong><br>${escapeHTML(lesson.practice.application)}</p><small>Submit as ${escapeHTML(lesson.practice.submission || "Written response")}</small></aside>` : ""}<button type="button" class="content-lesson-complete" data-lesson-complete="${escapeHTML(lesson.id)}">Mark lesson complete</button></article>`).join("")}${moduleProject(module)}<p class="content-module-complete-note"></p></section>`).join("");
   host.innerHTML = `<header>${image}<div><span>${escapeHTML(type)} · ${escapeHTML(activeItem.difficulty || "All levels")}</span><h1>${escapeHTML(activeItem.title)}</h1><p>${escapeHTML(activeItem.description)}</p><small>${escapeHTML(activeItem.author || "")} · ${escapeHTML(activeItem.duration || "Self-paced")}</small></div></header>${objectives}${summary}<nav class="content-outline"><h2>Course outline</h2><ol>${outline}</ol></nav>${sections}`;
@@ -180,10 +189,11 @@ function draw(item) {
     if (verified) verifyLink.href = verificationLink(learnerProgress.certificateId);
   }
   host.querySelectorAll("[data-lesson-complete]").forEach(button => button.onclick = () => { const key = button.dataset.lessonComplete; if (learnerProgress.completed.includes(key)) learnerProgress.completed = learnerProgress.completed.filter(id => id !== key); else learnerProgress.completed.push(key); writeLearnerProgress(); updateCompletion(); });
-  host.querySelectorAll("[data-project-complete]").forEach(button => button.onclick = () => { const key = button.dataset.projectComplete, current = learnerProgress.projects[key] || {}; learnerProgress.projects[key] = { ...current, completed: !current.completed }; writeLearnerProgress(); updateCompletion(); });
+  host.querySelectorAll("[data-project-complete]").forEach(button => button.onclick = () => { const key = button.dataset.projectComplete, current = learnerProgress.projects[key] || {}, project = visibleModules.find(module => module.id === key)?.project || {}; learnerProgress.projects[key] = { ...current, title: project.title || "Module project", contentTitle: activeItem.title || "Learning project", skills: Array.isArray(project.skills) ? project.skills : [], completed: !current.completed }; writeLearnerProgress(); updateCompletion(); });
   host.querySelectorAll(".content-project-form").forEach(form => form.onsubmit = async event => {
     event.preventDefault(); const projectId = form.dataset.projectForm, response = form.elements.response.value.trim(), resourceUrl = form.elements.resourceUrl.value.trim();
-    learnerProgress.projects[projectId] = { ...(learnerProgress.projects[projectId] || {}), response, resourceUrl, completed: true, submitted: false }; writeLearnerProgress(); form.querySelector(".content-project-status").textContent = "Saved on this device. Sign in to send it to the admin for review."; updateCompletion();
+    const definition = visibleModules.find(module => module.id === projectId)?.project || {};
+    learnerProgress.projects[projectId] = { ...(learnerProgress.projects[projectId] || {}), title: definition.title || "Module project", contentTitle: activeItem.title || "Learning project", skills: Array.isArray(definition.skills) ? definition.skills : [], response, resourceUrl, completed: true, submitted: false }; writeLearnerProgress(); form.querySelector(".content-project-status").textContent = "Saved on this device. Sign in to send it to the admin for review."; updateCompletion();
     if (currentAccess().status !== "user" || !navigator.onLine) return;
     const account = auth.currentUser;
     try {

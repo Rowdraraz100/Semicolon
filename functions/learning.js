@@ -205,13 +205,14 @@ export const syncContentProgress = onCall({ region: REGION }, async request => {
   if (!item || item.status !== "published") throw new HttpsError("failed-precondition", "This learning content is not published.");
   const { modules, lessons, checks } = contentQuestions(item);
   const lessonIds = new Set(lessons.map(lesson => lesson.id)), quizIds = new Set(checks.map(check => check.key));
-  const projectIds = new Set(modules.filter(module => module.project).map(module => module.id));
+  const projectById = new Map(modules.filter(module => module.project).map(module => [module.id, module.project]));
+  const projectIds = new Set(projectById.keys());
   const now = Date.now();
   const at = value => number(value, now + 86400000);
   const clean = {
     lessons: Object.fromEntries(Object.entries(object(state.lessons)).filter(([id, value]) => lessonIds.has(id) && typeof value?.done === "boolean").map(([id, value]) => [id, { done: value.done, at: at(value.at) }])),
     quizzes: Object.fromEntries(Object.entries(object(state.quizzes)).filter(([id, value]) => quizIds.has(id) && value === true)),
-    projects: Object.fromEntries(Object.entries(object(state.projects)).filter(([id, value]) => projectIds.has(id) && typeof value?.completed === "boolean").map(([id, value]) => [id, { completed: value.completed, at: at(value.at), submitted: value.submitted === true, response: String(value.response || "").slice(0, 20000), resourceUrl: String(value.resourceUrl || "").slice(0, 2048) }])),
+    projects: Object.fromEntries(Object.entries(object(state.projects)).filter(([id, value]) => projectIds.has(id) && typeof value?.completed === "boolean").map(([id, value]) => { const project = projectById.get(id); return [id, { completed: value.completed, at: at(value.at), submitted: value.submitted === true, title: String(project.title || "Module project").slice(0, 120), contentTitle: String(item.title || "Learning project").slice(0, 120), skills: (Array.isArray(project.skills) ? project.skills : []).slice(0, 12).map(skill => String(skill).slice(0, 60)), response: String(value.response || "").slice(0, 20000), resourceUrl: String(value.resourceUrl || "").slice(0, 2048) }]; })),
     certificateId: String(state.certificateId || "").slice(0, 100)
   };
   const result = await db().ref("users/" + uid + "/contentProgress/" + key).transaction(old => {

@@ -2,6 +2,12 @@
 // Keep this separate from the core learning dictionary so page copy can be audited safely.
 window.I18N_BN_PAGES = {
   text: {
+    "Completed learning projects": "সম্পন্ন করা শেখার প্রজেক্ট",
+    "Complete a learning project to add it to your portfolio here.": "এখানে পোর্টফোলিওতে যোগ করতে শেখার কোনো প্রজেক্ট সম্পন্ন করো।",
+    "Extra project links need a title and HTTPS URL; select up to 8 projects total.": "অতিরিক্ত প্রজেক্ট লিংকে শিরোনাম ও HTTPS URL দাও; মোট ৮টি পর্যন্ত প্রজেক্ট বেছে নাও।",
+    "e.g. Python, problem solving, communication": "যেমন: Python, সমস্যা সমাধান, যোগাযোগ",
+    "Extra project links (one per line: title | HTTPS link)": "অতিরিক্ত প্রজেক্ট লিংক (প্রতি লাইনে: শিরোনাম | HTTPS লিংক)",
+    "Skills learners practise (comma-separated)": "শিক্ষার্থীর অনুশীলনের দক্ষতা (কমা দিয়ে আলাদা করো)",
     // Interactive adventure hub and games
     "Adventure Hub · Semicolon": "অ্যাডভেঞ্চার হাব · Semicolon",
     "Adventure": "অ্যাডভেঞ্চার",
@@ -1345,6 +1351,7 @@ window.I18N_BN_PAGES = {
     ["^(\\d+) active days?$", "$1 দিন সক্রিয়"],
     ["^(\\d+) of (\\d+) lessons complete(.*)$", "$2টির মধ্যে $1টি পাঠ সম্পন্ন$3"],
     ["^(\\d+) lessons? · free$", "$1টি পাঠ · ফ্রি"],
+    ["^(\\d+) projects completed$", "$1টি প্রজেক্ট সম্পন্ন"],
     ["^Goal (\\d+)$", "লক্ষ্য $1"],
     ["^Today$", "আজ"],
     ["^Tomorrow$", "আগামীকাল"],

@@ -215,6 +215,8 @@ flowchart TD
 | ☁️ | Anyone can browse programs and preview course modules. Sign in to enroll and practise. Progress is saved to your account (Firebase Realtime Database) and follows you to any device |
 | 👤 | Your **profile** shows your level, streaks, course progress, 10 badges and a 20-week activity heatmap |
 
+Completed content-builder projects and their skills can be selected into the learner's shareable Study Centre portfolio alongside verified certificates. Content progress started before sign-in merges into the learner account and syncs across devices when online.
+
 ---
 
 ## 🧪 The Lab

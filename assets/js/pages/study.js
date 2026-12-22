@@ -7,9 +7,12 @@ import { blogPosts } from "../data/site-blog.js";
 import { escapeMarkup as esc } from "../core/article.js";
 import { readProgress, localDay } from "../core/progress.js";
 import { dailyGoal, readAbout } from "../core/about.js";
+import { listContentProgress } from "../core/content-progress.js";
+import { translateLearningNodes } from "../core/learning-translation.js";
+import { askBit } from "../core/tutor.js";
 
 const $ = id => document.getElementById(id);
-const tabs = ["search", "notes", "flashcards", "notifications", "portfolio"];
+const tabs = ["search", "notes", "flashcards", "notifications", "portfolio", "cohort", "career"];
 const activeTab = () => tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "search";
 function route() {
   const tab = activeTab(), allowed = tab === "search" || currentAccess().status === "user";
@@ -99,6 +102,8 @@ if (activeTab() === "notes") {
 }
 window.addEventListener("semicolon:study-items", drawItems);
 window.addEventListener("semicolon:study-sync-error", () => { $("noteStatus").textContent = "Saved locally. Account sync will retry when connected."; });
+window.addEventListener("semicolon:content-progress", () => drawPortfolioProjects());
+window.addEventListener("storage", event => { if (event.key?.startsWith("semicolon-content-completion-")) drawPortfolioProjects(); });
 drawItems();
 
 let notifications = {}, read = {}, verified = {}, portfolio = null, issued = {}, unsubscribe, currentUID;
@@ -129,7 +134,21 @@ function drawNotifications() {
   if (!rows.length) $("notificationList").textContent = "No notifications yet.";
 }
 $("readAll").onclick = () => markRead(notificationRows().filter(([id]) => !read[id]).map(([id]) => id));
+function completedPortfolioProjects() {
+  if (!currentUID) return [];
+  return Object.entries(listContentProgress(currentUID)).flatMap(([contentId, state]) => Object.entries(state.projects || {}).filter(([, project]) => project.completed === true).map(([projectId, project]) => ({
+    id: contentId + "/" + projectId, title: project.title || "Learning project", contentTitle: project.contentTitle || "Semicolon learning", skills: project.skills || [], url: /^https:\/\//i.test(project.resourceUrl || "") ? project.resourceUrl : ""
+  })));
+}
+function drawPortfolioProjects() {
+  const host = $("portfolioCompletedProjects"); if (!host) return;
+  const completed = completedPortfolioProjects();
+  if (!completed.length) { host.innerHTML = '<p class="upgrade-muted">Complete a learning project to add it to your portfolio here.</p>'; return; }
+  host.innerHTML = '<h3>Completed learning projects</h3>' + completed.map((project, index) => '<label class="upgrade-field"><input type="checkbox" data-completed-project="' + index + '" checked> <b>' + esc(project.title) + '</b><small>' + esc(project.contentTitle) + (project.skills.length ? ' · ' + project.skills.map(esc).join(', ') : '') + '</small></label>').join("");
+  void translateLearningNodes(host);
+}
 function drawPortfolio(fill = false) {
+  drawPortfolioProjects();
   $("verifiedSummary").innerHTML = '<p class="upgrade-stat">' + (verified.xp || 0) + ' verified XP</p><ul class="upgrade-list">' + Object.values(issued).map(c => '<li><a href="verify-certificate.html#' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a></li>').join("") + '</ul><a class="btn ghost" href="assessment.html">Final assessments</a>';
   $("withdrawPortfolio").hidden = !portfolio; $("portfolioLink").hidden = !portfolio;
   if (portfolio) $("portfolioLink").href = "public-portfolio.html#" + encodeURIComponent(portfolio.id);
@@ -137,14 +156,16 @@ function drawPortfolio(fill = false) {
     const fields = $("portfolioForm").elements;
     fields.name.value = portfolio?.name || readAbout()?.name || "";
     fields.bio.value = portfolio?.bio || "";
-    fields.projects.value = (portfolio?.projects || []).map(item => item.title + " | " + item.url).join("\n");
+    fields.projects.value = (portfolio?.projects || []).filter(item => item.source !== "completed-learning").map(item => item.title + (item.url ? " | " + item.url : "")).join("\n");
   }
 }
 $("portfolioForm").onsubmit = async event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget));
-  const projects = data.projects.split("\n").filter(line => line.trim()).slice(0, 8).map(line => { const [title, url] = line.split("|").map(part => part.trim()); return { title, url }; });
-  if (projects.some(item => !item.title || !/^https:\/\//i.test(item.url || ""))) { $("portfolioStatus").textContent = "Enter each project title and a valid HTTPS link."; return; }
+  const automatic = completedPortfolioProjects(), selected = [...$("portfolioCompletedProjects").querySelectorAll("[data-completed-project]:checked")].map(input => automatic[Number(input.dataset.completedProject)]).filter(Boolean).map(project => ({ title: project.title, url: project.url, skills: project.skills, source: "completed-learning" }));
+  const manual = data.projects.split("\n").filter(line => line.trim()).slice(0, 8).map(line => { const [title, url] = line.split("|").map(part => part.trim()); return { title, url, skills: [], source: "learner-link" }; });
+  const projects = [...selected, ...manual].slice(0, 8);
+  if (selected.length + manual.length > 8 || manual.some(item => !item.title || !/^https:\/\//i.test(item.url || ""))) { $("portfolioStatus").textContent = "Extra project links need a title and HTTPS URL; select up to 8 projects total."; return; }
   event.submitter.disabled = true;
   try { await learningCall("publishPortfolio", { publish: true, name: data.name, bio: data.bio, projects }); $("portfolioStatus").textContent = "Portfolio published. Share your public link."; }
   catch (error) { $("portfolioStatus").textContent = error.message || "Could not publish."; }
@@ -155,11 +176,77 @@ $("withdrawPortfolio").onclick = async () => {
   try { await learningCall("publishPortfolio", { publish: false }); $("portfolioStatus").textContent = "Portfolio unpublished."; }
   catch (error) { $("portfolioStatus").textContent = error.message; }
 };
+
+// Private mentor-led cohort, with all writes validated by the callable endpoint.
+let cohort = null;
+const cohortStatus = value => { $("cohortStatus").textContent = value || ""; };
+function drawCohort() {
+  $("cohortSetup").hidden = !!cohort; $("cohortView").hidden = !cohort;
+  if (!cohort) return;
+  $("cohortName").textContent = cohort.name; $("cohortCode").textContent = cohort.code;
+  $("cohortRole").textContent = cohort.members.find(member => member.uid === currentUID)?.role === "mentor" ? "Mentor" : "Learner";
+  const mine = cohort.members.find(member => member.uid === currentUID); $("cohortGoalForm").elements.goal.value = mine?.goal || 100;
+  $("cohortMentorTools").hidden = mine?.role !== "mentor";
+  $("cohortMembers").innerHTML = cohort.members.map(member => '<li><b>' + esc(member.name) + '</b><small> · ' + (member.weekXP || 0) + '/' + member.goal + ' XP this week' + (member.role === "mentor" ? ' · mentor' : '') + '</small></li>').join("");
+  const challenge = cohort.challenge;
+  $("cohortChallenge").innerHTML = challenge ? '<h4>' + esc(challenge.title) + '</h4><p>' + esc(challenge.description || "") + '</p><p>' + (challenge.completed || 0) + '/' + cohort.members.length + ' members complete</p>' : '<p>No group challenge is set this week yet.</p>';
+  $("cohortComplete").hidden = !challenge || !!challenge.done; $("cohortComplete").textContent = challenge?.done ? "Completed ✓" : "Mark challenge complete";
+  $("cohortFeedbackForm").elements.member.replaceChildren(...cohort.members.filter(member => member.uid !== currentUID).map(member => new Option(member.name, member.uid)));
+  $("cohortFeedback").innerHTML = cohort.feedback.length ? cohort.feedback.map(item => '<li><b>' + esc(item.from) + '</b><small> · ' + new Date(item.at).toLocaleDateString() + '</small><p>' + esc(item.text) + '</p></li>').join("") : '<li>No mentor feedback yet.</li>';
+}
+async function refreshCohort() {
+  if (!currentUID) { cohort = null; drawCohort(); return; }
+  try { const result = await learningCall("cohortAction", { action: "get" }); if (currentUID) { cohort = result.group || null; drawCohort(); } }
+  catch (error) { cohortStatus(error.message || "Could not load your study group."); }
+}
+async function cohortAction(payload, done = "Saved.") {
+  cohortStatus("Saving…");
+  try { const result = await learningCall("cohortAction", payload); cohort = result.group || null; drawCohort(); cohortStatus(done); }
+  catch (error) { cohortStatus(error.message || "Could not save. Try again."); }
+}
+$("cohortCreateForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "create", name: data.name.trim(), goal: Number(data.goal) }, "Study group created. Share the invite code with your learners."); };
+$("cohortJoinForm").onsubmit = event => { event.preventDefault(); void cohortAction({ action: "join", code: event.currentTarget.elements.code.value.trim().toUpperCase() }, "You joined the study group."); };
+$("cohortGoalForm").onsubmit = event => { event.preventDefault(); void cohortAction({ action: "goal", goal: Number(event.currentTarget.elements.goal.value) }, "Weekly goal saved."); };
+$("cohortChallengeForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "challenge", title: data.title.trim(), description: data.description.trim() }, "This week’s challenge is live."); };
+$("cohortFeedbackForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "feedback", member: data.member, text: data.feedback.trim() }, "Feedback sent."); event.currentTarget.elements.feedback.value = ""; };
+$("cohortComplete").onclick = () => void cohortAction({ action: "complete" }, "Challenge completion saved.");
+$("cohortLeave").onclick = () => { if (confirm("Leave this study group?")) void cohortAction({ action: "leave" }, "You left the study group."); };
+
+const CAREER_STEPS = [
+  ["foundations", "Finish a beginner course and practise explaining three core concepts."],
+  ["git", "Create a GitHub repository; practise commits, branches, README files and pull requests."],
+  ["projects", "Build two small projects, add screenshots and clear setup instructions, then publish them in your portfolio."],
+  ["communication", "Prepare a one-page CV and three short stories about learning, teamwork and solving a problem."],
+  ["interview", "Practise a technical explanation and a project walkthrough with Bit."],
+  ["applications", "Choose suitable internships or entry-level roles and track each application." ]
+];
+let careerChecks = {};
+function drawCareer() {
+  $("careerChecklist").innerHTML = '<ol class="upgrade-list">' + CAREER_STEPS.map(([id, label]) => '<li><label class="upgrade-field"><input type="checkbox" data-career-step="' + id + '"' + (careerChecks[id] ? ' checked' : '') + '> ' + label + '</label></li>').join("") + '</ol><p>' + Object.values(careerChecks).filter(Boolean).length + '/' + CAREER_STEPS.length + ' steps complete</p>';
+  $("careerChecklist").querySelectorAll("[data-career-step]").forEach(input => input.onchange = async () => {
+    input.disabled = true;
+    try { const result = await learningCall("careerAction", { action: "toggle", step: input.dataset.careerStep, done: input.checked }); careerChecks = result.checks || {}; drawCareer(); }
+    catch (error) { input.checked = !input.checked; $("careerStatus").textContent = error.message || "Could not save this step."; input.disabled = false; }
+  });
+}
+$("careerCoach").onclick = async () => {
+  const answer = $("careerAnswer").value.trim(); if (!answer) { $("careerStatus").textContent = "Write a short answer first."; return; }
+  const button = $("careerCoach"); button.disabled = true; $("careerStatus").textContent = "Bit is reviewing your answer…";
+  try {
+    const prompt = $("careerPrompt").value;
+    const result = await askBit({ mode: "chat", course: "Career interview practice", question: "Interview prompt: " + prompt + "\nMy answer: " + answer + "\nGive concise, kind feedback: one strength, one specific improvement, and one follow-up question. Do not invent work experience for me.", lang: window.SemicolonLang?.lang || "en" });
+    $("careerReply").hidden = false; $("careerReply").textContent = result.reply; $("careerStatus").textContent = "Interview practice complete.";
+  } catch (error) { $("careerStatus").textContent = error.reason === "limit" ? "Daily AI limit reached." : "Bit could not review this answer. Try again."; }
+  finally { button.disabled = false; }
+};
 onAccessChanged(async ({ status, user }) => {
   unsubscribe?.(); unsubscribe = null; currentUID = status === "user" ? user.uid : null;
   notifications = {}; read = {}; verified = {}; portfolio = null; issued = {}; route(); drawItems(); drawPortfolio(true);
   if (!currentUID) return;
   const uid = currentUID;
+  cohort = null; careerChecks = {}; drawCohort(); drawCareer();
+  void refreshCohort();
+  learningCall("careerAction", { action: "get" }).then(result => { if (uid === currentUID) { careerChecks = result.checks || {}; drawCareer(); } }).catch(() => {});
   try {
     const sdk = await siteDatabase(); if (uid !== currentUID) return;
     const stops = [];

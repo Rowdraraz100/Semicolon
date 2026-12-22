@@ -38,7 +38,8 @@ function draw() {
     try { meta = JSON.parse(content[id]?.meta || "null"); } catch {}
     if (!meta || meta.status !== "published") return [];
     const done = Object.values(state.lessons).filter(record => record.done).length;
-    return [{ id, meta, done }];
+    const projects = Object.values(state.projects || {}).filter(project => project.completed === true).length;
+    return [{ id, meta, done, projects }];
   });
   const links = '<div class="upgrade-flex"><a class="btn yellow" href="play.html">Adventure Hub</a><a class="btn ghost" href="study.html#notes">Notes &amp; bookmarks</a><a class="btn ghost" href="study.html#flashcards">Flashcards</a><a class="btn ghost" href="study.html#notifications">Notifications</a><a class="btn ghost" href="study.html#portfolio">Portfolio</a><a class="btn ghost" href="assessment.html">Final assessments</a><a class="btn yellow" href="studio.html#tutor">Ask Bit</a><a class="btn ghost" href="studio.html#playground">Code playground</a><a class="btn ghost" href="studio.html#community">Community</a></div>';
   host.innerHTML = '<div class="upgrade-grid"><article class="upgrade-card"><h3>🗺️ Smart roadmap</h3><label class="upgrade-field">Learning goal<select id="roadmapWorld">' +
@@ -50,7 +51,7 @@ function draw() {
     mission("Earn XP", weekXP, dailyGoal() * 5) + mission("Study on different days", activeDays, 3) + mission("Solve Lab challenges", solved, 3) +
     '</ul><p>Missions reset every Monday.</p><a class="btn ghost" href="lab.html">Practise in the Lab</a></article>' +
     '<article class="upgrade-card"><h3>📚 Books & custom courses</h3>' + (custom.length ? '<ul class="upgrade-list">' +
-    custom.map(({ id, meta, done }) => '<li><a href="content-viewer.html#' + encodeURIComponent(id) + '">' + esc(meta.title) + '</a><small> · ' + Math.min(done, meta.lessonCount) + '/' + meta.lessonCount + ' lessons</small>' + meter(done, meta.lessonCount) + '</li>').join("") +
+    custom.map(({ id, meta, done, projects }) => '<li><a href="content-viewer.html#' + encodeURIComponent(id) + '">' + esc(meta.title) + '</a><small> · ' + Math.min(done, meta.lessonCount) + '/' + meta.lessonCount + ' lessons · ' + projects + ' projects completed</small>' + meter(done, meta.lessonCount) + '</li>').join("") +
     '</ul>' : '<p>Your started books and custom courses will appear here.</p>') + '<a class="btn ghost" href="programs.html#book-club">Explore the Book Club</a></article>' +
     '<article class="upgrade-card"><h3>🎓 Verified certificates</h3><p><b>' + verifiedXP + ' verified XP</b> · Server-checked lessons and assessments.</p>' + (Object.values(issued).length ? '<ul class="upgrade-list">' + Object.values(issued).map(record => '<li><a href="verify-certificate.html#' + encodeURIComponent(record.id) + '">' + esc(record.title) + '</a><small> · ' + esc(record.completed) + '</small></li>').join('') + '</ul>' : '<p>Verified completion certificates will appear here when you issue them.</p>') + '<a href="verify-certificate.html">Verify a certificate</a></article>' +
     '<article class="upgrade-card adventure-dashboard-card"><div class="adventure-profile-bit">' + bitAvatar(playProgress.wardrobe) + '</div><h3>🎮 Adventure Hub</h3><p>🪙 ' + (playProgress.coins || 0) + ' coins · Explore games, labs, daily quests and multiplayer.</p><a class="btn yellow" href="play.html">Play & explore</a><a class="btn ghost" href="play.html#wardrobe">Customize Bit</a></article>' +

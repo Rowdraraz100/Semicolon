@@ -18,7 +18,7 @@ function normalize(value = {}) {
   return {
     lessons: { ...lessons, ...Object.fromEntries(entries(value.lessons)) },
     quizzes: Object.fromEntries(entries(value.quizzes).filter(([, passed]) => passed === true)),
-    projects: Object.fromEntries(entries(value.projects).map(([id, project]) => [id, { ...project, at: project.at || 0 }])),
+    projects: Object.fromEntries(entries(value.projects).map(([id, project]) => [id, { ...project, title: String(project?.title || "").slice(0, 120), skills: Array.isArray(project?.skills) ? project.skills.map(skill => String(skill).trim().slice(0, 60)).filter(Boolean).slice(0, 12) : [], at: project.at || 0 }])),
     certificateId: typeof value.certificateId === "string" ? value.certificateId : ""
   };
 }
@@ -97,6 +97,10 @@ onAccessChanged(async ({ status, user }) => {
   const request = ++revision;
   stop?.(); stop = null; account = next; notify();
   if (!account) return;
+  // Keep work started before sign-in and merge it into this account's durable copy.
+  for (const id of Object.keys(listContentProgress("guest"))) {
+    saveLocal(account, id, merge(local(account, id), local("guest", id)));
+  }
   try {
     const sdk = await siteDatabase();
     if (request !== revision) return;
