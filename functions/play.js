@@ -202,7 +202,7 @@ export async function beginAdaptivePractice(request, generate) {
   if (!topics.includes(topic)) throw new HttpsError("invalid-argument", "Choose a learning topic.");
   await usage(uid, "adaptive", 10);
   const previous = await read("users/" + uid + "/playProgress/adaptive/" + topic.replaceAll(" ", "-").toLowerCase()) || {};
-  const difficulty = previous.last >= 85 ? previous.difficulty === "easy" || !previous.difficulty ? "medium" : "hard" : previous.last < 60 ? "easy" : previous.difficulty || "easy";
+  const difficulty = previous.highStreak >= 2 ? "hard" : previous.last >= 85 ? previous.difficulty === "easy" || !previous.difficulty ? "medium" : "hard" : previous.last < 60 ? "easy" : previous.difficulty || "easy";
   let questions, source = "ai";
   try { questions = (await generate(topic, difficulty)).map(normalizeGameQuestion).filter(q => q?.kind === "mc").slice(0, 5); } catch {}
   if (!questions || questions.length < 3) {
@@ -234,7 +234,8 @@ export const submitAdaptivePractice = onCall({ region: REGION }, async request =
   const session = result.snapshot.val(), grade = session.result, key = session.topic.replaceAll(" ", "-").toLowerCase();
   const progress = await changeProgress(uid, p => {
     if (p.adaptive[key]?.attemptId === attemptId) return true;
-    p.adaptive[key] = { attemptId, difficulty: session.difficulty, last: grade.score, best: Math.max(p.adaptive[key]?.best || 0, grade.score), at: grade.at };
+    const highStreak = grade.score >= 85 ? Math.min(9, (p.adaptive[key]?.highStreak || 0) + 1) : 0;
+    p.adaptive[key] = { attemptId, difficulty: session.difficulty, last: grade.score, best: Math.max(p.adaptive[key]?.best || 0, grade.score), highStreak, mastered: highStreak >= 2, at: grade.at };
     const day = today(p); if (grade.score >= 70 && !day.adaptive) { day.adaptive = true; p.coins += 8; }
     return true;
   });

@@ -15,6 +15,8 @@ import { setupArena } from "./play-arena.js";
 
 const $=id=>document.getElementById(id);
 const tabs=["map","games","labs","arena","wardrobe","quests","adaptive","voice"];
+const requestedTopic=new URLSearchParams(location.search).get("topic");
+if(requestedTopic&&[...$("adaptiveTopic").options].some(option=>option.value===requestedTopic))$("adaptiveTopic").value=requestedTopic;
 let currentTab, uid, stops=[], progress={}, verifiedDays={};
 const isMember=()=>currentAccess().status==="user";
 const online=()=>isMember()&&navigator.onLine;

@@ -249,7 +249,7 @@ export const cohortAction = onCall({ region: REGION, maxInstances: 10 }, async r
   const uid = request.auth?.uid;
   if (!uid || request.auth.token.firebase?.sign_in_provider === "anonymous") throw new HttpsError("unauthenticated", "Sign in to use study groups.");
   const accountRef = db.ref("users/" + uid), account = (await accountRef.get()).val();
-  if (account?.role !== "user") throw new HttpsError("permission-denied", "Learner access is required.");
+  if (account?.role !== "user" && account?.role !== "instructor") throw new HttpsError("permission-denied", "Learner or instructor access is required.");
   const data = request.data || {}, action = data.action;
   const pointer = account.studyGroup;
   const getSnapshot = async () => {
@@ -264,19 +264,46 @@ export const cohortAction = onCall({ region: REGION, maxInstances: 10 }, async r
     }));
     const challenge = group.challenges?.[week], feedbackSnapshot = await groupRef.child("feedback/" + uid).get();
     const feedback = []; feedbackSnapshot.forEach(child => feedback.push(child.val()));
-    return { group: { id: pointer.id, name: group.name, code: group.code, members, challenge: challenge ? { ...challenge, completed: Object.keys(challenge.completed || {}).length, done: challenge.completed?.[uid] === true } : null, feedback: feedback.sort((a, b) => b.at - a.at).slice(0, 20) } };
+    const teacher = ["mentor", "teacher"].includes(group.members[uid].role);
+    const learnerCount = members.filter(entry => entry.role === "learner").length;
+    const assignments = Object.entries(group.assignments || {}).map(([id, assignment]) => ({ id, title: assignment.title, description: assignment.description, dueAt: assignment.dueAt, completed: Object.keys(assignment.completed || {}).length, total: learnerCount, done: !!assignment.completed?.[uid], late: !!assignment.completed?.[uid] && Number(assignment.completed[uid]) > Number(assignment.dueAt) }));
+    const reviewsSnapshot = await accountRef.child("projectReviews").get(), reviews = [];
+    reviewsSnapshot.forEach(content => content.forEach(module => {
+      const record = module.val(); if (!record) return;
+      const teacherReview = record.teacherReview || (record.rubric ? record : null);
+      if (teacherReview) reviews.push({ contentId: content.key, projectId: module.key, type: "teacher", ...teacherReview });
+      for (const peer of Object.values(record.peerReviews || {})) reviews.push({ contentId: content.key, projectId: module.key, type: "peer", ...peer });
+    }));
+    const reviewQueue = [], peerQueue = [];
+    if (teacher) for (const learner of members.filter(entry => entry.role === "learner")) {
+      const progress = (await db.ref("users/" + learner.uid + "/contentProgress").get()).val() || {};
+      const learnerReviews = (await db.ref("users/" + learner.uid + "/projectReviews").get()).val() || {};
+      for (const [contentId, content] of Object.entries(progress)) for (const [projectId, project] of Object.entries(content.projects || {})) {
+        const priorReview = learnerReviews?.[contentId]?.[projectId];
+        if (project.completed === true && project.submitted === true && !priorReview?.teacherReview && !priorReview?.rubric) reviewQueue.push({ uid: learner.uid, name: learner.name, contentId, projectId, title: project.title || "Learning project", contentTitle: project.contentTitle || "Semicolon learning", skills: project.skills || [], response: String(project.response || "").slice(0, 3000), resourceUrl: String(project.resourceUrl || "").slice(0, 2048) });
+      }
+    }
+    if (!teacher) for (const learner of members.filter(entry => entry.role === "learner" && entry.uid !== uid)) {
+      const progress = (await db.ref("users/" + learner.uid + "/contentProgress").get()).val() || {};
+      const learnerReviews = (await db.ref("users/" + learner.uid + "/projectReviews").get()).val() || {};
+      for (const [contentId, content] of Object.entries(progress)) for (const [projectId, project] of Object.entries(content.projects || {})) {
+        if (project.completed === true && project.submitted === true && project.peerReviewOptIn === true && !learnerReviews?.[contentId]?.[projectId]?.peerReviews?.[uid]) peerQueue.push({ uid: learner.uid, name: learner.name, contentId, projectId, title: project.title || "Learning project", contentTitle: project.contentTitle || "Semicolon learning", skills: project.skills || [], response: String(project.response || "").slice(0, 3000), resourceUrl: String(project.resourceUrl || "").slice(0, 2048) });
+      }
+    }
+    return { group: { id: pointer.id, name: group.name, code: group.code, role: group.members[uid].role, members, challenge: challenge ? { ...challenge, completed: Object.keys(challenge.completed || {}).length, done: challenge.completed?.[uid] === true } : null, assignments, feedback: feedback.sort((a, b) => b.at - a.at).slice(0, 20), reviews, reviewQueue: reviewQueue.slice(0, 40), peerQueue: peerQueue.slice(0, 40) } };
   };
   if (action === "create") {
     if (pointer?.id) throw new HttpsError("already-exists", "Leave your current group before creating another.");
     const name = text(data.name, 60).trim(), goal = Math.max(20, Math.min(2000, Math.floor(+data.goal || 100)));
     if (name.length < 2) throw new HttpsError("invalid-argument", "Choose a group name of at least two characters.");
     const groupRef = db.ref("studyGroups").push(), code = cohortCode();
-    const group = { name, code, owner: uid, createdAt: Date.now(), members: { [uid]: { role: "mentor", goal, joinedAt: Date.now(), name: text(account.about?.name || account.profile?.name, 48) || cohortAlias(uid) } }, challenges: {} };
+    const memberRole = account.role === "instructor" ? "teacher" : "mentor";
+    const group = { name, code, owner: uid, createdAt: Date.now(), members: { [uid]: { role: memberRole, goal, joinedAt: Date.now(), name: text(account.about?.name || account.profile?.name, 48) || cohortAlias(uid) } }, challenges: {}, assignments: {} };
     await groupRef.set(group);
-    const claim = await accountRef.child("studyGroup").transaction(current => current?.id ? undefined : { id: groupRef.key, role: "mentor" });
+    const claim = await accountRef.child("studyGroup").transaction(current => current?.id ? undefined : { id: groupRef.key, role: memberRole });
     if (!claim.committed) { await groupRef.remove(); throw new HttpsError("already-exists", "Leave your current group before creating another."); }
     await db.ref("studyGroupCodes/" + code).set(groupRef.key);
-    return { group: { id: groupRef.key, ...group, members: [{ uid, ...group.members[uid], weekXP: 0 }], feedback: [] } };
+    return { group: { id: groupRef.key, ...group, members: [{ uid, ...group.members[uid], weekXP: 0 }], feedback: [], assignments: [], reviews: [], reviewQueue: [], peerQueue: [] } };
   }
   if (action === "join") {
     if (pointer?.id) throw new HttpsError("already-exists", "Leave your current group before joining another.");
@@ -304,15 +331,44 @@ export const cohortAction = onCall({ region: REGION, maxInstances: 10 }, async r
     const goal = Math.floor(+data.goal || 0); if (goal < 20 || goal > 2000) throw new HttpsError("invalid-argument", "Weekly goal must be 20–2000 XP.");
     await groupRef.child("members/" + uid + "/goal").set(goal);
   } else if (action === "challenge") {
-    if (member.role !== "mentor") throw new HttpsError("permission-denied", "Only the mentor can set a group challenge.");
+    if (!["mentor", "teacher"].includes(member.role)) throw new HttpsError("permission-denied", "Only the teacher can set a group challenge.");
     const title = text(data.title, 100).trim(); if (!title) throw new HttpsError("invalid-argument", "Add a challenge title.");
     await groupRef.child("challenges/" + weekStart()).set({ title, description: text(data.description, 500).trim(), by: uid, at: Date.now(), completed: {} });
   } else if (action === "complete") {
     const challengeRef = groupRef.child("challenges/" + weekStart());
     const result = await challengeRef.transaction(challenge => { if (!challenge) return; challenge.completed ||= {}; challenge.completed[uid] = true; return challenge; });
     if (!result.committed) throw new HttpsError("not-found", "There is no group challenge this week.");
+  } else if (action === "assign") {
+    if (!["mentor", "teacher"].includes(member.role)) throw new HttpsError("permission-denied", "Only the teacher can create an assignment.");
+    const title = text(data.title, 100).trim(), dueAt = Math.floor(+data.dueAt || 0);
+    if (!title || !Number.isFinite(dueAt) || dueAt < Date.now() || dueAt > Date.now() + 90 * 86400000) throw new HttpsError("invalid-argument", "Add a title and a due date within the next 90 days.");
+    const assignment = groupRef.child("assignments").push(); await assignment.set({ title, description: text(data.description, 500).trim(), dueAt, by: uid, at: Date.now(), completed: {} });
+  } else if (action === "assignmentComplete") {
+    if (["teacher", "mentor"].includes(member.role)) throw new HttpsError("permission-denied", "Only learners can mark class assignments complete.");
+    const assignmentId = text(data.assignmentId, 40), assignmentRef = groupRef.child("assignments/" + assignmentId);
+    if (!/^[A-Za-z0-9_-]{18,24}$/.test(assignmentId) || !(await assignmentRef.get()).exists()) throw new HttpsError("not-found", "Assignment not found.");
+    await assignmentRef.child("completed/" + uid).set(Date.now());
+  } else if (action === "projectReview") {
+    if (!["mentor", "teacher"].includes(member.role)) throw new HttpsError("permission-denied", "Only the teacher can review projects.");
+    const target = text(data.member, 128), contentId = text(data.contentId, 160), projectId = text(data.projectId, 160);
+    if (group.members?.[target]?.role !== "learner" || !/^[a-z0-9_-]{1,160}$/.test(contentId) || !/^[a-z0-9_-]{1,160}$/.test(projectId)) throw new HttpsError("invalid-argument", "Choose a valid learner project.");
+    const project = (await db.ref("users/" + target + "/contentProgress/" + contentId + "/projects/" + projectId).get()).val();
+    if (project?.completed !== true || project?.submitted !== true) throw new HttpsError("failed-precondition", "The learner must submit this completed project first.");
+    const rubric = {};
+    for (const key of ["problemSolving", "quality", "documentation", "reflection"]) { const value = Math.floor(+data.rubric?.[key]); if (value < 1 || value > 4) throw new HttpsError("invalid-argument", "Score every rubric criterion from 1 to 4."); rubric[key] = value; }
+    await db.ref("users/" + target + "/projectReviews/" + contentId + "/" + projectId + "/teacherReview").set({ reviewer: member.name, rubric, feedback: text(data.feedback, 1200).trim(), at: Date.now() });
+  } else if (action === "peerReview") {
+    const target = text(data.member, 128), contentId = text(data.contentId, 160), projectId = text(data.projectId, 160);
+    if (member.role !== "learner" || group.members?.[target]?.role !== "learner" || target === uid || !/^[a-z0-9_-]{1,160}$/.test(contentId) || !/^[a-z0-9_-]{1,160}$/.test(projectId)) throw new HttpsError("permission-denied", "Choose a classmate's shared project.");
+    const project = (await db.ref("users/" + target + "/contentProgress/" + contentId + "/projects/" + projectId).get()).val();
+    if (project?.completed !== true || project?.submitted !== true || project?.peerReviewOptIn !== true) throw new HttpsError("failed-precondition", "This project is not shared for peer review.");
+    const rubric = {};
+    for (const key of ["problemSolving", "quality", "documentation", "reflection"]) { const value = Math.floor(+data.rubric?.[key]); if (value < 1 || value > 4) throw new HttpsError("invalid-argument", "Score every rubric criterion from 1 to 4."); rubric[key] = value; }
+    const peerRef = db.ref("users/" + target + "/projectReviews/" + contentId + "/" + projectId + "/peerReviews/" + uid);
+    const saved = await peerRef.transaction(current => current ? undefined : { reviewer: member.name, rubric, feedback: text(data.feedback, 1200).trim(), at: Date.now() });
+    if (!saved.committed) throw new HttpsError("already-exists", "You have already reviewed this project.");
   } else if (action === "feedback") {
-    if (member.role !== "mentor") throw new HttpsError("permission-denied", "Only the mentor can send feedback.");
+    if (!["mentor", "teacher"].includes(member.role)) throw new HttpsError("permission-denied", "Only the teacher can send feedback.");
     const target = text(data.member, 128), body = text(data.text, 1000).trim();
     if (!group.members?.[target] || target === uid || !body) throw new HttpsError("invalid-argument", "Choose a learner and write feedback.");
     await groupRef.child("feedback/" + target).push({ from: member.name, text: body, at: Date.now() });

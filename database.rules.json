@@ -45,6 +45,7 @@
                 ".validate": "$project.length <= 160 && newData.hasChildren(['completed','at'])",
                 "completed": { ".validate": "newData.isBoolean()" },
                 "submitted": { ".validate": "newData.isBoolean()" },
+                "peerReviewOptIn": { ".validate": "newData.isBoolean()" },
                 "title": { ".validate": "newData.isString() && newData.val().length <= 120" },
                 "contentTitle": { ".validate": "newData.isString() && newData.val().length <= 120" },
                 "skills": { "$skill": { ".validate": "newData.isString() && newData.val().length <= 60" } },

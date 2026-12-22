@@ -46,7 +46,7 @@ function normalizeContent(content) {
 export function initContentBuilder({ db, ref, onValue, runTransaction, get, update, role }) {
   const root = "siteContent/learningContents", indexRoot = "siteContent/learningContentIndex";
   const createDialog = $("createLearningContentDialog"), createForm = $("createLearningContentForm"), previewDialog = $("learningContentPreviewDialog");
-  let records = {}, active = null, selected = null, dirty = false, saving = false, timer = 0, stop = null, generation = 0, editingMeta = false, saveWaiters = [];
+  let records = {}, active = null, selected = null, history = [], dirty = false, saving = false, timer = 0, stop = null, generation = 0, previewGeneration = -1, editingMeta = false, saveWaiters = [];
   const list = $("learningContentList"), editor = $("learningContentEditor"), home = $("contentBuilderHome");
   const error = message => { const el = $("createLearningContentError"); el.textContent = message || ""; el.hidden = !message; };
   const status = value => { $("contentSaveStatus").textContent = value; };
@@ -55,6 +55,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
   const setDirty = () => {
     if (!active) return;
     dirty = true; generation++; active.updatedAt = Date.now(); status("Unsaved changes · saving…");
+    drawHistory();
     clearTimeout(timer); timer = setTimeout(() => void save(), 850);
   };
   async function save() {
@@ -70,10 +71,13 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     try {
       const result = await runTransaction(ref(db, `${root}/${savingId}`), current => {
         if ((current?.revision || 0) !== expected) return;
-        return { payload: snapshot, revision: expected + 1 };
+        const history = [...(Array.isArray(current?.history) ? current.history : []), ...(current?.payload ? [{ revision: current.revision || expected, payload: current.payload, savedAt: current.savedAt || Date.now() }] : [])].slice(-5);
+        return { payload: snapshot, revision: expected + 1, history, savedAt: Date.now() };
       }, { applyLocally: false });
       if (!result.committed) throw new Error("Another admin updated this content. Reload it before continuing.");
       const revision = result.snapshot.val().revision;
+      history = result.snapshot.val().history || [];
+      drawHistory();
       const next = indexRecord(active?.id === savingId ? active : JSON.parse(snapshot), revision);
       if (active?.id === savingId) active.revision = revision;
       const indexRevision = record?.revision || 0;
@@ -86,6 +90,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       if (active?.id === savingId) {
         dirty = generation !== savedGeneration;
         status(dirty ? "Changes pending…" : `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${active.status}`);
+        drawHistory();
       }
       drawList();
     } catch (failure) {
@@ -125,12 +130,14 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     try { body = (await get(ref(db, `${root}/${id}`))).val(); } catch { status("Could not load content. Check your connection."); return; }
     if (request !== openRequest || !body?.payload) return;
     try { active = normalizeContent(JSON.parse(body.payload)); } catch { status("This saved content could not be opened."); return; }
+    history = Array.isArray(body.history) ? body.history.slice(-5) : []; $("contentRevisionSelect").value = "current"; drawHistory();
     if ((body.revision || 0) !== (record?.contentRevision || 0)) {
       const updated = indexRecord(active, body.revision || 0), expectedIndex = record?.revision || 0;
       const synced = await runTransaction(ref(db, `${indexRoot}/${id}`), current => (current?.revision || 0) === expectedIndex ? { ...updated, revision: expectedIndex + 1 } : undefined, { applyLocally: false });
       if (synced.committed) records[id] = synced.snapshot.val();
     }
     active.id = id; active.revision = body.revision || 0; selected = null; dirty = false; generation++;
+    previewGeneration = -1;
     $("reloadLatestLearningContent").hidden = true;
     home.hidden = true; editor.hidden = false; drawTree(); drawMeta(); drawNode(); status(`${active.status === "published" ? "Published" : "Draft"} · Saved`);
     $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish";
@@ -140,12 +147,56 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     const meta = { id: item.id, title: item.title, type: item.type, author: item.author, description: item.description, status: item.status, category: item.category, difficulty: item.difficulty, updatedAt: item.updatedAt || Date.now(), outline, moduleCount: (item.nodes || []).length, lessonCount: (item.nodes || []).reduce((sum, module) => sum + (module.lessons || []).length, 0) };
     return { meta: JSON.stringify(meta), revision, contentRevision: revision };
   }
+  function drawHistory() {
+    const select = $("contentRevisionSelect"), restore = $("contentRevisionRestore");
+    if (!select || !restore) return;
+    const previous = select.value;
+    select.replaceChildren(new Option("Current saved version", "current"), ...history.slice().reverse().map(item => new Option(`Revision ${item.revision} · ${new Date(item.savedAt || 0).toLocaleString()}`, String(item.revision))));
+    select.value = [...select.options].some(option => option.value === previous) ? previous : "current";
+    restore.disabled = select.value === "current" || dirty;
+  }
+  function qualityIssues(item) {
+    const errors = [], warnings = [], modules = (item.nodes || []).filter(module => module.status !== "unpublished");
+    if (!String(item.title || "").trim() || !String(item.description || "").trim()) errors.push("Add a content title and short description.");
+    if (!modules.length) errors.push("Add at least one published chapter or module.");
+    let lessons = 0;
+    for (const module of modules) {
+      if (!String(module.title || "").trim()) errors.push("A published chapter is missing its title.");
+      if (!(module.lessons || []).some(lesson => lesson.status !== "unpublished")) warnings.push(`“${module.title || "Untitled chapter"}” has no published lessons.`);
+      for (const lesson of (module.lessons || []).filter(value => value.status !== "unpublished")) {
+        lessons++;
+        if (!String(lesson.title || "").trim()) errors.push("A published lesson is missing its title.");
+        const blocks = lesson.blocks || [];
+        if (!blocks.length && !lesson.practice && !(lesson.quizzes || []).length) errors.push(`“${lesson.title || "Untitled lesson"}” has no lesson content.`);
+        for (const block of blocks.filter(value => ["heading", "subheading", "paragraph", "quote", "highlight", "callout", "practice"].includes(value.type))) {
+          const content = [block.text, block.instructions, block.application].filter(Boolean).join(" ").replace(/<[^>]*>/g, "").trim();
+          if (!content) errors.push(`A ${block.type} block in “${lesson.title || "Untitled lesson"}” is empty.`);
+        }
+        for (const quiz of [...(lesson.quizzes || []), ...blocks.filter(block => block.type === "quiz")]) {
+          const options = quiz.options || quiz.items || [], question = quiz.question || quiz.text || "";
+          if (!String(question).trim() || options.length < 2 || !Number.isInteger(Number(quiz.correct)) || Number(quiz.correct) < 0 || Number(quiz.correct) >= options.length) errors.push(`“${lesson.title || "Untitled lesson"}” has a quiz with a missing question, choices, or valid answer.`);
+          if (!String(quiz.explanation || "").trim()) warnings.push(`Add an explanation to a quiz in “${lesson.title || "Untitled lesson"}”.`);
+        }
+        for (const block of blocks.filter(value => value.type === "game")) if (!normalizeGameQuestion(block.game)) errors.push(`Finish the interactive game in “${lesson.title || "Untitled lesson"}”.`);
+      }
+    }
+    if (!lessons) errors.push("Add at least one published lesson.");
+    if (item.translationReview?.bnReviewed !== true) warnings.push("Bangla translation has not been marked as reviewed.");
+    return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
+  }
+  function validateCurrent() {
+    if (!active) return null;
+    const result = qualityIssues(active), status = $("contentQualityStatus");
+    status.textContent = result.errors.length ? `${result.errors.length} issue(s): ${result.errors.join(" ")}` : result.warnings.length ? `Ready with ${result.warnings.length} review note(s): ${result.warnings.join(" ")}` : "Content checks passed.";
+    status.dataset.state = result.errors.length ? "error" : result.warnings.length ? "warning" : "ok";
+    return result;
+  }
   function drawMeta() {
     if (!active) return;
     const summary = $("contentMetaSummary"); summary.replaceChildren();
     const title = document.createElement("strong"); title.textContent = active.title;
     const words = wordCount(active), duration = Math.max(1, Math.ceil(words / 200));
-    const info = document.createElement("span"); info.textContent = `${labels[active.type]} · ${active.difficulty || "All levels"} · ${words} words · ${duration} min reading time`;
+    const info = document.createElement("span"); info.textContent = `${labels[active.type]} · ${active.difficulty || "All levels"} · ${words} words · ${duration} min reading time · Bangla ${active.translationReview?.bnReviewed ? "reviewed" : "needs review"}`;
     const objectives = Array.isArray(active.objectives) ? active.objectives : [];
     summary.append(title, info);
     const editMeta = document.createElement("button"); editMeta.type = "button"; editMeta.className = "admin-action"; editMeta.textContent = "Edit content details"; editMeta.onclick = editMetadata;
@@ -164,6 +215,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
   function fillMetaForm(item = null) {
     for (const key of ["title", "type", "author", "description", "cover", "summaryVideo", "duration", "category", "difficulty"]) createForm.elements[key].value = item?.[key] || (key === "type" ? "book" : key === "difficulty" ? "Beginner" : "");
     createForm.elements.objectives.value = (item?.objectives || []).join("\n");
+    createForm.elements.bnReviewed.checked = item?.translationReview?.bnReviewed === true;
     const certificate = item?.certificate || emptyContent({}).certificate;
     createForm.elements.certificateTitle.value = certificate.title || "Certificate of completion";
     createForm.elements.certificateSignature.value = certificate.signature || "Semicolon Learning Team";
@@ -517,7 +569,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       const holder=[...target.querySelectorAll("[data-preview-game]")].find(node=>node.dataset.previewGame===block.id);
       if(holder)mountPreviewGame(holder,block.game);
     }
-    previewDialog.showModal();
+    previewGeneration = generation; previewDialog.showModal();
   }
   function quizMarkup(quiz) {
     const id = `preview-quiz-${uid("q")}`, options = quiz.items || quiz.options || [];
@@ -569,8 +621,9 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       if (fields.cover && !/^https:\/\//i.test(fields.cover) && !/^data:image\//i.test(fields.cover)) { error("Paste an HTTPS image URL or upload an image file."); return; }
       if (fields.summaryVideo && !/^https:\/\//i.test(fields.summaryVideo) && !/^data:video\//i.test(fields.summaryVideo)) { error("Paste an HTTPS video link or upload a video file."); return; }
       const objectives = createForm.elements.objectives.value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
-      if (editingMeta && active) { Object.assign(active, fields, { objectives, certificate }); editingMeta = false; createDialog.close(); setDirty(); drawMeta(); drawTree(); return; }
-      const content = normalizeContent(emptyContent({ ...fields, objectives, certificate, id: uid(slug(fields.title)) }));
+      const translationReview = { bnReviewed: createForm.elements.bnReviewed.checked };
+      if (editingMeta && active) { Object.assign(active, fields, { objectives, certificate, translationReview }); editingMeta = false; createDialog.close(); setDirty(); drawMeta(); drawTree(); return; }
+      const content = normalizeContent(emptyContent({ ...fields, objectives, certificate, translationReview, id: uid(slug(fields.title)) }));
       content.nodes.push(makeModule("Introduction — Full Overview"));
       const payload = JSON.stringify(content); const submit = createForm.querySelector('[type="submit"]'); submit.disabled = true; error("");
       try {
@@ -597,6 +650,14 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     };
     $("contentTreeSearch").oninput = drawTree; $("learningContentSearch").oninput = drawList; $("learningContentStatus").onchange = drawList; $("learningContentType").onchange = drawList;
     $("previewLearningContent").onclick = preview; $("closeLearningContentPreview").onclick = () => previewDialog.close();
+    $("validateLearningContent").onclick = validateCurrent;
+    $("contentRevisionSelect").onchange = event => { $("contentRevisionRestore").disabled = event.target.value === "current" || dirty; };
+    $("contentRevisionRestore").onclick = () => {
+      const revision = history.find(item => String(item.revision) === $("contentRevisionSelect").value);
+      if (!active || !revision || !confirm(`Restore saved revision ${revision.revision}? The current version will remain in history.`)) return;
+      try { const id = active.id, currentRevision = active.revision; active = normalizeContent(JSON.parse(revision.payload)); active.id = id; active.revision = currentRevision; dirty = true; generation++; drawMeta(); drawTree(); drawNode(); status(`Revision ${revision.revision} restored locally · save to make it current`); $("contentRevisionRestore").disabled = true; clearTimeout(timer); timer = setTimeout(() => void save(), 850); }
+      catch { status("That saved revision could not be restored."); }
+    };
     $("migrateLearningMedia").onclick = async () => {
       if (!active || !canEditLearning(role())) return;
       const item = active, candidates = [];
@@ -645,7 +706,18 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       if (!active || !confirm("Discard local edits and reload the latest saved version?")) return;
       const id = active.id; dirty = false; void openContent(id, records[id]);
     };
-    $("publishLearningContent").onclick = () => { if (!active) return; if(active.status!=="published"&&active.nodes.filter(module=>module.status!=="unpublished").flatMap(module=>(module.lessons||[]).filter(lesson=>lesson.status!=="unpublished")).flatMap(lesson=>lesson.blocks||[]).some(block=>block.type==="game"&&!normalizeGameQuestion(block.game))){alert("Complete every interactive game before publishing.");return;} active.status = active.status === "published" ? "draft" : "published"; $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish"; setDirty(); status(`${active.status === "published" ? "Publishing" : "Returning to draft"}…`); };
+    $("publishLearningContent").onclick = () => {
+      if (!active) return;
+      if (active.status !== "published") {
+        if (previewGeneration !== generation) { preview(); status("Review the learner preview, then publish when it looks right."); return; }
+        const audit = validateCurrent();
+        if (audit.errors.length) { alert("Fix these content issues before publishing:\n\n" + audit.errors.slice(0, 8).join("\n")); return; }
+        if (audit.warnings.length && !confirm("Review notes:\n\n" + audit.warnings.slice(0, 8).join("\n") + "\n\nPublish anyway?")) return;
+      }
+      active.status = active.status === "published" ? "draft" : "published";
+      $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish";
+      setDirty(); status(`${active.status === "published" ? "Publishing" : "Returning to draft"}…`);
+    };
   }
   function returnToList() { active = null; selected = null; editor.hidden = true; home.hidden = false; drawList(); }
   wire();

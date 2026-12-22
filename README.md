@@ -221,6 +221,8 @@ Lessons and their static assets use a service-worker cache after they have been 
 
 The Study Centre also includes private mentor-led cohorts with weekly goals, a group challenge and feedback; a synced career-prep checklist with Git/GitHub and CV guidance plus Bit interview practice; and learner focus areas from spaced-review questions. Admin analytics show course completion and drop-off rates.
 
+Adaptive topic challenges now expose a mastery roadmap: a topic is marked mastered after two consecutive server-graded scores of at least 85%, and weaker topics are surfaced first. Instructors can create private classrooms with due-dated assignments and review submitted learner projects using a four-part rubric; learners can separately opt in to peer review, and choose to show review status on a published project portfolio. Content Builder keeps five saved revisions, supports restore, checks quiz/lesson structure before publish and tracks whether Bangla copy was reviewed.
+
 ---
 
 ## 🧪 The Lab

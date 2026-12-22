@@ -86,8 +86,15 @@ export const publishPortfolio = onCall({ region: REGION }, async request => {
     const title = String(project?.title || "").trim().slice(0, 100), url = String(project?.url || "").trim().slice(0, 2048);
     if (!title) return [];
     if (url) { try { if (new URL(url).protocol !== "https:") return []; } catch { return []; } }
-    const skills = [...new Set((Array.isArray(project?.skills) ? project.skills : []).map(value => String(value).trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
-    return [{ title, url, skills, source: project?.source === "completed-learning" ? "completed-learning" : "learner-link" }];
+    const sourceProject = project?.source === "completed-learning" && /^[a-z0-9_-]{1,160}$/.test(project.contentId || "") && /^[a-z0-9_-]{1,160}$/.test(project.projectId || "")
+      ? account.contentProgress?.[project.contentId]?.projects?.[project.projectId] : null;
+    const source = sourceProject?.completed === true ? "completed-learning" : "learner-link";
+    const skills = [...new Set((source === "completed-learning" ? sourceProject.skills || [] : Array.isArray(project?.skills) ? project.skills : []).map(value => String(value).trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
+    const reviewRecord = source === "completed-learning" ? account.projectReviews?.[project.contentId]?.[project.projectId] : null;
+    const savedReview = reviewRecord?.teacherReview || (reviewRecord?.rubric ? reviewRecord : null);
+    const peerCount = Object.keys(reviewRecord?.peerReviews || {}).length;
+    const review = savedReview || peerCount ? { teacherReviewed: !!savedReview, total: savedReview ? Object.values(savedReview.rubric || {}).reduce((sum, score) => sum + Math.min(4, Math.max(1, Number(score) || 0)), 0) : 0, reviewer: String(savedReview?.reviewer || "Teacher").slice(0, 48), at: Number(savedReview?.at) || 0, peerCount } : null;
+    return [{ title: source === "completed-learning" ? String(sourceProject.title || title).slice(0, 100) : title, url, skills, source, ...(source === "completed-learning" ? { review } : {}) }];
   });
   const assessments = Object.values(account.assessmentResults || {}).filter(result => result.passed).map(result => ({ title: result.title, score: result.score, at: result.at }));
   const skills = [...new Set([...projects.flatMap(project => project.skills), ...assessments.map(result => result.title).filter(Boolean)])].slice(0, 40);

@@ -15,7 +15,7 @@ const $ = id => document.getElementById(id);
 const tabs = ["search", "notes", "flashcards", "notifications", "portfolio", "cohort", "career"];
 const activeTab = () => tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "search";
 function route() {
-  const tab = activeTab(), allowed = tab === "search" || currentAccess().status === "user";
+  const access = currentAccess(), tab = activeTab(), allowed = tab === "search" || access.status === "user" || (access.status === "admin" && access.role === "instructor");
   for (const id of tabs) {
     $(id).hidden = id !== tab || !allowed;
     const link = document.querySelector('.upgrade-tabs a[href="#' + id + '"]');
@@ -106,7 +106,7 @@ window.addEventListener("semicolon:content-progress", () => drawPortfolioProject
 window.addEventListener("storage", event => { if (event.key?.startsWith("semicolon-content-completion-")) drawPortfolioProjects(); });
 drawItems();
 
-let notifications = {}, read = {}, verified = {}, portfolio = null, issued = {}, unsubscribe, currentUID;
+let notifications = {}, read = {}, verified = {}, portfolio = null, issued = {}, projectReviews = {}, unsubscribe, currentUID;
 let notice = null;
 readSiteData("notice").then(value => { notice = value; drawNotifications(); }).catch(() => {});
 function notificationRows() {
@@ -137,14 +137,14 @@ $("readAll").onclick = () => markRead(notificationRows().filter(([id]) => !read[
 function completedPortfolioProjects() {
   if (!currentUID) return [];
   return Object.entries(listContentProgress(currentUID)).flatMap(([contentId, state]) => Object.entries(state.projects || {}).filter(([, project]) => project.completed === true).map(([projectId, project]) => ({
-    id: contentId + "/" + projectId, title: project.title || "Learning project", contentTitle: project.contentTitle || "Semicolon learning", skills: project.skills || [], url: /^https:\/\//i.test(project.resourceUrl || "") ? project.resourceUrl : ""
+    id: contentId + "/" + projectId, contentId, projectId, review: (() => { const record = projectReviews[contentId]?.[projectId] || {}; return { teacher: record.teacherReview || (record.rubric ? record : null), peerCount: Object.keys(record.peerReviews || {}).length }; })(), title: project.title || "Learning project", contentTitle: project.contentTitle || "Semicolon learning", skills: project.skills || [], url: /^https:\/\//i.test(project.resourceUrl || "") ? project.resourceUrl : ""
   })));
 }
 function drawPortfolioProjects() {
   const host = $("portfolioCompletedProjects"); if (!host) return;
   const completed = completedPortfolioProjects();
   if (!completed.length) { host.innerHTML = '<p class="upgrade-muted">Complete a learning project to add it to your portfolio here.</p>'; return; }
-  host.innerHTML = '<h3>Completed learning projects</h3>' + completed.map((project, index) => '<label class="upgrade-field"><input type="checkbox" data-completed-project="' + index + '" checked> <b>' + esc(project.title) + '</b><small>' + esc(project.contentTitle) + (project.skills.length ? ' · ' + project.skills.map(esc).join(', ') : '') + '</small></label>').join("");
+  host.innerHTML = '<h3>Completed learning projects</h3>' + completed.map((project, index) => '<label class="upgrade-field"><input type="checkbox" data-completed-project="' + index + '" checked> <b>' + esc(project.title) + '</b><small>' + esc(project.contentTitle) + (project.skills.length ? ' · ' + project.skills.map(esc).join(', ') : '') + (project.review.teacher ? ' · Teacher reviewed · ' + Object.values(project.review.teacher.rubric || {}).reduce((sum, score) => sum + Number(score || 0), 0) + '/16' : project.review.peerCount ? ' · Peer reviewed' : ' · Not reviewed yet') + (project.review.peerCount ? ' · ' + project.review.peerCount + ' peer reviews' : '') + '</small></label>').join("");
   void translateLearningNodes(host);
 }
 function drawPortfolio(fill = false) {
@@ -162,7 +162,7 @@ function drawPortfolio(fill = false) {
 $("portfolioForm").onsubmit = async event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(event.currentTarget));
-  const automatic = completedPortfolioProjects(), selected = [...$("portfolioCompletedProjects").querySelectorAll("[data-completed-project]:checked")].map(input => automatic[Number(input.dataset.completedProject)]).filter(Boolean).map(project => ({ title: project.title, url: project.url, skills: project.skills, source: "completed-learning" }));
+  const automatic = completedPortfolioProjects(), selected = [...$("portfolioCompletedProjects").querySelectorAll("[data-completed-project]:checked")].map(input => automatic[Number(input.dataset.completedProject)]).filter(Boolean).map(project => ({ title: project.title, url: project.url, skills: project.skills, source: "completed-learning", contentId: project.contentId, projectId: project.projectId }));
   const manual = data.projects.split("\n").filter(line => line.trim()).slice(0, 8).map(line => { const [title, url] = line.split("|").map(part => part.trim()); return { title, url, skills: [], source: "learner-link" }; });
   const projects = [...selected, ...manual].slice(0, 8);
   if (selected.length + manual.length > 8 || manual.some(item => !item.title || !/^https:\/\//i.test(item.url || ""))) { $("portfolioStatus").textContent = "Extra project links need a title and HTTPS URL; select up to 8 projects total."; return; }
@@ -182,16 +182,42 @@ let cohort = null;
 const cohortStatus = value => { $(cohort ? "cohortGroupStatus" : "cohortStatus").textContent = value || ""; };
 function drawCohort() {
   $("cohortSetup").hidden = !!cohort; $("cohortView").hidden = !cohort;
-  if (!cohort) return;
+  if (!cohort) { $("peerReviewCard").hidden = true; return; }
   $("cohortName").textContent = cohort.name; $("cohortCode").textContent = cohort.code;
-  $("cohortRole").textContent = cohort.members.find(member => member.uid === currentUID)?.role === "mentor" ? "Mentor" : "Learner";
+  const myRole = cohort.members.find(member => member.uid === currentUID)?.role;
+  $("cohortRole").textContent = myRole === "teacher" ? "Teacher" : myRole === "mentor" ? "Mentor" : "Learner";
   const mine = cohort.members.find(member => member.uid === currentUID); $("cohortGoalForm").elements.goal.value = mine?.goal || 100;
-  $("cohortMentorTools").hidden = mine?.role !== "mentor";
-  $("cohortMembers").innerHTML = cohort.members.map(member => '<li><b>' + esc(member.name) + '</b><small> · ' + (member.weekXP || 0) + '/' + member.goal + ' XP this week' + (member.role === "mentor" ? ' · mentor' : '') + '</small></li>').join("");
+  $("cohortMentorTools").hidden = !["mentor", "teacher"].includes(mine?.role);
+  $("cohortMembers").innerHTML = cohort.members.map(member => '<li><b>' + esc(member.name) + '</b><small> · ' + (member.weekXP || 0) + '/' + member.goal + ' XP this week' + (member.role === "mentor" ? ' · mentor' : member.role === "teacher" ? ' · teacher' : '') + '</small></li>').join("");
   const challenge = cohort.challenge;
   $("cohortChallenge").innerHTML = challenge ? '<h4>' + esc(challenge.title) + '</h4><p>' + esc(challenge.description || "") + '</p><p>' + (challenge.completed || 0) + '/' + cohort.members.length + ' members complete</p>' : '<p>No group challenge is set this week yet.</p>';
   $("cohortComplete").hidden = !challenge || !!challenge.done; $("cohortComplete").textContent = challenge?.done ? "Completed ✓" : "Mark challenge complete";
+  $("classAssignments").innerHTML = (cohort.assignments || []).length ? cohort.assignments.map(item => '<li><b>' + esc(item.title) + '</b><small> · Due ' + new Date(item.dueAt).toLocaleDateString() + ' · ' + item.completed + '/' + item.total + ' submitted</small><p>' + esc(item.description || "") + '</p>' + (!item.done && !["teacher", "mentor"].includes(myRole) ? '<button type="button" class="btn ghost" data-complete-assignment="' + esc(item.id) + '">Mark done</button>' : item.done ? '<small>' + (item.late ? 'Completed late' : 'Completed') + ' ✓</small>' : '') + '</li>').join("") : '<li>No assignments yet.</li>';
+  $("classAssignments").querySelectorAll("[data-complete-assignment]").forEach(button => button.onclick = () => void cohortAction({ action: "assignmentComplete", assignmentId: button.dataset.completeAssignment }, "Assignment marked complete."));
   $("cohortFeedbackForm").elements.member.replaceChildren(...cohort.members.filter(member => member.uid !== currentUID).map(member => new Option(member.name, member.uid)));
+  const reviewOptions = cohort.reviewQueue || [];
+  $("projectReviewForm").elements.project.replaceChildren(...reviewOptions.map(project => new Option(project.name + " · " + project.title, [project.uid, project.contentId, project.projectId].join("|"))));
+  const showSubmission = () => {
+    const [target, contentId, projectId] = $("projectReviewForm").elements.project.value.split("|");
+    const item = reviewOptions.find(project => project.uid === target && project.contentId === contentId && project.projectId === projectId);
+    $("projectReviewSubmission").innerHTML = item ? '<p><b>' + esc(item.contentTitle) + '</b>' + (item.skills?.length ? '<small> · ' + item.skills.map(esc).join(", ") + '</small>' : '') + '</p><p>' + esc(item.response || "No written submission.") + '</p>' + (/^https:\/\//i.test(item.resourceUrl || "") ? '<a href="' + esc(item.resourceUrl) + '" target="_blank" rel="noopener noreferrer">Open submitted resource</a>' : '') : "";
+  };
+  showSubmission(); $("projectReviewForm").elements.project.onchange = () => { const form = $("projectReviewForm"); for (const key of ["problemSolving", "quality", "documentation", "reflection"]) form.elements[key].value = ""; form.elements.feedback.value = ""; showSubmission(); };
+  $("projectReviewForm").hidden = !["mentor", "teacher"].includes(myRole) || !reviewOptions.length;
+  const peerOptions = cohort.peerQueue || [];
+  $("peerReviewForm").elements.project.replaceChildren(...peerOptions.map(project => new Option(project.name + " · " + project.title, [project.uid, project.contentId, project.projectId].join("|"))));
+  $("peerReviewCard").hidden = !peerOptions.length;
+  const showPeerSubmission = () => {
+    const [target, contentId, projectId] = $("peerReviewForm").elements.project.value.split("|");
+    const item = peerOptions.find(project => project.uid === target && project.contentId === contentId && project.projectId === projectId);
+    $("peerReviewSubmission").innerHTML = item ? '<p><b>' + esc(item.contentTitle) + '</b>' + (item.skills?.length ? '<small> · ' + item.skills.map(esc).join(", ") + '</small>' : '') + '</p><p>' + esc(item.response || "No written submission.") + '</p>' + (/^https:\/\//i.test(item.resourceUrl || "") ? '<a href="' + esc(item.resourceUrl) + '" target="_blank" rel="noopener noreferrer">Open submitted resource</a>' : '') : "";
+  };
+  showPeerSubmission(); $("peerReviewForm").elements.project.onchange = () => { const form = $("peerReviewForm"); for (const key of ["problemSolving", "quality", "documentation", "reflection"]) form.elements[key].value = ""; form.elements.feedback.value = ""; showPeerSubmission(); };
+  const ownReviews = Object.entries(projectReviews).flatMap(([contentId, values]) => Object.entries(values || {}).flatMap(([projectId, record]) => [
+    ...(record.teacherReview ? [{ contentId, projectId, type: "Teacher", ...record.teacherReview }] : record.rubric ? [{ contentId, projectId, type: "Teacher", ...record }] : []),
+    ...Object.values(record.peerReviews || {}).map(review => ({ contentId, projectId, type: "Peer", ...review }))
+  ])).sort((a, b) => b.at - a.at);
+  $("cohortReviews").innerHTML = ownReviews.length ? ownReviews.map(item => '<li><b>' + esc(item.reviewer) + ' · ' + item.type + ' review</b><small> · ' + Object.values(item.rubric || {}).reduce((sum, score) => sum + Number(score || 0), 0) + '/16 · ' + new Date(item.at).toLocaleDateString() + '</small><p>' + esc(item.feedback || "No written note.") + '</p></li>').join("") : '<li>No project reviews yet.</li>';
   $("cohortFeedback").innerHTML = cohort.feedback.length ? cohort.feedback.map(item => '<li><b>' + esc(item.from) + '</b><small> · ' + new Date(item.at).toLocaleDateString() + '</small><p>' + esc(item.text) + '</p></li>').join("") : '<li>No mentor feedback yet.</li>';
 }
 async function refreshCohort() {
@@ -201,13 +227,16 @@ async function refreshCohort() {
 }
 async function cohortAction(payload, done = "Saved.") {
   cohortStatus("Saving…");
-  try { const result = await learningCall("cohortAction", payload); if (["create", "join"].includes(payload.action)) await refreshCohort(); else { cohort = result.group || null; drawCohort(); } cohortStatus(done); }
-  catch (error) { cohortStatus(error.message || "Could not save. Try again."); }
+  try { const result = await learningCall("cohortAction", payload); if (["create", "join"].includes(payload.action)) await refreshCohort(); else { cohort = result.group || null; drawCohort(); } cohortStatus(done); return true; }
+  catch (error) { cohortStatus(error.message || "Could not save. Try again."); return false; }
 }
 $("cohortCreateForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "create", name: data.name.trim(), goal: Number(data.goal) }, "Study group created. Share the invite code with your learners."); };
 $("cohortJoinForm").onsubmit = event => { event.preventDefault(); void cohortAction({ action: "join", code: event.currentTarget.elements.code.value.trim().toUpperCase() }, "You joined the study group."); };
 $("cohortGoalForm").onsubmit = event => { event.preventDefault(); void cohortAction({ action: "goal", goal: Number(event.currentTarget.elements.goal.value) }, "Weekly goal saved."); };
 $("cohortChallengeForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "challenge", title: data.title.trim(), description: data.description.trim() }, "This week’s challenge is live."); };
+$("classAssignmentForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "assign", title: data.title.trim(), description: data.description.trim(), dueAt: new Date(data.due + "T23:59:59").getTime() }, "Assignment added to the class."); };
+$("projectReviewForm").onsubmit = event => { event.preventDefault(); const form = event.currentTarget, [member, contentId, projectId] = form.elements.project.value.split("|"); void cohortAction({ action: "projectReview", member, contentId, projectId, rubric: Object.fromEntries(["problemSolving", "quality", "documentation", "reflection"].map(key => [key, Number(form.elements[key].value)])), feedback: form.elements.feedback.value.trim() }, "Rubric review saved.").then(saved => { if (saved) form.reset(); }); };
+$("peerReviewForm").onsubmit = event => { event.preventDefault(); const form = event.currentTarget, [member, contentId, projectId] = form.elements.project.value.split("|"); void cohortAction({ action: "peerReview", member, contentId, projectId, rubric: Object.fromEntries(["problemSolving", "quality", "documentation", "reflection"].map(key => [key, Number(form.elements[key].value)])), feedback: form.elements.feedback.value.trim() }, "Peer review saved.").then(saved => { if (saved) form.reset(); }); };
 $("cohortFeedbackForm").onsubmit = event => { event.preventDefault(); const data = Object.fromEntries(new FormData(event.currentTarget)); void cohortAction({ action: "feedback", member: data.member, text: data.feedback.trim() }, "Feedback sent."); event.currentTarget.elements.feedback.value = ""; };
 $("cohortComplete").onclick = () => void cohortAction({ action: "complete" }, "Challenge completion saved.");
 $("cohortLeave").onclick = () => { if (confirm("Leave this study group?")) void cohortAction({ action: "leave" }, "You left the study group."); };
@@ -239,14 +268,14 @@ $("careerCoach").onclick = async () => {
   } catch (error) { $("careerStatus").textContent = error.reason === "limit" ? "Daily AI limit reached." : "Bit could not review this answer. Try again."; }
   finally { button.disabled = false; }
 };
-onAccessChanged(async ({ status, user }) => {
-  unsubscribe?.(); unsubscribe = null; currentUID = status === "user" ? user.uid : null;
-  notifications = {}; read = {}; verified = {}; portfolio = null; issued = {}; route(); drawItems(); drawPortfolio(true);
+onAccessChanged(async ({ status, user, role }) => {
+  unsubscribe?.(); unsubscribe = null; currentUID = status === "user" || (status === "admin" && role === "instructor") ? user.uid : null;
+  notifications = {}; read = {}; verified = {}; portfolio = null; issued = {}; projectReviews = {}; route(); drawItems(); drawPortfolio(true);
   if (!currentUID) return;
   const uid = currentUID;
   cohort = null; careerChecks = {}; drawCohort(); drawCareer();
   void refreshCohort();
-  learningCall("careerAction", { action: "get" }).then(result => { if (uid === currentUID) { careerChecks = result.checks || {}; drawCareer(); } }).catch(() => {});
+  if (role === "user") learningCall("careerAction", { action: "get" }).then(result => { if (uid === currentUID) { careerChecks = result.checks || {}; drawCareer(); } }).catch(() => {});
   try {
     const sdk = await siteDatabase(); if (uid !== currentUID) return;
     const stops = [];
@@ -255,6 +284,7 @@ onAccessChanged(async ({ status, user }) => {
     watch("notificationRead", value => { read = value || {}; drawNotifications(); });
     watch("verifiedProgress", value => { verified = value || {}; drawPortfolio(); });
     watch("issuedCertificates", value => { issued = value || {}; drawPortfolio(); });
+    watch("projectReviews", value => { projectReviews = value || {}; drawPortfolio(); drawCohort(); });
     watch("portfolio", value => { portfolio = value; drawPortfolio(true); });
     unsubscribe = () => stops.forEach(stop => stop());
   } catch {}
