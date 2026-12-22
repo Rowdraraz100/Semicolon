@@ -121,13 +121,15 @@ function localAccountData(uid) {
     `semicolon-progress-account-${uid}`, `semicolon-study-items-${uid}`,
     `semicolon-study-pending-${uid}`, `semicolon-lesson-evidence-${uid}`
   ]);
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && (explicit.has(key) || key.startsWith(`semicolon-content-completion-${uid}-`))) {
-      try { data[key] = JSON.parse(localStorage.getItem(key)); }
-      catch { data[key] = localStorage.getItem(key); }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (explicit.has(key) || key.startsWith(`semicolon-content-completion-${uid}-`))) {
+        try { data[key] = JSON.parse(localStorage.getItem(key)); }
+        catch { data[key] = localStorage.getItem(key); }
+      }
     }
-  }
+  } catch { /* Cloud account data remains exportable when browser storage is unavailable. */ }
   return data;
 }
 

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,7 +14,7 @@ async function filesBelow(directory, include = () => true) {
   const absolute = path.join(root, directory), result = [];
   async function visit(folder) {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
-      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".firebase") continue;
+      if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
       const target = path.join(folder, entry.name);
       if (entry.isDirectory()) await visit(target);
       else {
@@ -40,7 +41,13 @@ requireThat(firebase.storage?.rules === "storage.rules", "Cloud Storage must dep
 requireThat(firebase.hosting?.public === ".", "Hosting public root must remain the Semicolon project root.");
 requireThat(functionPackage.main === "index.js" && functionPackage.engines?.node === "22", "Cloud Functions package entrypoint/runtime does not match Firebase deployment expectations.");
 requireThat(selectedProject && clientProject === selectedProject, "Firebase web config and .firebaserc project IDs do not match.");
+requireThat(firebaseClient.includes(`https://${selectedProject}-default-rtdb.firebaseio.com`), "Firebase Realtime Database URL does not match the selected Firebase project.");
 requireThat(firebase.hosting?.ignore?.includes("functions/**") && firebase.hosting?.ignore?.includes("**/node_modules/**"), "Hosting must exclude Functions source and node_modules.");
+for (const [service, config] of [["database", firebase.database], ["storage", firebase.storage], ["functions", firebase.functions?.[0]], ["hosting", firebase.hosting]]) {
+  const commands = Array.isArray(config?.predeploy) ? config.predeploy : [];
+  requireThat(commands.includes("node tools/build-learning-data.mjs") && commands.includes("node tools/release-check.mjs"), `${service} deploy must rebuild learner data and run the release preflight.`);
+}
+requireThat(!firebase.hosting?.ignore?.includes("release.json"), "Hosting must publish the generated release.json stamp.");
 
 const routeFiles = ["index.html", "learn.html", "content-viewer.html", "play.html", "profile.html", "study.html", "admin.html"];
 for (const route of routeFiles) {
@@ -73,9 +80,18 @@ for (const match of functionIndex.matchAll(/export\s*\{([^}]+)\}\s*from\s*["']\.
   for (const item of match[1].split(",")) exported.add(item.trim().split(/\s+as\s+/).at(-1));
 }
 const jsFiles = await filesBelow("assets/js", file => file.endsWith(".js"));
+const functionFiles = await filesBelow("functions", file => file.endsWith(".js"));
 const called = new Set();
-for (const jsPath of jsFiles) {
+for (const jsPath of [...jsFiles, ...functionFiles]) {
   const source = await read(jsPath);
+  const syntax = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: source, encoding: "utf8" });
+  if (syntax.status !== 0) failures.push(`${jsPath} syntax check failed: ${(syntax.stderr || syntax.stdout || "unknown syntax error").trim().split("\n").at(-1)}`);
+  for (const match of source.matchAll(/(?:from\s*|import\s*)["'](\.{1,2}\/[^"']+)["']/g)) {
+    const specifier = match[1].split(/[?#]/, 1)[0];
+    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(jsPath), specifier));
+    try { await read(resolved); } catch { failures.push(`${jsPath} imports missing module ${specifier}`); }
+  }
+  if (!jsPath.startsWith("assets/js/")) continue;
   for (const match of source.matchAll(/learningCall\s*\(\s*["']([A-Za-z_$][\w$]*)["']/g)) called.add(match[1]);
   for (const match of source.matchAll(/httpsCallable(?:FromURL)?\s*\([^\n]*,\s*["']([A-Za-z_$][\w$]*)["']/g)) called.add(match[1]);
 }

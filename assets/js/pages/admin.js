@@ -64,15 +64,17 @@ $("checkProductionHealth")?.addEventListener("click", async event => {
     const data = response.data || {};
     const parity = hosting.sourceFingerprint === data.sourceFingerprint;
     const rulesParity = hosting.rulesFingerprint === data.rulesFingerprint && hosting.storageRulesFingerprint === data.storageRulesFingerprint;
+    const projectParity = hosting.projectId === data.projectId && hosting.projectId === app.options.projectId;
     const lines = [
       `Learner routes/assets: ${smoke.routes} routes + ${smoke.modules} modules ok`,
       `Functions: ${data.release || "unknown"} · ${data.functionRevision || "revision unknown"}`,
+      `Firebase project: ${projectParity ? hosting.projectId : "MISMATCH"}`,
       `Hosting/Functions source: ${parity ? "match" : "MISMATCH"}`,
       `Rules config artifact: ${rulesParity ? "match" : "MISMATCH"}`,
       ...Object.entries(data.checks || {}).map(([name, value]) => `${name}: ${value}`)
     ];
     status.textContent = lines.join(" · ");
-    status.dataset.state = parity && rulesParity && data.healthy ? "ok" : "warning";
+    status.dataset.state = parity && rulesParity && projectParity && data.healthy ? "ok" : "warning";
   } catch (error) {
     status.textContent = /permission/i.test(`${error?.code || ""} ${error?.message || ""}`)
       ? "Release smoke-check requires the admin role and deployed health function."
@@ -823,7 +825,9 @@ function drawAccountRequests() {
           askDeleteUser(uid, userRecords[uid]);
         }));
       }
-      actions.append(button("Mark complete", () => updateAccountRequest(uid, id, "completed")));
+      if (record?.type !== "delete" || userRecords?.[uid]?.role === "deleted") {
+        actions.append(button("Mark complete", () => updateAccountRequest(uid, id, "completed")));
+      }
       actions.append(button("Dismiss", () => updateAccountRequest(uid, id, "dismissed")));
     }
     row.append(info, actions); host.append(row);
