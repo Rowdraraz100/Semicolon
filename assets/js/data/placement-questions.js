@@ -1,0 +1,14 @@
+export const PLACEMENT_QUESTIONS = [
+  { question: "If x = 4 and y = x + 2, what is y?", options: ["6", "42", "2", "It causes an error"], correct: 0, explanation: "The value of x is 4, so x + 2 is 6." },
+  { question: "What does range(3) produce in a Python loop?", options: ["0, 1, 2", "1, 2, 3", "0, 1, 2, 3", "Only 3"], correct: 0, explanation: "range(3) starts at 0 and stops before 3." },
+  { question: "What is the value of [8, 5, 2][1]?", options: ["8", "5", "2", "1"], correct: 1, explanation: "Python lists use zero-based indexes, so index 1 is the second item." },
+  { question: "Which condition checks that score is at least 60?", options: ["score = 60", "score > 60", "score >= 60", "score <= 60"], correct: 2, explanation: ">= means greater than or equal to." },
+  { question: "If double(n) returns n * 2, what does double(4) return?", options: ["4", "6", "8", "double"], correct: 2, explanation: "The function returns n * 2, and 4 * 2 is 8." },
+  { question: "How can you safely read a possibly missing key from a dictionary named user?", options: ["user.get('city')", "user.city!", "user[?city]", "get.user('city')"], correct: 0, explanation: "dict.get returns None (or a supplied default) when the key is absent." },
+  { question: "A loop adds 2, 3, and 4 to total, which starts at 0. What does print(total) show?", options: ["9", "24", "4", "0"], correct: 0, explanation: "The loop adds each item: 2 + 3 + 4 = 9." },
+  { question: "Why use == in an if statement instead of =?", options: ["== compares values; = assigns a value", "= is always faster", "== creates a variable", "They mean the same thing"], correct: 0, explanation: "Use == to compare two values; a single = assigns a value." },
+  { question: "A loop compares every item in a list with every other item. For n items, how does the work usually grow?", options: ["About n²", "About 1", "About log n", "It never changes"], correct: 0, explanation: "Two nested passes over n items usually create about n × n comparisons." },
+  { question: "What must a recursive function have to avoid calling itself forever?", options: ["A base case", "A global variable", "A second file", "A print statement"], correct: 0, explanation: "A base case stops recursion when the problem becomes small enough." },
+  { question: "Which structure is usually best for quickly checking whether an item is present?", options: ["A set", "A long string", "A print statement", "A comment"], correct: 0, explanation: "A set is designed for membership checks and is usually much faster than scanning a long list." },
+  { question: "What is the main benefit of breaking a large program into small functions?", options: ["Each part is easier to test and reuse", "The program needs no data", "Every function runs in parallel", "It removes all bugs automatically"], correct: 0, explanation: "Small functions give code clear responsibilities and make testing and reuse easier." }
+];

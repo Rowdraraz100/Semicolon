@@ -1,0 +1,24 @@
+.placement-wrap{width:min(860px,100%);margin:0 auto;padding:clamp(24px,5vw,56px) 18px 72px}
+.placement-card{padding:clamp(20px,4vw,42px);background:var(--surface);border:2px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 color-mix(in srgb,var(--purple,#7b4fd6) 65%,var(--ink))}
+.placement-card h1{margin:0 0 10px;font:800 clamp(30px,5vw,46px)/1.1 "Baloo 2",Nunito,sans-serif}
+.placement-card>p{color:var(--muted);line-height:1.6}
+.placement-intro{display:grid;gap:14px;margin-top:22px;padding:18px;border-radius:16px;background:color-mix(in srgb,var(--yellow,#f9a912) 16%,var(--surface))}
+.placement-intro ul{margin:0;padding-left:22px;line-height:1.7}
+.placement-progress{display:flex;align-items:center;gap:12px;margin:18px 0}
+.placement-progress progress{width:100%;height:12px;accent-color:var(--purple,#7b4fd6)}
+.placement-progress span{flex:none;font-weight:800}
+.placement-question{display:grid;gap:12px;margin:0;padding:0;border:0}
+.placement-question legend{margin-bottom:12px;font:800 clamp(21px,3vw,28px)/1.3 "Baloo 2",Nunito,sans-serif}
+.placement-question label{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:12px;cursor:pointer}
+.placement-question label:has(input:checked){border-color:#7047c5;background:color-mix(in srgb,#7047c5 10%,var(--surface))}
+.placement-question input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#7047c5}
+.placement-actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.placement-actions button:disabled{opacity:.5;cursor:not-allowed}
+.placement-score{font:800 30px "Baloo 2",Nunito,sans-serif;color:#7047c5}
+.placement-result{display:grid;gap:10px;margin-top:22px}
+.placement-result h2{margin:0}
+.placement-answer{padding:14px;border-left:4px solid #d49e22;border-radius:10px;background:color-mix(in srgb,var(--yellow,#f9a912) 7%,var(--surface))}
+.placement-answer.correct{border-color:#27946e}.placement-answer h3{margin:0 0 6px;font-size:16px}.placement-answer p{margin:5px 0;color:var(--muted)}
+.placement-privacy{margin-top:16px;font-size:13px;color:var(--muted)}
+@media(max-width:560px){.placement-actions{display:grid;grid-template-columns:1fr 1fr}.placement-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.placement-card *{scroll-behavior:auto}}

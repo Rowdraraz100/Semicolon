@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="assets/js/core/navigation-progress.js"></script><script src="assets/js/core/i18n.js"></script>
+<title>Find Your Starting Level – Semicolon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/main.css"><link rel="stylesheet" href="assets/css/pages.css"><link rel="stylesheet" href="assets/css/placement.css">
+</head>
+<body><div class="site">
+<header class="wrap"><nav><a href="index.html" class="brand"><i></i><span class="brand-name">semicolon</span></a><div class="links"><a href="programs.html">Learning Programs</a><a href="learn.html">My Learning</a></div><div class="right"><a href="profile.html" data-member-only>My Profile</a></div></nav></header>
+<main class="placement-wrap">
+  <article class="placement-card">
+    <h1>Find your starting point</h1>
+    <p>Try 12 short Python questions. Your result suggests a place to begin—it does not award XP or affect certificates.</p>
+    <p id="placementPrevious" aria-live="polite"></p>
+    <section class="placement-intro" id="placementIntro">
+      <b>What to expect</b><ul><li>No timer; answer at your own pace.</li><li>Choose the answer you think fits best.</li><li>Your result is saved on this device only.</li></ul>
+      <button type="button" class="btn yellow" id="placementStart">Start the placement check</button>
+    </section>
+    <section id="placementQuiz" hidden>
+      <div class="placement-progress"><progress id="placementProgress" value="0" max="12"></progress><span id="placementProgressLabel">1 of 12</span></div>
+      <div id="placementQuestion" aria-live="polite"></div>
+      <div class="placement-actions"><button class="btn ghost" type="button" id="placementBack" disabled>Back</button><button class="btn yellow" type="button" id="placementNext" disabled>Next</button><button class="btn yellow" type="button" id="placementFinish" hidden disabled>See my recommendation</button></div>
+    </section>
+    <section class="placement-result" id="placementResult" hidden>
+      <p class="placement-score" id="placementScore"></p><h2 id="placementLevel"></h2><p id="placementSummary"></p>
+      <a class="btn yellow" id="placementCourseLink" href="learn.html#beginner">Open recommended program</a>
+      <button class="btn ghost" id="placementStartAgain" type="button">Try again</button>
+      <div id="placementReview"></div>
+    </section>
+    <p class="placement-privacy">This is a self-check, not a formal examination. Your result stays in this browser unless you clear its saved site data.</p>
+  </article>
+</main>
+<footer id="site-footer"><div class="wrap"><div class="copy"><span>© 2026 Semicolon. All rights reserved.</span></div></div></footer>
+</div>
+<script src="assets/js/core/site.js"></script><script src="assets/js/core/footer.js"></script><script src="assets/js/core/session.js"></script><script type="module" src="assets/js/core/auth.js"></script>
+<script type="module" src="assets/js/pages/placement.js"></script><script src="assets/js/core/pwa.js" defer></script>
+</body></html>

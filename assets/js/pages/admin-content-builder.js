@@ -43,10 +43,10 @@ function normalizeContent(content) {
   return value;
 }
 
-export function initContentBuilder({ db, ref, onValue, runTransaction, get, update, role }) {
-  const root = "siteContent/learningContents", indexRoot = "siteContent/learningContentIndex";
+export function initContentBuilder({ db, ref, onValue, get, role, uid, workflow }) {
+  const indexRoot = "siteContent/learningContentIndex";
   const createDialog = $("createLearningContentDialog"), createForm = $("createLearningContentForm"), previewDialog = $("learningContentPreviewDialog");
-  let records = {}, active = null, selected = null, history = [], dirty = false, saving = false, timer = 0, stop = null, generation = 0, previewGeneration = -1, editingMeta = false, saveWaiters = [];
+  let records = {}, active = null, activeSource = null, activeReview = null, selected = null, history = [], dirty = false, saving = false, timer = 0, stop = null, generation = 0, previewGeneration = -1, editingMeta = false, saveWaiters = [];
   const list = $("learningContentList"), editor = $("learningContentEditor"), home = $("contentBuilderHome");
   const error = message => { const el = $("createLearningContentError"); el.textContent = message || ""; el.hidden = !message; };
   const status = value => { $("contentSaveStatus").textContent = value; };
@@ -67,26 +67,18 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       return false;
     }
     saving = true; const savedGeneration = generation; const snapshot = JSON.stringify(active), savingId = active.id;
-    const record = records[savingId], expected = active?.revision || 0; let failed = false;
+    const expected = activeSource === "draft" ? active?.revision || 0 : 0; let failed = false;
     try {
-      const result = await runTransaction(ref(db, `${root}/${savingId}`), current => {
-        if ((current?.revision || 0) !== expected) return;
-        const history = [...(Array.isArray(current?.history) ? current.history : []), ...(current?.payload ? [{ revision: current.revision || expected, payload: current.payload, savedAt: current.savedAt || Date.now() }] : [])].slice(-5);
-        return { payload: snapshot, revision: expected + 1, history, savedAt: Date.now() };
-      }, { applyLocally: false });
-      if (!result.committed) throw new Error("Another admin updated this content. Reload it before continuing.");
-      const revision = result.snapshot.val().revision;
-      history = result.snapshot.val().history || [];
+      const result = await workflow({ action: "save", id: savingId, expectedRevision: expected, payload: snapshot });
+      history = result.body.history || [];
+      activeSource = "draft"; activeReview = result.review || null;
+      records[savingId] = result.index;
+      if (active?.id === savingId) {
+        active.revision = result.body.revision;
+        active.status = "draft";
+        updateWorkflowControls();
+      }
       drawHistory();
-      const next = indexRecord(active?.id === savingId ? active : JSON.parse(snapshot), revision);
-      if (active?.id === savingId) active.revision = revision;
-      const indexRevision = record?.revision || 0;
-      const indexSave = await runTransaction(ref(db, `${indexRoot}/${savingId}`), current => {
-        if ((current?.revision || 0) !== indexRevision) return;
-        return { ...next, revision: indexRevision + 1 };
-      }, { applyLocally: false });
-      if (!indexSave.committed) throw new Error("The content list changed while saving. Wait for it to refresh, then save again.");
-      records[savingId] = indexSave.snapshot.val();
       if (active?.id === savingId) {
         dirty = generation !== savedGeneration;
         status(dirty ? "Changes pending…" : `Saved ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${active.status}`);
@@ -95,7 +87,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       drawList();
     } catch (failure) {
       failed = true; dirty = true; status(`Save failed · ${failure.message}`);
-      $("reloadLatestLearningContent").hidden = !/another admin|changed while saving|list changed/i.test(failure.message);
+      $("reloadLatestLearningContent").hidden = !/changed elsewhere|another admin|changed while saving|list changed/i.test(failure.message);
     } finally {
       saving = false;
       if (!failed && dirty) { clearTimeout(timer); timer = setTimeout(() => void save(), 300); }
@@ -106,7 +98,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
 
   function drawList() {
     const query = $("learningContentSearch").value.trim().toLowerCase(), filter = $("learningContentStatus").value, typeFilter = $("learningContentType").value;
-    const matches = Object.entries(records).map(([id, record]) => { try { return [id, record, JSON.parse(record.meta)]; } catch { return null; } }).filter(Boolean)
+    const matches = Object.entries(records).map(([id, record]) => { try { return [id, record, JSON.parse(record.draftMeta || record.meta)]; } catch { return null; } }).filter(Boolean)
       .filter(([, , item]) => (filter === "all" || item.status === filter) && (typeFilter === "all" || item.type === typeFilter) && (!query || `${item.title} ${item.author} ${item.description} ${item.category} ${item.outline || ""}`.toLowerCase().includes(query)))
       .sort((a, b) => (b[2].updatedAt || 0) - (a[2].updatedAt || 0));
     list.replaceChildren();
@@ -115,10 +107,11 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       const row = document.createElement("li"), info = document.createElement("div"), actions = document.createElement("div");
       info.className = "admin-user-info"; actions.className = "admin-row-actions";
       const title = document.createElement("strong"), detail = document.createElement("small"); title.textContent = item.title; detail.className = "admin-status";
-      detail.textContent = `${labels[item.type] || item.type} · ${item.status} · ${item.moduleCount || 0} chapters · ${record.revision || 0} saves`;
+      const reviewLabel = record.reviewStatus === "pending" ? " · Awaiting review" : record.reviewStatus === "changes_requested" ? " · Changes requested" : "";
+      detail.textContent = `${labels[item.type] || item.type} · ${item.status}${reviewLabel} · ${item.moduleCount || 0} chapters · ${record.draftRevision || record.contentRevision || 0} saves`;
       info.append(title, detail);
       const edit = document.createElement("button"); edit.type = "button"; edit.className = "admin-action"; edit.textContent = "Open builder"; edit.onclick = () => void openContent(id, record);
-      const copy = document.createElement("button"); copy.type = "button"; copy.className = "admin-action"; copy.textContent = "Duplicate"; copy.onclick = () => duplicateRecord(item);
+      const copy = document.createElement("button"); copy.type = "button"; copy.className = "admin-action"; copy.textContent = "Duplicate"; copy.onclick = () => void duplicateRecord(item).catch(failure => alert(`Could not duplicate content. ${failure.message}`));
       actions.append(edit, copy); row.append(info, actions); list.append(row);
     }
   }
@@ -126,32 +119,37 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
   async function openContent(id, record) {
     if (dirty && active?.id !== id) { void save().then(saved => { if (saved && records[id]) void openContent(id, records[id]); }); return; }
     const request = ++openRequest; status("Loading content…");
-    let body;
-    try { body = (await get(ref(db, `${root}/${id}`))).val(); } catch { status("Could not load content. Check your connection."); return; }
+    let response;
+    try { response = await workflow({ action: "get", id }); } catch { status("Could not load content. Check your connection and staff access."); return; }
+    const body = response?.body;
     if (request !== openRequest || !body?.payload) return;
     try { active = normalizeContent(JSON.parse(body.payload)); } catch { status("This saved content could not be opened."); return; }
+    activeSource = response.source; activeReview = response.review || null;
     history = Array.isArray(body.history) ? body.history.slice(-5) : []; $("contentRevisionSelect").value = "current"; drawHistory();
-    if ((body.revision || 0) !== (record?.contentRevision || 0)) {
-      const updated = indexRecord(active, body.revision || 0), expectedIndex = record?.revision || 0;
-      const synced = await runTransaction(ref(db, `${indexRoot}/${id}`), current => (current?.revision || 0) === expectedIndex ? { ...updated, revision: expectedIndex + 1 } : undefined, { applyLocally: false });
-      if (synced.committed) records[id] = synced.snapshot.val();
-    }
+    if (response.index) records[id] = response.index;
     active.id = id; active.revision = body.revision || 0; selected = null; dirty = false; generation++;
     previewGeneration = -1;
     $("reloadLatestLearningContent").hidden = true;
-    home.hidden = true; editor.hidden = false; drawTree(); drawMeta(); drawNode(); status(`${active.status === "published" ? "Published" : "Draft"} · Saved`);
-    $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish";
+    home.hidden = true; editor.hidden = false; drawTree(); drawMeta(); drawNode();
+    status(activeReview?.status === "pending" ? "Submitted for review · Awaiting an independent reviewer" : activeReview?.status === "changes_requested" ? `Changes requested · ${activeReview.note || "Review the feedback"}` : `${active.status === "published" ? "Published" : "Draft"} · Saved`);
+    updateWorkflowControls();
   }
-  function indexRecord(item, revision) {
-    const outline = (item.nodes || []).flatMap(module => [module.title, ...(module.lessons || []).map(lesson => lesson.title)]).join(" ").slice(0, 90000);
-    const meta = { id: item.id, title: item.title, type: item.type, author: item.author, description: item.description, status: item.status, category: item.category, difficulty: item.difficulty, updatedAt: item.updatedAt || Date.now(), outline, moduleCount: (item.nodes || []).length, lessonCount: (item.nodes || []).reduce((sum, module) => sum + (module.lessons || []).length, 0) };
-    return { meta: JSON.stringify(meta), revision, contentRevision: revision };
+  function updateWorkflowControls() {
+    const publish = $("publishLearningContent"), changes = $("reviewLearningContent"), unpublish = $("unpublishLearningContent");
+    if (!publish || !active) return;
+    const isReviewer = ["admin", "instructor"].includes(role());
+    const canReview = activeReview?.status === "pending" && isReviewer && activeReview.submittedBy !== uid();
+    changes.hidden = !canReview; unpublish.hidden = !(active.status === "published" && activeSource === "published" && role() === "admin");
+    if (canReview) { publish.textContent = "Approve & publish"; publish.disabled = false; }
+    else if (activeReview?.status === "pending") { publish.textContent = "Awaiting review"; publish.disabled = true; }
+    else if (active.status === "published" && activeSource === "published") { publish.textContent = "Create review draft"; publish.disabled = false; }
+    else { publish.textContent = "Submit for review"; publish.disabled = false; }
   }
   function drawHistory() {
     const select = $("contentRevisionSelect"), restore = $("contentRevisionRestore");
     if (!select || !restore) return;
     const previous = select.value;
-    select.replaceChildren(new Option("Current saved version", "current"), ...history.slice().reverse().map(item => new Option(`Revision ${item.revision} · ${new Date(item.savedAt || 0).toLocaleString()}`, String(item.revision))));
+    select.replaceChildren(new Option("Current saved version", "current"), ...history.slice().reverse().map((item, index) => new Option(`${item.source === "published" ? "Published" : "Draft"} revision ${item.revision} · ${new Date(item.savedAt || 0).toLocaleString()}`, item.id || `legacy-${item.revision}-${index}`)));
     select.value = [...select.options].some(option => option.value === previous) ? previous : "current";
     restore.disabled = select.value === "current" || dirty;
   }
@@ -598,9 +596,10 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     if (block.type === "numbered") return /^<ol[\s>]/i.test(rich) ? rich : `<ol>${rich}</ol>`;
     return rich;
   }
-  function duplicateRecord(item) {
+  async function duplicateRecord(item) {
+    if (!Array.isArray(item.nodes)) item = JSON.parse((await workflow({ action: "get", id: item.id })).body.payload);
     const copy = normalizeContent(structuredClone(item)); copy.id = uid(slug(copy.title)); copy.title += " (copy)"; copy.status = "draft"; copy.updatedAt = Date.now(); copy.nodes = copy.nodes.map(module => ({ ...module, id: uid("chapter"), lessons: module.lessons.map(lesson => ({ ...lesson, id: uid("lesson"), blocks: lesson.blocks.map(block => ({ ...block, id: uid("block") })) })) }));
-    const payload = JSON.stringify(copy); void runTransaction(ref(db, `${root}/${copy.id}`), current => current ? undefined : { payload, revision: 1 }, { applyLocally: false }).then(async result => { if (result.committed) { const index = indexRecord(copy, 1); const savedIndex = await runTransaction(ref(db, `${indexRoot}/${copy.id}`), current => current ? undefined : { ...index, revision: 1 }, { applyLocally: false }); if (savedIndex.committed) { records[copy.id] = savedIndex.snapshot.val(); drawList(); } } }).catch(failure => alert(`Could not duplicate content. ${failure.message}`));
+    void workflow({ action: "save", id: copy.id, expectedRevision: 0, payload: JSON.stringify(copy) }).then(result => { records[copy.id] = result.index; drawList(); }).catch(failure => alert(`Could not duplicate content. ${failure.message}`));
   }
   function wire() {
     $("createLearningContent").onclick = () => { editingMeta = false; createForm.reset(); fillMetaForm(); $("createLearningContentTitle").textContent = "Create New Content"; createForm.querySelector('[type="submit"]').textContent = "Create and build structure"; error(""); createDialog.showModal(); };
@@ -627,12 +626,8 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       content.nodes.push(makeModule("Introduction — Full Overview"));
       const payload = JSON.stringify(content); const submit = createForm.querySelector('[type="submit"]'); submit.disabled = true; error("");
       try {
-        const result = await runTransaction(ref(db, `${root}/${content.id}`), current => current ? undefined : { payload, revision: 1 }, { applyLocally: false });
-        if (!result.committed) throw new Error("A content item with a similar title already exists. Open it or change the title.");
-        const index = indexRecord(content, 1);
-        const indexed = await runTransaction(ref(db, `${indexRoot}/${content.id}`), current => current ? undefined : { ...index, revision: 1 }, { applyLocally: false });
-        if (!indexed.committed) throw new Error("Could not add the content to the admin list. Retry in a moment.");
-        records[content.id] = indexed.snapshot.val(); createDialog.close(); drawList(); void openContent(content.id, records[content.id]);
+        const result = await workflow({ action: "save", id: content.id, expectedRevision: 0, payload });
+        records[content.id] = result.index; createDialog.close(); drawList(); void openContent(content.id, records[content.id]);
       } catch (failure) { error(failure.message); } finally { submit.disabled = false; }
     };
     $("backToContentList").onclick = () => { if (dirty) { void save().then(saved => { if (saved) returnToList(); }); return; } returnToList(); };
@@ -653,7 +648,7 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
     $("validateLearningContent").onclick = validateCurrent;
     $("contentRevisionSelect").onchange = event => { $("contentRevisionRestore").disabled = event.target.value === "current" || dirty; };
     $("contentRevisionRestore").onclick = () => {
-      const revision = history.find(item => String(item.revision) === $("contentRevisionSelect").value);
+      const revision = history.find((item, index) => (item.id || `legacy-${item.revision}-${history.length - index - 1}`) === $("contentRevisionSelect").value);
       if (!active || !revision || !confirm(`Restore saved revision ${revision.revision}? The current version will remain in history.`)) return;
       try { const id = active.id, currentRevision = active.revision; active = normalizeContent(JSON.parse(revision.payload)); active.id = id; active.revision = currentRevision; dirty = true; generation++; drawMeta(); drawTree(); drawNode(); status(`Revision ${revision.revision} restored locally · save to make it current`); $("contentRevisionRestore").disabled = true; clearTimeout(timer); timer = setTimeout(() => void save(), 850); }
       catch { status("That saved revision could not be restored."); }
@@ -693,12 +688,12 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
         }
       } finally { btn.disabled = false; }
     };
-    $("duplicateLearningContent").onclick = () => { if (active) duplicateRecord(active); };
+    $("duplicateLearningContent").onclick = () => { if (active) void duplicateRecord(active).catch(failure => alert(`Could not duplicate content. ${failure.message}`)); };
     $("deleteLearningContent").onclick = async () => {
       if (!active || !confirm(`Delete “${active.title}” and all of its modules and lessons?`)) return;
       const id = active.id;
       try {
-        await update(ref(db), { [`${root}/${id}`]: null, [`${indexRoot}/${id}`]: null });
+        await workflow({ action: "delete", id });
         delete records[id]; active = null; selected = null; dirty = false; returnToList();
       } catch (failure) { status(`Delete failed · ${failure.message}`); }
     };
@@ -706,25 +701,68 @@ export function initContentBuilder({ db, ref, onValue, runTransaction, get, upda
       if (!active || !confirm("Discard local edits and reload the latest saved version?")) return;
       const id = active.id; dirty = false; void openContent(id, records[id]);
     };
-    $("publishLearningContent").onclick = () => {
+    $("publishLearningContent").onclick = async () => {
       if (!active) return;
-      if (active.status !== "published") {
-        if (previewGeneration !== generation) { preview(); status("Review the learner preview, then publish when it looks right."); return; }
+      const button = $("publishLearningContent"); button.disabled = true;
+      try {
+        if (activeReview?.status === "pending") {
+          if (!confirm("Approve this exact submitted revision and publish it to learners?")) return;
+          const result = await workflow({ action: "review", id: active.id, decision: "approved" });
+          active = normalizeContent(JSON.parse(result.body.payload)); active.id = result.index.meta ? JSON.parse(result.index.meta).id : active.id;
+          active.revision = result.body.revision; activeSource = "published"; activeReview = result.review; history = result.body.history || [];
+          records[active.id] = result.index; drawHistory(); drawMeta(); drawTree(); drawNode(); status("Approved and published."); updateWorkflowControls(); drawList(); return;
+        }
+        if (active.status === "published" && activeSource === "published") {
+          active.status = "draft"; setDirty(); status("Creating a private review draft. The published version stays live until approval."); return;
+        }
+        if (dirty && !(await save())) return;
+        if (previewGeneration !== generation) { preview(); status("Review the learner preview, then submit this version for approval."); return; }
         const audit = validateCurrent();
-        if (audit.errors.length) { alert("Fix these content issues before publishing:\n\n" + audit.errors.slice(0, 8).join("\n")); return; }
-        if (audit.warnings.length && !confirm("Review notes:\n\n" + audit.warnings.slice(0, 8).join("\n") + "\n\nPublish anyway?")) return;
+        if (audit.errors.length) { alert("Fix these issues before requesting review:\n\n" + audit.errors.slice(0, 8).join("\n")); return; }
+        if (audit.warnings.length && !confirm("Review notes:\n\n" + audit.warnings.slice(0, 8).join("\n") + "\n\nSubmit this version anyway?")) return;
+        const result = await workflow({ action: "submit", id: active.id, revision: active.revision });
+        activeReview = result.review; records[active.id] = result.index;
+        status("Submitted for independent review. Learners will keep seeing the current published version until approval."); updateWorkflowControls(); drawList();
+      } catch (failure) {
+        status(`Review action failed · ${failure.message}`);
+      } finally {
+        button.disabled = false; updateWorkflowControls();
       }
-      active.status = active.status === "published" ? "draft" : "published";
-      $("publishLearningContent").textContent = active.status === "published" ? "Unpublish" : "Publish";
-      setDirty(); status(`${active.status === "published" ? "Publishing" : "Returning to draft"}…`);
+    };
+    $("reviewLearningContent").onclick = async () => {
+      if (!active || activeReview?.status !== "pending") return;
+      const note = prompt("What should the author change before resubmitting?")?.trim();
+      if (!note) return;
+      try {
+        const result = await workflow({ action: "review", id: active.id, decision: "changes_requested", note });
+        activeReview = result.review; records[active.id] = result.index;
+        status("Changes requested. The author can revise the draft and submit it again."); updateWorkflowControls(); drawList();
+      } catch (failure) { status(`Review action failed · ${failure.message}`); }
+    };
+    $("unpublishLearningContent").onclick = async () => {
+      if (!active || !confirm(`Unpublish “${active.title}”? Learners will no longer be able to open it.`)) return;
+      try {
+        const result = await workflow({ action: "unpublish", id: active.id });
+        active = normalizeContent(JSON.parse(result.body.payload)); active.id = JSON.parse(result.index.meta).id; active.revision = result.body.revision;
+        activeSource = "draft"; activeReview = null; history = result.body.history || []; records[active.id] = result.index;
+        dirty = false; generation++; previewGeneration = -1; drawHistory(); drawMeta(); drawTree(); drawNode(); status("Content unpublished. It is now a private draft."); updateWorkflowControls(); drawList();
+      } catch (failure) { status(`Unpublish failed · ${failure.message}`); }
     };
   }
-  function returnToList() { active = null; selected = null; editor.hidden = true; home.hidden = false; drawList(); }
+  function returnToList() { active = null; activeSource = null; activeReview = null; selected = null; editor.hidden = true; home.hidden = false; drawList(); }
   wire();
   return {
     start() {
       if (stop) return;
-      stop = onValue(ref(db, indexRoot), snapshot => { records = snapshot.val() || {}; drawList(); if (active && records[active.id] && !dirty && records[active.id].contentRevision > (active.revision || 0)) void openContent(active.id, records[active.id]); });
+      stop = onValue(ref(db, indexRoot), snapshot => {
+        records = snapshot.val() || {}; drawList();
+        const record = active && records[active.id];
+        if (!record || dirty || saving) return;
+        const newerDraft = activeSource === "draft" && Number(record.draftRevision || 0) > (active.revision || 0);
+        const newerPublished = activeSource === "published" && Number(record.contentRevision || 0) > (active.revision || 0);
+        const reviewChanged = (record.reviewStatus || null) !== (activeReview?.status || null);
+        if (newerDraft || newerPublished || reviewChanged) void openContent(active.id, record);
+      });
     },
     stop() { if (stop) { stop(); stop = null; } if (dirty) { clearTimeout(timer); timer = setTimeout(() => void save(), 0); } else clearTimeout(timer); },
     flush() { return dirty ? save() : Promise.resolve(true); },

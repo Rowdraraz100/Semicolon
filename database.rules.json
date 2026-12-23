@@ -183,6 +183,10 @@
       "replies": { "$post": { ".indexOn": ["createdAt"] } }
     },
     "auditLogs": { ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'", ".indexOn": ["at"] },
+    "system": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      ".write": false
+    },
     "publicPortfolios": { "$id": { ".read": "$id.matches(/^[a-f0-9]{32}$/)" } },
     "playRooms": {
       ".indexOn": ["expiresAt"],
@@ -192,6 +196,8 @@
         }
       }
     },
+    "learningContentDrafts": { ".read": false, ".write": false },
+    "learningContentReviews": { ".read": false, ".write": false },
     "siteContent": {
       ".read": true,
       "courses": {
@@ -309,7 +315,7 @@
       },
       "learningContents": {
         "$content": {
-          ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'instructor' || root.child('users').child(auth.uid).child('role').val() === 'editor')",
+          ".write": false,
           ".validate": "$content.matches(/^[a-z0-9-]{1,80}$/) && newData.hasChildren(['payload', 'revision']) && newData.child('payload').isString() && newData.child('payload').val().length > 0 && newData.child('payload').val().length <= 10000000 && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
           "payload": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 10000000" },
           "revision": { ".validate": "newData.isNumber()" },
@@ -318,7 +324,7 @@
       },
       "learningContentIndex": {
         "$content": {
-          ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'instructor' || root.child('users').child(auth.uid).child('role').val() === 'editor')",
+          ".write": false,
           ".validate": "$content.matches(/^[a-z0-9-]{1,80}$/) && newData.hasChildren(['meta', 'revision', 'contentRevision']) && newData.child('meta').isString() && newData.child('meta').val().length > 0 && newData.child('meta').val().length <= 100000 && newData.child('revision').isNumber() && newData.child('contentRevision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || (data.exists() && newData.child('revision').val() === data.child('revision').val() + 1))",
           "meta": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100000" },
           "revision": { ".validate": "newData.isNumber()" },

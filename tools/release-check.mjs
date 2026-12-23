@@ -49,7 +49,7 @@ for (const [service, config] of [["database", firebase.database], ["storage", fi
 }
 requireThat(!firebase.hosting?.ignore?.includes("release.json"), "Hosting must publish the generated release.json stamp.");
 
-const routeFiles = ["index.html", "learn.html", "content-viewer.html", "play.html", "profile.html", "study.html", "admin.html"];
+const routeFiles = ["index.html", "learn.html", "content-viewer.html", "play.html", "profile.html", "study.html", "placement.html", "admin.html"];
 for (const route of routeFiles) {
   try { await read(route); } catch { failures.push(`Missing hosted route: ${route}`); }
 }
@@ -72,11 +72,15 @@ requireThat(String(userRules?.[".read"] || "").includes("auth.uid === $uid"), "U
 const requestRules = databaseRules.rules?.accountRequests;
 requireThat(String(requestRules?.[".read"] || "").includes("=== 'admin'") && String(requestRules?.$uid?.[".read"] || "").includes("auth.uid === $uid"), "Account requests must be readable only by their owner and admins.");
 requireThat(storageRules.includes("function mediaAllowed()") && storageRules.includes("allow create: if mediaAllowed()"), "Storage media upload protections are missing.");
+requireThat(databaseRules.rules?.learningContentDrafts?.[".read"] === false && databaseRules.rules?.learningContentDrafts?.[".write"] === false && databaseRules.rules?.learningContentReviews?.[".read"] === false && databaseRules.rules?.learningContentReviews?.[".write"] === false, "Learning-content drafts and review records must stay server-only.");
+requireThat(databaseRules.rules?.siteContent?.learningContents?.$content?.[".write"] === false && databaseRules.rules?.siteContent?.learningContentIndex?.$content?.[".write"] === false, "Learning-content live writes must pass through the approval workflow.");
+requireThat(storageRules.includes("match /system-backups/{all=**}") && storageRules.includes("allow read, write: if false"), "Database backups must remain private from Storage clients.");
 
 const functionIndex = await read("functions/index.js");
-const functionModules = [functionIndex, await read("functions/learning.js"), await read("functions/staff.js"), await read("functions/play.js")].join("\n");
+const functionModules = [functionIndex, await read("functions/learning.js"), await read("functions/staff.js"), await read("functions/play.js"), await read("functions/content-workflow.js")].join("\n");
 const exported = new Set([...functionModules.matchAll(/export\s+(?:const|async\s+function|function)\s+([A-Za-z_$][\w$]*)/g)].map(match => match[1]));
-for (const match of functionIndex.matchAll(/export\s*\{([^}]+)\}\s*from\s*["']\.\/(?:learning|staff|play)\.js["']/g)) {
+requireThat(exported.has("backupRealtimeDatabase") && exported.has("monitorOperations") && exported.has("contentWorkflow"), "Backup monitoring or content-approval Functions are not exported.");
+for (const match of functionIndex.matchAll(/export\s*\{([^}]+)\}\s*from\s*["']\.\/(?:learning|staff|play|content-workflow)\.js["']/g)) {
   for (const item of match[1].split(",")) exported.add(item.trim().split(/\s+as\s+/).at(-1));
 }
 const jsFiles = await filesBelow("assets/js", file => file.endsWith(".js"));

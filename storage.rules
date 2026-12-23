@@ -23,5 +23,9 @@ service firebase.storage {
     match /learningMedia/{all=**} {
       allow list: if mediaAllowed();
     }
+    // Backups are written by the Functions service account only, never by clients.
+    match /system-backups/{all=**} {
+      allow read, write: if false;
+    }
   }
 }

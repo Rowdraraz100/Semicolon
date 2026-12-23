@@ -5,12 +5,14 @@
 // Deploy Bit: firebase functions:secrets:set GEMINI_API_KEY, then firebase deploy --only functions:askBit.
 // The other AI functions still use ANTHROPIC_API_KEY. Cloud Functions require the Blaze plan.
 import { createHash, randomBytes } from "node:crypto";
+import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import { BUNDLED_COURSES } from "./course-catalog.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { generateBitReply } from "./gemini.js";
 import { initializeApp } from "firebase-admin/app";
 import { getDatabase, ServerValue } from "firebase-admin/database";
+import { getStorage } from "firebase-admin/storage";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { onValueWritten } from "firebase-functions/v2/database";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -142,6 +144,58 @@ export const pruneLeaderboard = onSchedule({ schedule: "every day 03:00", timeZo
   const removals = {};
   old.forEach(week => { removals[week.key] = null; });
   if (Object.keys(removals).length) await db.ref("leaderboard").update(removals);
+});
+
+const DATABASE_BACKUP_PREFIX = "system-backups/realtime-database/";
+const DATABASE_BACKUP_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+export const backupRealtimeDatabase = onSchedule({ schedule: "every day 03:30", timeZone: TIME_ZONE, region: REGION, timeoutSeconds: 540, memory: "1GiB", maxInstances: 1 }, async () => {
+  const startedAt = Date.now();
+  const storage = getStorage();
+  const bucket = storage.bucket(storage.app.options.storageBucket || "semicolon-5b61c.firebasestorage.app");
+  try {
+    const snapshot = await db.ref("/").get();
+    const compressed = gzipSync(Buffer.from(JSON.stringify(snapshot.val() ?? {})));
+    const fileName = DATABASE_BACKUP_PREFIX + startedAt + ".json.gz";
+    await bucket.file(fileName).save(compressed, {
+      resumable: false,
+      metadata: {
+        contentType: "application/gzip",
+        cacheControl: "private, no-store",
+        metadata: { purpose: "private-realtime-database-backup", createdAt: String(startedAt) }
+      }
+    });
+    const result = {
+      status: "success", at: startedAt, bytes: compressed.byteLength,
+      sha256: createHash("sha256").update(compressed).digest("hex"),
+      object: fileName, retentionDays: 30
+    };
+    await db.ref("system/operations/latestBackup").set(result);
+
+    const cutoff = Date.now() - DATABASE_BACKUP_RETENTION_MS;
+    const [files] = await bucket.getFiles({ prefix: DATABASE_BACKUP_PREFIX });
+    await Promise.all(files.flatMap(file => {
+      const timestamp = Number(file.name.slice(DATABASE_BACKUP_PREFIX.length).split(".")[0]);
+      return Number.isFinite(timestamp) && timestamp < cutoff ? [file.delete({ ignoreNotFound: true })] : [];
+    }));
+    logger.info("Realtime Database backup completed", { at: startedAt, bytes: result.bytes, retainedDays: result.retentionDays });
+  } catch (error) {
+    const failure = { status: "failed", at: startedAt, code: String(error?.code || "unknown").slice(0, 60) };
+    await db.ref("system/operations/latestBackup").set(failure).catch(() => {});
+    logger.error("Realtime Database backup failed", { code: failure.code, name: error?.name || "Error" });
+    throw error;
+  }
+});
+
+export const monitorOperations = onSchedule({ schedule: "every 60 minutes", timeZone: TIME_ZONE, region: REGION, maxInstances: 1 }, async () => {
+  const checkedAt = Date.now();
+  const backup = (await db.ref("system/operations/latestBackup").get()).val();
+  const ageMs = backup?.at ? Math.max(0, checkedAt - backup.at) : null;
+  const backupStatus = backup?.status !== "success" ? (backup?.status === "failed" ? "failed" : "not-run") : ageMs > 36 * 60 * 60 * 1000 ? "stale" : "fresh";
+  const state = { checkedAt, backupStatus, backupAt: backup?.at || null };
+  await db.ref("system/operations/monitor").set(state);
+  if (backupStatus === "failed" || backupStatus === "stale") logger.error("Operations monitor detected an unhealthy database backup", state);
+  else logger.info("Operations monitor checked database backup", state);
 });
 
 // Verification records are immutable public-by-ID receipts for the learning progress
@@ -401,6 +455,7 @@ export const careerAction = onCall({ region: REGION, maxInstances: 10 }, async r
 
 export { syncLearningProgress, syncContentProgress, validateLesson, startAssessment, submitAssessment } from "./learning.js";
 export { prepareMediaAccess, staffMediaClaim, auditCourse, auditContent, auditRole, auditBlog, auditLab, auditPage, auditNotice, assessmentNotification, projectNotification, certificateNotification, publishPortfolio } from "./staff.js";
+export { contentWorkflow } from "./content-workflow.js";
 
 // Translate public learning text to Bangla on demand, with an account quota and
 // a shared content cache. Code and the order of answers must stay unchanged.
@@ -483,9 +538,25 @@ export const getProductionHealth = onCall({ region: REGION, secrets: [GEMINI_API
   try { await db.ref(".info/connected").get(); } catch { database = "error"; }
   const checks = { functions: "ok", database, geminiSecret: GEMINI_API_KEY.value() ? "configured" : "missing", anthropicSecret: ANTHROPIC_API_KEY.value() ? "configured" : "missing" };
   const healthy = Object.values(checks).every(value => value !== "error" && value !== "missing");
+  let operations = { backupStatus: "unavailable", backupAt: null, backupAgeMs: null, monitorCheckedAt: null };
+  try {
+    const [backupSnapshot, monitorSnapshot] = await Promise.all([
+      db.ref("system/operations/latestBackup").get(),
+      db.ref("system/operations/monitor").get()
+    ]);
+    const backup = backupSnapshot.val(), monitor = monitorSnapshot.val();
+    const backupAgeMs = backup?.at ? Math.max(0, Date.now() - Number(backup.at)) : null;
+    operations = {
+      backupStatus: backup?.status !== "success" ? (backup?.status === "failed" ? "failed" : "not-run") : backupAgeMs > 36 * 60 * 60 * 1000 ? "stale" : "fresh",
+      backupAt: Number(backup?.at) || null,
+      backupAgeMs,
+      backupBytes: Number(backup?.bytes) || 0,
+      monitorCheckedAt: Number(monitor?.checkedAt) || null
+    };
+  } catch { operations.backupStatus = "unavailable"; }
   logger.info("Production health probe", { healthy, database, geminiConfigured: checks.geminiSecret === "configured", anthropicConfigured: checks.anthropicSecret === "configured", durationMs: Date.now() - startedAt });
   return {
-    healthy, checks, checkedAt: Date.now(), release: RELEASE_BUILD.release,
+    healthy, checks, operations, checkedAt: Date.now(), release: RELEASE_BUILD.release,
     sourceFingerprint: RELEASE_BUILD.sourceFingerprint,
     rulesFingerprint: RELEASE_BUILD.rulesFingerprint,
     storageRulesFingerprint: RELEASE_BUILD.storageRulesFingerprint,

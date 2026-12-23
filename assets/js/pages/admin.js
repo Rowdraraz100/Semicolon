@@ -32,6 +32,7 @@ let userRecords, userEmails, editingUser, deletingUser, submissionRecords, conte
 let accountRequestRecords = {};
 const communityModerate = httpsCallable(getFunctions(app, "us-central1"), "communityAction");
 const productionHealth = httpsCallable(getFunctions(app, "us-central1"), "getProductionHealth", { timeout: 20000 });
+const contentWorkflow = httpsCallable(getFunctions(app, "us-central1"), "contentWorkflow", { timeout: 30000 });
 
 async function readHostingRelease() {
   const response = await fetch(new URL(`release.json?check=${Date.now()}`, location.href), { cache: "no-store" });
@@ -75,6 +76,9 @@ $("checkProductionHealth")?.addEventListener("click", async event => {
     ];
     status.textContent = lines.join(" · ");
     status.dataset.state = parity && rulesParity && projectParity && data.healthy ? "ok" : "warning";
+    const operations = data.operations || {}, ageHours = Number.isFinite(operations.backupAgeMs) ? Math.floor(operations.backupAgeMs / 3600000) : null;
+    $("operationsStatus").textContent = `Database backup: ${operations.backupStatus || "unknown"}${ageHours === null ? "" : ` · ${ageHours}h ago`}${operations.monitorCheckedAt ? ` · monitor checked ${new Date(operations.monitorCheckedAt).toLocaleString()}` : " · hourly monitor has not run yet"}`;
+    $("operationsStatus").dataset.state = ["fresh", "not-run"].includes(operations.backupStatus) ? "ok" : "warning";
   } catch (error) {
     status.textContent = /permission/i.test(`${error?.code || ""} ${error?.message || ""}`)
       ? "Release smoke-check requires the admin role and deployed health function."
@@ -82,7 +86,7 @@ $("checkProductionHealth")?.addEventListener("click", async event => {
     status.dataset.state = "error";
   } finally { button.disabled = false; }
 });
-const contentBuilder = initContentBuilder({ db, ref, onValue, runTransaction, get, update, role: () => role });
+const contentBuilder = initContentBuilder({ db, ref, onValue, get, role: () => role, uid: () => user?.uid, workflow: data => contentWorkflow(data).then(result => result.data) });
 const articleReaders = new WeakMap();
 let projectReader;
 const blogEditor = initBlogEditor({ addOptions, button, courses: () => listCourses(records), errorText, message, saveVersion, text });
